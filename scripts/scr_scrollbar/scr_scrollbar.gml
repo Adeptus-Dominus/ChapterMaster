@@ -138,17 +138,21 @@ function ScrollableContainer(_width, _height) constructor {
     surface = -1;
     surface_width = 0;
     surface_height = 0;
+    owns_surface = true;
 
     width = _width;
     height = _height;
 
     scroll_offset = 0;
+    scroll_step = 0;
     scrollbar_width = 20;
     dragging = false;
     drag_offset = 0;
 
     pos_x = 0;
     pos_y = 0;
+
+    scroll_objects = [];
 
     static start_draw_to_surface = function(_height) {
         if (!surface_exists(surface)) {
@@ -158,6 +162,26 @@ function ScrollableContainer(_width, _height) constructor {
         }
         surface_set_target(surface);
         draw_clear_alpha(c_black, 0);
+    };
+
+    /// @desc Uses a surface owned by the caller. cleanup() will never free it.
+    /// @param {Real} _surface
+    static set_surface = function(_surface) {
+        surface = _surface;
+        owns_surface = false;
+        if (surface_exists(surface)) {
+            surface_width = surface_get_width(surface);
+            surface_height = surface_get_height(surface);
+        } else {
+            surface_width = 0;
+            surface_height = 0;
+        }
+    };
+
+    /// @desc Items iterated in draw(); each runs only while inside the visible band.
+    /// @param {Array<ScrollObject>} _objects
+    static set_scroll_objects = function(_objects) {
+        scroll_objects = _objects;
     };
 
     mouse_binds = [];
@@ -177,10 +201,11 @@ function ScrollableContainer(_width, _height) constructor {
     };
 
     static cleanup = function() {
-        if (!surface_exists(surface)) {
+        if (!owns_surface || !surface_exists(surface)) {
             return;
         }
         surface_clear_and_free(surface);
+        surface = -1;
     };
 
     static resize = function(_width, _height) {
@@ -188,14 +213,41 @@ function ScrollableContainer(_width, _height) constructor {
         height = _height;
     };
 
+    /// @desc True when the surface is taller than the visible viewport.
+    /// @returns {Bool}
+    static is_scrollable = function() {
+        return surface_exists(surface) && surface_height > height;
+    };
+
+    /// @desc Height of the visible viewport, or of the surface when it is shorter.
+    /// @returns {Real}
+    static get_view_height = function() {
+        return min(height, surface_height);
+    };
+
+    /// @desc Maps a source rect to screen space, clipped to the viewport.
+    /// @param {Array<Real>} _source_rect
+    /// @returns {Array<Real>}
+    static get_visible_screen_rect = function(_source_rect) {
+        return [
+            pos_x + _source_rect[0],
+            max(pos_y + _source_rect[1] - scroll_offset, pos_y),
+            pos_x + _source_rect[2],
+            min(pos_y + _source_rect[3] - scroll_offset, pos_y + height),
+        ];
+    };
+
     static update = function() {
-        if (!surface_exists(surface)) {
+        if (!is_scrollable()) {
+            scroll_offset = 0;
+            dragging = false;
             return;
         }
 
+        var _max_offset = surface_height - height;
         var grip_height = max((height / surface_height) * height, 32);
         var scroll_area = height - grip_height;
-        var grip_y = (scroll_offset / (surface_height - height)) * scroll_area;
+        var grip_y = (scroll_offset / _max_offset) * scroll_area;
 
         var grip_x1 = pos_x + width - scrollbar_width;
         var grip_x2 = pos_x + width;
@@ -208,7 +260,7 @@ function ScrollableContainer(_width, _height) constructor {
         if (mouse_check_button(mb_left)) {
             if (dragging) {
                 var new_grip_y = clamp(_mouse_y - pos_y - drag_offset, 0, scroll_area);
-                scroll_offset = (new_grip_y / scroll_area) * (surface_height - height);
+                scroll_offset = (new_grip_y / scroll_area) * _max_offset;
             } else if (scr_hit(grip_x1, grip_y1, grip_x2, grip_y2)) {
                 dragging = true;
                 drag_offset = _mouse_y - grip_y1;
@@ -217,15 +269,17 @@ function ScrollableContainer(_width, _height) constructor {
             dragging = false;
         }
 
-        // Mouse wheel (scroll up / down)
-        var _scroll_speed = surface_height * 0.05;
-        if (mouse_wheel_up()) {
-            scroll_offset -= _scroll_speed;
-        } else if (mouse_wheel_down()) {
-            scroll_offset += _scroll_speed;
+        // Mouse wheel, only while the cursor is over this container
+        if (scr_hit(pos_x, pos_y, pos_x + width, pos_y + height)) {
+            var _scroll_speed = scroll_step > 0 ? scroll_step : surface_height * 0.05;
+            if (mouse_wheel_up()) {
+                scroll_offset -= _scroll_speed;
+            } else if (mouse_wheel_down()) {
+                scroll_offset += _scroll_speed;
+            }
         }
 
-        scroll_offset = clamp(scroll_offset, 0, surface_height - height);
+        scroll_offset = clamp(scroll_offset, 0, _max_offset);
     };
 
     static draw = function(_x, _y) {
@@ -238,15 +292,24 @@ function ScrollableContainer(_width, _height) constructor {
 
         update(); // Self-manages mouse & scroll logic
 
+        draw_surface_part(surface, 0, scroll_offset, width - scrollbar_width, get_view_height(), pos_x, pos_y);
+
+        for (var i = 0, l = array_length(scroll_objects); i < l; i++) {
+            var _object = scroll_objects[i];
+            if (_object.is_visible(scroll_offset, get_view_height())) {
+                _object.run(self);
+            }
+        }
+
+        if (!is_scrollable()) {
+            draw_set_color(c_white);
+            return;
+        }
+
         var grip_height = max((height / surface_height) * height, 32);
         var scroll_area = height - grip_height;
         var grip_y = (scroll_offset / (surface_height - height)) * scroll_area;
 
-        // Draw content
-        draw_surface_part(surface, 0, scroll_offset, width - scrollbar_width, height, pos_x, pos_y);
-        for (var i = 0; i < array_length(mouse_binds); i++) {}
-
-        for (var i = 0; i < array_length(children); i++) {}
         // Draw scrollbar background
         draw_set_color(c_black);
         draw_rectangle(pos_x + width - scrollbar_width, pos_y, pos_x + width, pos_y + height, false);
