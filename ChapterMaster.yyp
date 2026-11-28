@@ -1008,6 +1008,7 @@
     {"id":{"name":"scr_void_click","path":"scripts/scr_void_click/scr_void_click.yy",},},
     {"id":{"name":"scr_wait_and_execute","path":"scripts/scr_wait_and_execute/scr_wait_and_execute.yy",},},
     {"id":{"name":"scr_zoom","path":"scripts/scr_zoom/scr_zoom.yy",},},
+    {"id":{"name":"ScrollObject","path":"scripts/ScrollObject/ScrollObject.yy",},},
     {"id":{"name":"SectorHandler","path":"scripts/SectorHandler/SectorHandler.yy",},},
     {"id":{"name":"Set","path":"scripts/Set/Set.yy",},},
     {"id":{"name":"SettingsManager","path":"scripts/SettingsManager/SettingsManager.yy",},},

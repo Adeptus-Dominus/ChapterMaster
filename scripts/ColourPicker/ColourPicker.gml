@@ -11,6 +11,48 @@ function ColourPicker(xx, yy, max_width = 400) constructor {
     base_colour = 0;
     title = "";
 
+    // Caps the palette grid at four rows, so larger palettes scroll instead of growing.
+    PALETTE_VISIBLE_ROWS = 4;
+
+    var _colour_count = array_length(obj_creation.col_r);
+    var _columns = floor((max_width - 40) / box_size) + 1;
+    var _rows = ceil(_colour_count / _columns);
+
+    palette_surface = surface_create(max_width, _rows * box_size);
+    surface_set_target(palette_surface);
+    draw_clear_alpha(c_black, 0);
+    draw_set_alpha(1);
+
+    colour_blocks = [];
+    for (var i = 0; i < _colour_count; i++) {
+        var _column = i % _columns;
+        var _row = i div _columns;
+        var _context = {};
+        _context.picker = self;
+        _context.colour_index = i;
+        _context.colour = make_color_rgb(obj_creation.col_r[i], obj_creation.col_g[i], obj_creation.col_b[i]);
+        var _block = new ColourBlock(
+            [
+                box_size * _column,
+                box_size * _row,
+                box_size * _column + box_size,
+                box_size * _row + box_size,
+            ],
+            _context
+        );
+        _block.draw_source();
+        array_push(colour_blocks, _block);
+    }
+
+    surface_reset_target();
+    draw_set_color(c_white);
+    draw_set_alpha(1);
+
+    palette_container = new ScrollableContainer(max_width + 20, box_size * PALETTE_VISIBLE_ROWS);
+    palette_container.scroll_step = box_size;
+    palette_container.set_surface(palette_surface);
+    palette_container.set_scroll_objects(colour_blocks);
+
     markings_options = new RadioSet(
         [
             {
@@ -129,76 +171,35 @@ function ColourPicker(xx, yy, max_width = 400) constructor {
         }
     };
 
+    /// @desc Frees the palette surface and detaches it from the container. Safe to call more than once.
+    static destroy = function() {
+        palette_container.set_surface(-1);
+        if (surface_exists(palette_surface)) {
+            surface_clear_and_free(palette_surface);
+        }
+        palette_surface = -1;
+    };
+
     static draw = function() {
         if (count_destroy) {
+            destroy();
             return "destroy";
         }
         draw_set_font(fnt_40k_30b);
         draw_text_transformed(144, 550, title, 0.6, 0.6, 0);
 
-        var column = -1;
-        var current_color = 0;
-        var row = 0;
-        var default_box_x = x;
-        var box_x = default_box_x;
-        var box_y = y;
+        var _buttons_y = y + box_size;
 
         if (!choose_textures) {
             if (!markings) {
-                for (var i = 0; i < array_length(obj_creation.col_r); i++) {
-                    column++;
-                    if ((column * box_size) + 40 > max_width) {
-                        row++;
-                        column = 0;
-                    }
-                    draw_set_color(make_color_rgb(obj_creation.col_r[i], obj_creation.col_g[i], obj_creation.col_b[i]));
-                    box_coords = [
-                        box_x + (box_size * column),
-                        box_y + (box_size * row),
-                        box_x + (box_size * column) + box_size,
-                        box_y + (box_size * row) + box_size,
-                    ];
-                    draw_rectangle_array(box_coords, 0);
-                    draw_set_color(CM_GREEN_COLOR);
-                    draw_rectangle_array(box_coords, 1);
-                    if (scr_hit(box_coords)) {
-                        draw_set_color(c_white);
-                        draw_set_alpha(0.2);
-                        draw_rectangle_array(box_coords, 0);
-                        draw_set_alpha(1);
-                        chosen = i;
-                        if (mouse_button_clicked()) {
-                            if (markings_options.current_selection == 0) {
-                                count_destroy = true;
-                            } else {
-                                markings = true;
-                                base_colour = i;
-                                box_size *= 3;
-                                var _sprite_args = {
-                                    x: 12,
-                                    y: 30,
-                                    frame_width: box_size,
-                                    frame_height: box_size,
-                                };
-                                var sub_key = "";
-                                var sprite_set = "";
-                                if (array_contains(["right_pauldron", "left_pauldron"], title)) {
-                                    _sprite_args.x = 12;
-                                    _sprite_args.y = 30;
-                                    sub_key = "pauldron";
-                                } else if (array_contains(["right_leg_knee", "left_leg_knee"], title)) {
-                                    sub_key = "knees";
-                                }
-                                sprite_set = get_marine_icon_set(markings_options.current_selection);
-                                if (is_struct(sprite_set)) {
-                                    if (struct_exists(sprite_set, sub_key)) {
-                                        create_texture_surface(sprite_set[$ sub_key], _sprite_args);
-                                    }
-                                }
-                            }
-                        }
-                    }
+                palette_container.draw(x, y);
+
+                var _visible_height = palette_container.get_view_height();
+                if (palette_container.is_scrollable() && scr_hit(x, y, x + max_width, y + _visible_height)) {
+                    tooltip_draw("scroll with mouse wheel");
                 }
+
+                _buttons_y = y + _visible_height;
             } else if (markings) {
                 draw_textures_surface(function(tex_data) {
                     chosen = [
@@ -228,7 +229,8 @@ function ColourPicker(xx, yy, max_width = 400) constructor {
 
         draw_set_halign(fa_center);
         draw_set_font(fnt_40k_14b);
-        if (point_and_click(draw_unit_buttons([x + max_width - string_width("close") - 15, y + (box_size * (row + 1))], "close"))) {
+        if (point_and_click(draw_unit_buttons([x + max_width - string_width("close") - 15, _buttons_y], "close"))) {
+            destroy();
             return "destroy";
         }
         var marking_opts = [
@@ -241,11 +243,11 @@ function ColourPicker(xx, yy, max_width = 400) constructor {
         var _valid_marking_spot = array_contains(marking_opts, title);
         if (_valid_marking_spot) {
             markings_options.x1 = x + 10;
-            markings_options.y1 = y + (box_size * (row + 1));
+            markings_options.y1 = _buttons_y;
         }
 
         if (!markings && !disable_textures) {
-            var tex_coords = draw_unit_buttons([x + max_width / 2, y + (box_size * (row + 1))], "Texture");
+            var tex_coords = draw_unit_buttons([x + max_width / 2, _buttons_y], "Texture");
             markings_options.y1 = tex_coords[3];
             if (point_and_click(tex_coords)) {
                 choose_textures = !choose_textures;
