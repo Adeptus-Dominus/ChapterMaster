@@ -42,7 +42,7 @@ enum eCOLORS {
 }
 
 function scr_colors_initialize() {
-    var _colors_array = json_to_gamemaker(working_directory + "/data/colour_pallete.json", json_parse);
+    var _colors_array = json_to_gamemaker(working_directory + "/data/colour_palette.json", json_parse);
 
     global.colors_count = array_length(_colors_array);
     for (var i = 0; i < global.colors_count; i++) {
