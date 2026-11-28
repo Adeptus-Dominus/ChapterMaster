@@ -186,7 +186,7 @@ function ScrollableContainer(_width, _height) constructor {
 
     mouse_binds = [];
 
-    static add_scroll_mousse_binds = function(pre_offset_coords, bind_method) {
+    static add_scroll_mouse_binds = function(pre_offset_coords, bind_method) {
         array_push(mouse_binds, pre_offset_coords);
     };
 
