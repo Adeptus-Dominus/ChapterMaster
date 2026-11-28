@@ -838,20 +838,18 @@ function UnitEquipment(equipment_set, _unit = noone) constructor {
         var _item = get_item(slot);
         var _marines_without_exp = 0;
         equipment_found_and_valid[slot] = true;
-        var _check_array = [];
-        if (check_group == noone){
-            _check_array = obj_controller.display_unit;
-        } else {
-            if (is_instanceof(check_group, UnitGroup)){
-                _check_array = check_group.units
-            } else {
-                _check_array = check_group;
-            }
-        }
         var _dread_warning_sorted = slot != eEQUIPMENT_SLOT.ARMOUR || get_item("armour").has_tag("dreadnought");
 
         var _is_set = is_instanceof(_item, TagSetItems);
         if (needed_count > 0) {
+            var _check_array = [];
+            if (check_group == noone) {
+                _check_array = obj_controller.display_unit;
+            } else if (is_instanceof(check_group, UnitGroup)) {
+                _check_array = check_group.units;
+            } else {
+                _check_array = check_group;
+            }
             for (var u = 0; u < array_length(_check_array); u++) {
                 if (check_group == noone && (!obj_controller.man_sel[u] || obj_controller.man[u] != "man")) {
                     continue;
