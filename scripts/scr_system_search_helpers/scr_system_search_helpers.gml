@@ -428,7 +428,13 @@ function new_star_event_marker(colour) {
     bob.color = colour;
 }
 
-function nearest_from_array(xx, yy, list) {
+/// @desc Returns the element closest to (xx, yy). Pass _return_element = false to get its index instead.
+/// @param {real} xx
+/// @param {real} yy
+/// @param {Array} list
+/// @param {bool} _return_element
+/// @returns {Struct|real}
+function nearest_from_array(xx, yy, list, _return_element = true) {
     var _nearest = 0;
     var nearest_dist = point_distance(xx, yy, list[_nearest].x, list[_nearest].y);
     for (var i = 1; i < array_length(list); i++) {
@@ -437,7 +443,7 @@ function nearest_from_array(xx, yy, list) {
             nearest_dist = point_distance(xx, yy, list[i].x, list[i].y);
         }
     }
-    return _nearest;
+    return _return_element ? list[_nearest] : _nearest;
 }
 
 function is_dead_star(star = noone) {
