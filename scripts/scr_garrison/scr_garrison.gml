@@ -89,7 +89,10 @@ function GarrisonForce(system, planet, type = "garrison") constructor {
         }
     };
 
-    update();
+    // During load the squad registry is not populated yet, so operatives would resolve to undefined squads.
+    if (!instance_exists(obj_saveload)) {
+        update();
+    }
 
     static increase_time_on_planet = function() {
         var _op_num = array_length(operatives);
