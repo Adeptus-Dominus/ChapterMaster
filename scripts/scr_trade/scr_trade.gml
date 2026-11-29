@@ -266,7 +266,7 @@ function TradeAttempt(diplomacy) constructor {
             return false;
         }
 
-        trade_from_star = nearest_from_array(_trade_loc.x, _trade_loc.y, viable_faction_trade_stars, false);
+        trade_from_star = nearest_from_array(_trade_loc.x, _trade_loc.y, viable_faction_trade_stars);
 
         trade_to_obj = _trade_loc;
         return true;
