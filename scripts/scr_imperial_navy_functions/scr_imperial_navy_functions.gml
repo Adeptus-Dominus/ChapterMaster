@@ -227,8 +227,7 @@ function send_navy_to_forge() {
             }
         }
         if (array_length(forge_list)) {
-            var go_there = nearest_from_array(x, y, forge_list);
-            var target_forge = forge_list[go_there];
+            var target_forge = nearest_from_array(x, y, forge_list);
             action_x = target_forge.x;
             action_y = target_forge.y;
             set_fleet_movement();
@@ -701,8 +700,7 @@ function scr_navy_planet_action() {
                 }
             }
             if (array_length(stars_needing_help)) {
-                var _current = nearest_from_array(x, y, stars_needing_help);
-                var _current_star = stars_needing_help[_current];
+                var _current_star = nearest_from_array(x, y, stars_needing_help);
                 var _star_distance = point_distance(x, y, _current_star.x, _current_star.y);
                 if (_star_distance > 600) {
                     halp = 0;

@@ -444,8 +444,7 @@ function scr_efleet_arrive_at_trade_loc() {
             } else {
                 var _player_presence_stars = _viewer.player_force_stars();
                 if (array_length(_player_presence_stars)) {
-                    var _nearest_index = nearest_from_array(x, y, _player_presence_stars);
-                    var _nearest = _player_presence_stars[_nearest_index];
+                    var _nearest = nearest_from_array(x, y, _player_presence_stars);
                     action_x = _nearest.x;
                     action_y = _nearest.y;
                     set_fleet_movement();
