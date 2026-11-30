@@ -3,6 +3,7 @@ function SectorHandler() constructor {
     year_fraction = 0;
     year = 735;
     check_number = 5;
+    planet_data = json_to_gamemaker(working_directory + "/data/planet_data.json", json_parse);
     warp_lanes = new WarpLaneHandler();
     player_base = noone;
     player_base_planet = 0;
@@ -49,6 +50,7 @@ function SectorHandler() constructor {
 
     static save_ignore_fields = [
         "warp_lanes",
+        "planet_data",
         "player_base",
         "player_base_planet",
         "player_base_feature",

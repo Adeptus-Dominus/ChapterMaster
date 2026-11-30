@@ -1,0 +1,101 @@
+{
+    "Lava": {
+        "min_start_population": 500,
+        "max_population": 2000,
+        "fortified_min_start": 0,
+        "fortified_max_start": 0,
+        "planet_station_start_max": 2,
+        "planet_station_start_min": 2,
+        "population_start_large": false
+    },
+    "Desert": {
+        "min_start_population": 100000000,
+        "max_population": 250000000,
+        "fortified_min_start": 2,
+        "fortified_max_start": 4,
+        "planet_station_start_max": 3,
+        "planet_station_start_min": 3,
+        "population_start_large": false
+    },
+    "Hive": {
+        "min_start_population": 50,
+        "max_population": 150,
+        "fortified_min_start": 4,
+        "fortified_max_start": 4,
+        "planet_station_start_max": 5,
+        "planet_station_start_min": 4,
+        "population_start_large": true
+    },
+    "Agri": {
+        "min_start_population": 500000,
+        "max_population": 1500000,
+        "fortified_min_start": 0,
+        "fortified_max_start": 1,
+        "planet_station_start_max": 1,
+        "planet_station_start_min": 0,
+        "population_start_large": false
+    },
+    "Temperate": {
+        "min_start_population": 2,
+        "max_population": 6,
+        "fortified_min_start": 3,
+        "fortified_max_start": 4,
+        "planet_station_start_max": 4,
+        "planet_station_start_min": 3,
+        "population_start_large": true
+    },
+    "Shrine": {
+        "min_start_population": 3,
+        "max_population": 8,
+        "fortified_min_start": 4,
+        "fortified_max_start": 5,
+        "planet_station_start_max": 5,
+        "planet_station_start_min": 4,
+        "population_start_large": true
+    },
+    "Ice": {
+        "min_start_population": 6500000,
+        "max_population": 20000000,
+        "fortified_min_start": 1,
+        "fortified_max_start": 3,
+        "planet_station_start_max": 3,
+        "planet_station_start_min": 1,
+        "population_start_large": false
+    },
+    "Feudal": {
+        "min_start_population": 200000000,
+        "max_population": 600000000,
+        "fortified_min_start": 2,
+        "fortified_max_start": 3,
+        "planet_station_start_max": 4,
+        "planet_station_start_min": 2,
+        "population_start_large": false
+    },
+    "Forge": {
+        "min_start_population": 4,
+        "max_population": 30,
+        "fortified_min_start": 5,
+        "fortified_max_start": 5,
+        "planet_station_start_max": 5,
+        "planet_station_start_min": 5,
+        "population_start_large": true
+    },
+    "Death": {
+        "min_start_population": 200000,
+        "max_population": 500000,
+        "fortified_min_start": 0,
+        "fortified_max_start": 0,
+        "planet_station_start_max": 3,
+        "planet_station_start_min": 2,
+        "population_start_large": false
+    },
+    "Craftworld": {
+        "min_start_population": 150000,
+        "max_population": 300000,
+        "fortified_min_start": 0,
+        "fortified_max_start": 0,
+        "planet_station_start_max": 6,
+        "planet_station_start_min": 6,
+        "population_start_large": false
+    }
+}

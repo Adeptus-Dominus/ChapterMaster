@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_star_spawn_functions",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_star_spawn_functions",
+  "parent":{
+    "name":"GameSetup",
+    "path":"folders/Scripts/GameSetup.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}
