@@ -60,7 +60,7 @@ function planet_data_setup_population() {
     var _data = _planet_data[$ planet_type];
     set_max_population(_data.max_population);
     set_large_population(_data.population_start_large);
-    var _range_func = large_population ? random_range ? irandom_range;
+    var _range_func = large_population ? random_range : irandom_range;
     set_population(_range_func(_data.min_start_population, _data.max_population));
     set_fortification_level(irandom_range(_data.fortified_min_start, _data.fortified_max_start));
     set_star_station(irandom_range(_data.planet_station_start_min, _data.planet_station_start_max));
