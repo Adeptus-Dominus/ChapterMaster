@@ -1,5 +1,5 @@
 /// @self Struct.PlanetData
-function planet_data_game_start_data(){
+function planet_data_game_start_data() {
     planet_data_setup_population();
 
     // Sets military on planet
@@ -64,11 +64,10 @@ function planet_data_setup_population() {
     set_large_population(_data.population_start_large);
     set_fortification_level(irandom_range(_data.fortified_min_start, _data.fortified_max_start));
     set_star_station(irandom_range(_data.planet_station_start_min, _data.planet_station_start_max));
-};
+}
 
 /// @self Struct.PlanetData
-/// @param {Bool} _nostart
-function planet_data_setup_start_features(_nostart) {
+function planet_data_setup_start_features() {
     if (array_length(features) > 0 || current_owner == eFACTION.PLAYER) {
         return;
     }
@@ -140,12 +139,11 @@ function planet_data_setup_start_features(_nostart) {
             }
         }
     }
-};
+}
 
-
-
-function planet_data_ai_enemy_start_forces(){
-	if (system.owner == eFACTION.TYRANIDS) {
+/// @self Struct.PlanetData
+function planet_data_ai_enemy_start_forces() {
+    if (system.owner == eFACTION.TYRANIDS) {
         if (population > 0) {
             edit_forces(eFACTION.TYRANIDS, 1);
             if ((planet_type == "Forge") || (planet_type == "Hive")) {
@@ -188,5 +186,5 @@ function planet_data_ai_enemy_start_forces(){
             set_corruption(100);
             edit_forces(eFACTION.HERETICS, 2);
         }
-    }	
+    }
 }

@@ -92,8 +92,8 @@
     "Craftworld": {
         "min_start_population": 150000,
         "max_population": 300000,
-        "fortified_min_start": 0,
-        "fortified_max_start": 0,
+        "fortified_min_start": 6,
+        "fortified_max_start": 6,
         "planet_station_start_max": 6,
         "planet_station_start_min": 6,
         "population_start_large": false

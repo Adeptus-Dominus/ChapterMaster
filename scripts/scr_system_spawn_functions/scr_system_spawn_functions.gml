@@ -216,16 +216,16 @@ function create_recruit_system(star) {
 }
 
 
-function system_setup_main(){
+function system_setup_main() {
     // Planet start population/fortification/station values live in datafiles/data/planet_data.json.
     for (var i = 1; i <= planets; i++) {
-        var _p_d = get_planet_data[i];
-        with(_p_d){
+        var _p_d = get_planet_data(i);
+        with (_p_d) {
             planet_data_game_start_data();
         }
     }
 
-    for (var i = 1; i <= 4; i++) {
+    for (var i = 1; i <= planets; i++) {
         p_guardsmen[i] = 0;
     }
 
@@ -379,7 +379,8 @@ function system_setup_main(){
     obj_controller.alarm[3] = 1;
 
     if ((choose(0, 1) == 1) && (planets > 0)) {
-        var nostart = false, aa = 0;
+        var nostart = false;
+        var aa = 0;
         var _ran_num = irandom_range(1, planets);
 
         if (instance_exists(obj_p_fleet)) {
@@ -388,17 +389,19 @@ function system_setup_main(){
                 nostart = true;
             }
         }
-        nostart = !instance_exists(obj_p_fleet);
+        if (!instance_exists(obj_p_fleet)) {
+            nostart = true;
+        }
 
-        if (nostart){
+        if (nostart) {
             with (get_planet_data(_ran_num)) {
-                planet_data_setup_start_features(nostart);
+                planet_data_setup_start_features();
             }
         }
     }
 
     var hyu = false;
-    for (var i = 1; i <= 4; i++) {
+    for (var i = 1; i <= planets; i++) {
         if (p_tyranids[i] >= 5) {
             p_guardsmen[i] = 0;
             p_pdf[i] = 0;
@@ -417,7 +420,7 @@ function system_setup_main(){
     scr_star_ownership(false);
 
     if (p_owner[2] != eFACTION.PLAYER) {
-        for (var i = 1; i <= 4; i++) {
+        for (var i = 1; i <= planets; i++) {
             p_guardsmen[i] = 0;
         }
     }
