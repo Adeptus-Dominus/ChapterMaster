@@ -29,6 +29,7 @@ if (instance_exists(obj_controller)) {
             }
         }
     }
-}
 
-run_problem_sequence("on_destruction");
+    // Save-load teardown destroys the controller before fleets, so missions must not fire then.
+    run_problem_sequence("on_destruction");
+}
