@@ -511,12 +511,7 @@ function PlanetData(_planet, _system) constructor {
             _warboss.turns_static++;
         }
     
-        if (instance_exists(obj_p_fleet)) {
-            var ppp = instance_nearest(x, y, obj_p_fleet);
-            if ((point_distance(x, y, ppp.x, ppp.y) < 50) && (ppp.action == "")) {
-                _system_blockaded = true;
-            }
-        }
+        _blockaded = system.has_orbiting_player_fleet();
     
         with (system) {
             for (var n = 0; n < _non_dead_count; n++) {
