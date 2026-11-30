@@ -47,7 +47,7 @@ function GarrisonForce(system, planet, type = "garrison") constructor {
     static evaluate_operative_squad = function(operative_squad) {
         //marine garrison on planet
         var _squad = fetch_squad(operative_squad.reference);
-        if (array_length(_squad.members) > 0) {
+        if (array_length(_squad.get_members()) > 0) {
             array_push(garrison_squads, _squad);
             total_garrison += array_length(_squad.members);
             garrison_force = true;
@@ -66,12 +66,15 @@ function GarrisonForce(system, planet, type = "garrison") constructor {
         }
     };
 
+    /// @desc Rebuilds this force's squads and members from the planet's operatives, deleting operatives of this force's type whose squads have no members.
+    /// @returns {Undefined}
     static update = function() {
         garrison_squads = [];
         members = [];
         total_garrison = 0;
         viable_garrison = 0;
         garrison_force = false;
+        operatives = system.p_operatives[planet];
         var _op_num = array_length(operatives);
         for (var _ops = _op_num - 1; _ops >= 0; _ops--) {
             var _op = operatives[_ops];
@@ -80,13 +83,16 @@ function GarrisonForce(system, planet, type = "garrison") constructor {
                     continue;
                 }
                 if (evaluate_operative_squad(_op) == "delete") {
-                    array_delete(operatives, _ops, 1);
+                    system.remove_operative(planet, _ops);
                 }
             }
         }
     };
 
-    update();
+    // During load the squad registry is not populated yet, so operatives would resolve to undefined squads.
+    if (!instance_exists(obj_saveload)) {
+        update();
+    }
 
     static increase_time_on_planet = function() {
         var _op_num = array_length(operatives);

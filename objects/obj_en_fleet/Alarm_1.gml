@@ -1,6 +1,4 @@
 try {
-    var orb = orbiting;
-
     if ((round(owner) != eFACTION.IMPERIUM) && (navy == 1)) {
         owner = 0;
     }
@@ -116,8 +114,8 @@ try {
                     valid = false;
                 }
             }
-            if (((orbiting.owner == eFACTION.PLAYER || system_feature_bool(orbiting.p_feature, eP_FEATURES.MONASTERY)) || (obj_ini.fleet_type != ePLAYER_BASE.HOME_WORLD)) && (trade_goods != "cancel_inspection") && valid) {
-                if (obj_controller.disposition[6] >= 60) {
+            if (((orbiting.owner == eFACTION.PLAYER || orbiting.has_feature(eP_FEATURES.MONASTERY)) || (obj_ini.fleet_type != ePLAYER_BASE.HOME_WORLD)) && (trade_goods != "cancel_inspection") && valid) {
+                if (obj_controller.disposition[eFACTION.ELDAR] >= 60) {
                     scr_loyalty("Xeno Associate", "+");
                 }
                 if (obj_controller.disposition[7] >= 60) {
@@ -202,15 +200,6 @@ try {
                 set_fleet_movement();
                 trade_goods = "|DELETE|";
                 exit;
-            }
-        }
-
-        if (owner == eFACTION.TAU) {
-            if (instance_exists(obj_p_fleet) && (obj_controller.known[eFACTION.TAU] == 0)) {
-                var p_ship = instance_nearest(x, y, obj_p_fleet);
-                if ((p_ship.action == "") && (point_distance(x, y, p_ship.x, p_ship.y) <= 80)) {
-                    obj_controller.known[eFACTION.TAU] = 1;
-                }
             }
         }
 
@@ -354,6 +343,9 @@ try {
             inquisitor_ship_approaches();
         } else if (action_eta == 0) {
             action = "";
+            if (fleet_is_orbiting() != noone) {
+                orbiting.fleets_enroute.remove(id);
+            }
             if (array_length(complex_route) > 0) {
                 var target_loc = find_star_by_name(complex_route[0]);
                 if (target_loc != noone) {

@@ -288,7 +288,8 @@ try {
             }
         }
     }
-    var p = 0;
+    //TODO: find some other loops this can get bunched with to cut down on repeated loops
+    jailed_marines = [];
     for (var c = 0; c < 11; c++) {
         for (var e = 0; e < array_length(obj_ini.TTRPG[c]); e++) {
             var _unit = fetch_unit([c, e]);
@@ -298,10 +299,7 @@ try {
             if (_unit.god_status != 10) {
                 continue;
             }
-
-            p += 1;
-            penit_co[p] = c;
-            penit_id[p] = e;
+            array_push(jailed_marines, _unit);
             penitorium += 1;
             _unit.alter_loyalty(-1);
             if ((_unit.corruption < 90) && (_unit.corruption > 0)) {
@@ -354,7 +352,7 @@ try {
             if (array_length(_candidate_planets) > 0) {
                 var _planet = array_random_element(_candidate_planets);
                 _choice_star.warlord[_planet] = 1;
-                array_push(_choice_star.p_feature[_planet], new NewPlanetFeature(eP_FEATURES.WARLORD10));
+                _choice_star.get_planet_data(_planet).add_feature(eP_FEATURES.WARLORD10);
                 var _heresy_inc = _choice_star.p_type[_planet] == "Hive" ? 25 : 10;
                 _choice_star.p_heresy[_planet] += _heresy_inc;
                 if (_choice_star.p_heresy[_planet] < 50) {
@@ -631,6 +629,9 @@ try {
     location_viewer.update_mission_log();
     init_ork_waagh();
     return_lost_ships_chance();
+    with(obj_en_fleet){
+        run_problem_sequence("basic_turn_end");
+    }
     //complex route plotting for player fleets
     with (obj_p_fleet) {
         if (array_length(complex_route) > 0 && action == "") {
@@ -640,10 +641,6 @@ try {
     location_viewer.update_fleet_table();
 } catch (_exception) {
     ERROR_HANDLER.handle_exception(_exception);
-}
-
-if (helpful_places != false) {
-    helpful_places = new HelpfulPlaces();
 }
 
 instance_activate_object(obj_star);

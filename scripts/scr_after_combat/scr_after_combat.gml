@@ -1,63 +1,124 @@
-/// @self Asset.GMObject.obj_pnunit
-function add_marines_to_recovery() {
-    var _roles = active_roles();
-    for (var i = 0; i < array_length(unit_struct); i++) {
-        var _unit = unit_struct[i];
-        if (is_struct(_unit) && ally[i] == false) {
-            if (marine_dead[i] == 1 && marine_type[i] != "") {
-                var _role_priority_bonus = 0;
-                switch (_unit.role()) {
-                    case obj_ini.player_role_data[eROLE.CHAPTERMASTER].role:
-                        _role_priority_bonus = 720;
-                        break;
-                    case _roles[eROLE.FORGEMASTER]:
-                    case _roles[eROLE.CHIEFLIBRARIAN]:
-                    case _roles[eROLE.MASTERAPOTHECARY]:
-                    case _roles[eROLE.MASTERCHAPLAIN]:
-                        _role_priority_bonus = 360;
-                        break;
-                    case _roles[eROLE.CAPTAIN]:
-                    case _roles[eROLE.HONOURGUARD]:
-                    case _roles[eROLE.ANCIENT]:
-                        _role_priority_bonus = 160;
-                        break;
-                    case _roles[eROLE.VETERANSERGEANT]:
-                    case _roles[eROLE.TERMINATOR]:
-                        _role_priority_bonus = 80;
-                        break;
-                    case _roles[eROLE.VETERAN]:
-                    case _roles[eROLE.SERGEANT]:
-                    case _roles[eROLE.CHAMPION]:
-                    case _roles[eROLE.CHAPLAIN]:
-                    case _roles[eROLE.APOTHECARY]:
-                    case _roles[eROLE.TECHMARINE]:
-                    case _roles[eROLE.LIBRARIAN]:
-                    case _roles[eROLE.CODICIERY]:
-                    case _roles[eROLE.LEXICANUM]:
-                        _role_priority_bonus = 40;
-                        break;
-                    case _roles[eROLE.TACTICAL]:
-                    case _roles[eROLE.ASSAULT]:
-                    case _roles[eROLE.DEVASTATOR]:
-                        _role_priority_bonus = 20;
-                        break;
-                    case _roles[eROLE.SCOUT]:
-                    default:
-                        _role_priority_bonus = 0;
-                        break;
+function end_combat_and_cleanup_objects() {
+    with (obj_ncombat) {
+        instance_activate_all();
+        with (obj_pnunit) {
+            instance_destroy();
+        }
+        with (obj_enunit) {
+            instance_destroy();
+        }
+        with (obj_nfort) {
+            instance_destroy();
+        }
+        with (obj_centerline) {
+            instance_destroy();
+        }
+        obj_controller.new_buttons_hide = 0;
+
+        if (instance_exists(obj_cursor)) {
+            obj_cursor.image_index = 0;
+        }
+        var _end_turn_battle = instance_exists(obj_turn_end) && !dropping && attacking == 0;
+
+        var _battle_index;
+        var _within_index_length = false;
+        if (_end_turn_battle && end_turn_battle_queue) {
+            _battle_index = obj_turn_end.current_battle;
+
+            _within_index_length = (_battle_index < array_length(obj_turn_end.battles));
+
+            if (_within_index_length) {
+                var _battle = obj_turn_end.battles[_battle_index];
+
+                var _planet = _battle.planet;
+
+                _battle.object.p_player[_planet] -= world_size;
+
+                if (defeat == 1) {
+                    _battle.object.p_player[_planet] = 0;
                 }
-
-                var _priority = _unit.experience + _role_priority_bonus;
-                var _recovery_candidate = {
-                    "id": i,
-                    "unit": _unit,
-                    "column_id": id,
-                    "priority": _priority,
-                };
-
-                ds_priority_add(obj_ncombat.marines_to_recover, _recovery_candidate, _recovery_candidate.priority);
             }
         }
+
+        if (!instance_exists(obj_popup) && _end_turn_battle) {
+            if (_within_index_length) {
+                obj_controller.combat = 0;
+                with (obj_turn_end) {
+                    alarm[4] = 1;
+                }
+            } else {
+                obj_controller.combat = 0;
+                obj_controller.cooldown = 10;
+                obj_turn_end.alarm[1] = 4;
+            }
+        }
+        instance_destroy();
+    }
+}
+
+/// @desc Queues this column's dead player marines in obj_ncombat.marines_to_recover, ranked by experience plus a role bonus.
+/// @self Asset.GMObject.obj_pnunit
+/// @returns {Undefined}
+function add_marines_to_recovery() {
+    var _roles = active_roles();
+    var _role_priority_bonuses = {};
+
+    _role_priority_bonuses[$ _roles[eROLE.SCOUT]] = 0;
+    _role_priority_bonuses[$ _roles[eROLE.APOTHECARYASPIRANT]] = 0;
+    _role_priority_bonuses[$ _roles[eROLE.LIBRARIANASPIRANT]] = 0;
+    _role_priority_bonuses[$ _roles[eROLE.TECHMARINEASPIRANT]] = 0;
+    _role_priority_bonuses[$ _roles[eROLE.CHAPLAINASPIRANT]] = 0;
+
+    _role_priority_bonuses[$ _roles[eROLE.TACTICAL]] = 20;
+    _role_priority_bonuses[$ _roles[eROLE.ASSAULT]] = 20;
+    _role_priority_bonuses[$ _roles[eROLE.DEVASTATOR]] = 20;
+
+    _role_priority_bonuses[$ _roles[eROLE.VETERAN]] = 40;
+    _role_priority_bonuses[$ _roles[eROLE.SERGEANT]] = 40;
+    _role_priority_bonuses[$ _roles[eROLE.CHAMPION]] = 40;
+    _role_priority_bonuses[$ _roles[eROLE.CHAPLAIN]] = 40;
+    _role_priority_bonuses[$ _roles[eROLE.APOTHECARY]] = 40;
+    _role_priority_bonuses[$ _roles[eROLE.TECHMARINE]] = 40;
+    _role_priority_bonuses[$ _roles[eROLE.LIBRARIAN]] = 40;
+    _role_priority_bonuses[$ _roles[eROLE.CODICIERY]] = 40;
+    _role_priority_bonuses[$ _roles[eROLE.LEXICANUM]] = 40;
+
+    _role_priority_bonuses[$ _roles[eROLE.VETERANSERGEANT]] = 80;
+    _role_priority_bonuses[$ _roles[eROLE.TERMINATOR]] = 80;
+
+    _role_priority_bonuses[$ _roles[eROLE.CAPTAIN]] = 160;
+    _role_priority_bonuses[$ _roles[eROLE.HONOURGUARD]] = 160;
+    _role_priority_bonuses[$ _roles[eROLE.ANCIENT]] = 160;
+
+    _role_priority_bonuses[$ _roles[eROLE.FORGEMASTER]] = 360;
+    _role_priority_bonuses[$ _roles[eROLE.MASTERAPOTHECARY]] = 360;
+    _role_priority_bonuses[$ _roles[eROLE.CHIEFLIBRARIAN]] = 360;
+    _role_priority_bonuses[$ _roles[eROLE.MASTERCHAPLAIN]] = 360;
+
+    _role_priority_bonuses[$ _roles[eROLE.CHAPTERMASTER]] = 720;
+
+    for (var i = 0; i < array_length(unit_struct); i++) {
+        var _unit = unit_struct[i];
+
+        if (!is_struct(_unit) || ally[i] != false) {
+            continue;
+        }
+
+        if (marine_dead[i] != 1 || marine_type[i] == "") {
+            continue;
+        }
+
+        var _role_priority_bonus = _role_priority_bonuses[$ _unit.role()] ?? 0;
+        var _priority = _unit.experience + _role_priority_bonus;
+
+        var _recovery_candidate = {
+            "id": i,
+            "unit": _unit,
+            "column_id": id,
+            "priority": _priority,
+        };
+
+        ds_priority_add(obj_ncombat.marines_to_recover, _recovery_candidate, _recovery_candidate.priority);
     }
 }
 
@@ -144,54 +205,52 @@ function after_battle_slime_and_equipment_maintenance(unit) {
     }
 }
 
+/// @self Asset.GMObject.obj_pnunit
 function check_for_plasma_bomb_and_tomb(unit) {
-    if (obj_ncombat.plasma_bomb || obj_ncombat.defeat) {
-        return;
-    }
     var _star = obj_ncombat.battle_object;
     var _planet = obj_ncombat.battle_id;
     var _necron_strength = _star.p_necrons[_planet];
-    if (unit.gear() == "Plasma Bomb" && !string_count("mech_tomb2", obj_ncombat.battle_special)) {
+    if (unit.gear() == "Plasma Bomb") {
         if (obj_ncombat.enemy == eFACTION.NECRONS && awake_tomb_world(_star.p_feature[_planet])) {
             if (((_necron_strength - 2) < 3 && obj_ncombat.dropping) || (_necron_strength - 1) < 3) {
                 obj_ncombat.plasma_bomb += 1;
                 unit.update_gear("", false, false);
+                return false;
             }
         }
     }
+    return true;
 }
 
 /// @self Asset.GMObject.obj_pnunit
 function after_battle_part2() {
     var _unit;
-
+    var _destroy_tomb = !obj_ncombat.plasma_bomb && !obj_ncombat.defeat && obj_ncombat.battle_special != "mech_tomb";
+    var _check_exterminatus = obj_ncombat.dropping && !obj_ncombat.defeat;
     for (var i = 0; i < array_length(unit_struct); i++) {
         _unit = unit_struct[i];
-        if (!marine_dead[i] && marine_type[i] == "Death Company") {
+
+        if ((marine_dead[i] || obj_ncombat.defeat != 0) && !ally[i]) {
+            after_combat_recover_marine_gene_seed(_unit);
+            after_combat_dead_marine_equipment_recovered(_unit);
+        }
+
+        if (marine_dead[i] || ally[i]) {
+            continue;
+        }
+        after_battle_slime_and_equipment_maintenance(_unit);
+        if (_destroy_tomb) {
+            _destroy_tomb = check_for_plasma_bomb_and_tomb(_unit);
+        }
+        if (marine_type[i] == "Death Company") {
             if (_unit.role() != "Death Company") {
                 _unit.update_role("Death Company");
             }
         }
-
-        if (!marine_dead[i] && !ally[i]) {
-            after_battle_slime_and_equipment_maintenance(_unit);
-
-            check_for_plasma_bomb_and_tomb(_unit);
-
-            if ((_unit.gear() == "Exterminatus") && (obj_ncombat.dropping != 0) && (obj_ncombat.defeat == 0)) {
-                if (obj_ncombat.exterminatus == 0) {
-                    obj_ncombat.exterminatus += 1;
-                    _unit.update_gear("", false, false);
-                }
-                // obj_ncombat.exterminatus+=1;scr_add_item("Exterminatus",1);
-                // _unit.gear()="";
-            }
-        }
-
-        var destroy = 0;
-        if ((marine_dead[i] || obj_ncombat.defeat != 0) && !ally[i]) {
-            after_combat_recover_marine_gene_seed(_unit);
-            after_combat_dead_marine_equipment_recovered(_unit);
+        if (_check_exterminatus && (_unit.gear() == "Exterminatus")) {
+            _check_exterminatus = false;
+            obj_ncombat.exterminatus += 1;
+            _unit.update_gear("", false, false);
         }
     }
 

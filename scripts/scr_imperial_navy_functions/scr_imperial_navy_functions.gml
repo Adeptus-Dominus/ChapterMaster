@@ -7,7 +7,7 @@ function navy_orbiting_planet_end_turn_action() {
         if (trade_goods == "") {
             ///basicically if there is a player fleet enroute for this star and the player is at war with the navy it will trigger
             ///meaning the navy fleet is going to sit and wait fot the player to arrive
-            if (orbiting.present_fleet[20] > 0) {
+            if (orbiting.fleets_enroute.navy_enemies()) {
                 end_sequence_finished = true;
             }
         }
@@ -227,8 +227,7 @@ function send_navy_to_forge() {
             }
         }
         if (array_length(forge_list)) {
-            var go_there = nearest_from_array(x, y, forge_list);
-            var target_forge = forge_list[go_there];
+            var target_forge = nearest_from_array(x, y, forge_list);
             action_x = target_forge.x;
             action_y = target_forge.y;
             set_fleet_movement();
@@ -701,8 +700,7 @@ function scr_navy_planet_action() {
                 }
             }
             if (array_length(stars_needing_help)) {
-                var _current = nearest_from_array(x, y, stars_needing_help);
-                var _current_star = stars_needing_help[_current];
+                var _current_star = nearest_from_array(x, y, stars_needing_help);
                 var _star_distance = point_distance(x, y, _current_star.x, _current_star.y);
                 if (_star_distance > 600) {
                     halp = 0;

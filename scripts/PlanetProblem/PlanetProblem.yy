@@ -1,12 +1,12 @@
 {
   "$GMScript":"v1",
-  "%Name":"scr_secret_lair_view",
+  "%Name":"PlanetProblem",
   "isCompatibility":false,
   "isDnD":false,
-  "name":"scr_secret_lair_view",
+  "name":"PlanetProblem",
   "parent":{
-    "name":"Interface",
-    "path":"folders/Scripts/Interface.yy",
+    "name":"events_and_missions",
+    "path":"folders/Scripts/events_and_missions.yy",
   },
   "resourceType":"GMScript",
   "resourceVersion":"2.0",

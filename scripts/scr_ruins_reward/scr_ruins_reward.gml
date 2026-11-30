@@ -40,7 +40,7 @@ function LootPool(_data) constructor {
 /// @desc Processes rewards for exploring ancient ruins.
 /// @param {Id.Instance.obj_star} _star_system The star system object.
 /// @param {Real} _pid_idx Planet index within the system.
-/// @param {Struct.NewPlanetFeature} _ruins The ruins feature struct.
+/// @param {Struct.PlanetFeature} _ruins The ruins feature struct.
 function scr_ruins_reward(_star_system, _pid_idx, _ruins) {
     // 1. Guard Clause: Logic exit if items need recovery
     if (_ruins.unrecovered_items) {
@@ -112,10 +112,10 @@ function scr_ruins_reward(_star_system, _pid_idx, _ruins) {
     /// @param {Id.Instance.obj_popup} _popup
     static _process_artifact_reward = function(_star, _pidx, _popup) {
         var _chosen_ship = -1;
-        var _fleet = scr_orbiting_player_fleet(_star);
+        var _fleet = _star.get_orbiting_player_fleet();
 
         if (instance_exists(_fleet)) {
-            var _ships = fleet_full_ship_array(_fleet);
+            var _ships = _fleet.full_ship_array();
             if (array_length(_ships) > 0) {
                 _chosen_ship = _ships[0];
             }

@@ -1,12 +1,12 @@
 {
   "$GMScript":"v1",
-  "%Name":"scr_civil_roster",
+  "%Name":"ScrollObject",
   "isCompatibility":false,
   "isDnD":false,
-  "name":"scr_civil_roster",
+  "name":"ScrollObject",
   "parent":{
-    "name":"Combat",
-    "path":"folders/Scripts/Combat.yy",
+    "name":"Constructors",
+    "path":"folders/Scripts/Constructors.yy",
   },
   "resourceType":"GMScript",
   "resourceVersion":"2.0",

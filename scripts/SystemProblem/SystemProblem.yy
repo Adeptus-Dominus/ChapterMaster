@@ -1,12 +1,12 @@
 {
   "$GMScript":"v1",
-  "%Name":"scr_crusade",
+  "%Name":"SystemProblem",
   "isCompatibility":false,
   "isDnD":false,
-  "name":"scr_crusade",
+  "name":"SystemProblem",
   "parent":{
-    "name":"Combat",
-    "path":"folders/Scripts/Combat.yy",
+    "name":"Constructors",
+    "path":"folders/Scripts/Constructors.yy",
   },
   "resourceType":"GMScript",
   "resourceVersion":"2.0",

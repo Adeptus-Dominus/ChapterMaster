@@ -46,10 +46,6 @@ try {
         }
     }
     if (string_count("cs_meeting", battle_special) > 0) {
-        with (obj_temp_meeting) {
-            instance_destroy();
-        }
-
         with (obj_star) {
             if (name == obj_ncombat.battle_loc) {
                 instance_create(x, y, obj_temp_meeting);
@@ -102,10 +98,8 @@ try {
             instance_destroy();
         }
 
-        if (chaos_angry >= 5) {
-            if (string_count("|CPF|", obj_controller.useful_info) == 0) {
-                obj_controller.useful_info += "|CPF|";
-            }
+        if (chaos_angry >= 5 && !array_contains(obj_controller.useful_info, eUSEFULLINFORMATION.CHAOS_ANGERED)) {
+            array_push(obj_controller.useful_info, eUSEFULLINFORMATION.CHAOS_ANGERED);
         }
 
         if (battle_special == "WL10_reveal") {
@@ -190,28 +184,6 @@ try {
         }
     }
 
-    if ((battle_special == "study2a") || (battle_special == "study2b")) {
-        if (defeat == 1) {
-            if (remove_planet_problem(battle_id, "mech_tomb", battle_object)) {
-                obj_controller.disposition[3] -= 10;
-
-                if (battle_special == "study2a") {
-                    scr_popup("Mechanicus Mission Failed", "All of your Astartes and the Mechanicus Research party have been killed down to the last man.  The research is a bust, and the Adeptus Mechanicus is furious with your chapter for not providing enough security.  Relations with them are worse than before.", "", "");
-                }
-                if (battle_special == "study2b") {
-                    battle_object.p_necrons[battle_id] = 5;
-                    awaken_tomb_world(battle_object.p_feature[battle_id]);
-                    alter_dispositions([[eFACTION.MECHANICUS, -15], [eFACTION.INQUISITION, -5]]);
-                    scr_popup("Mechanicus Mission Failed", "All of your Astartes and the Mechanicus Research party have been killed down to the last man.  The research is a bust.  To make matters worse the Necron Tomb has fully awakened- countless numbers of the souless machines are now pouring out of the tomb.  The Adeptus Mechanicus are furious with your chapter.", "necron_army", "");
-                    scr_alert("", "inqi", "The Inquisition is displeased with your Chapter for tampering with and awakening a Necron Tomb", 0, 0);
-                    scr_event_log("", "The Inquisition is displeased with your Chapter for tampering with and awakening a Necron Tomb");
-                }
-
-                scr_event_log("", "Mechanicus Mission Failed: Necron Tomb Research Party and present astartes have been killed.");
-            }
-        }
-    }
-
     if ((enemy == eFACTION.ECCLESIARCHY) && (obj_controller.faction_status[eFACTION.ECCLESIARCHY] != "War")) {
         obj_controller.loyalty -= 50;
         obj_controller.loyalty_hidden -= 50;
@@ -222,7 +194,7 @@ try {
         scr_destroy_planet(1);
     }
 
-    if ((string_count("mech", battle_special) > 0) && (defeat == 0)) {
+    if ((string_count("mech", battle_special) > 0) && (!defeat)) {
         with (obj_ground_mission) {
             scr_return_ship(obj_ground_mission.loc, obj_ground_mission, obj_ground_mission.num);
             with (obj_ground_mission) {
@@ -247,11 +219,11 @@ try {
     instance_activate_all();
 
     if (turn_count < 20) {
-        if ((defeat == 0) && (threat >= 4)) {
+        if ((!defeat) && (threat >= 4)) {
             scr_recent("battle_victory", $"{battle_loc} {scr_roman(battle_id)}", enemy);
         }
 
-        if ((defeat == 1) && (final_marine_deaths + final_command_deaths >= 10)) {
+        if (defeat && (final_marine_deaths + final_command_deaths >= 10)) {
             scr_recent("battle_defeat", $"{enemy}, {final_marine_deaths + final_command_deaths}");
         }
     } else {
@@ -264,26 +236,6 @@ try {
             instance_destroy();
         }
     }
-    if ((!dropping && attacking == 0) && (string_count("_attack", battle_special) == 0) && (string_count("mech", battle_special) == 0) && (string_count("ruins", battle_special) == 0) && (battle_special != "ship_demon") && (string_count("cs_meeting", battle_special) == 0)) {
-        if (instance_exists(obj_turn_end)) {
-            var _battle_index = obj_turn_end.current_battle;
-            if (_battle_index < array_length(obj_turn_end.battle_object)) {
-                var _battle_object = obj_turn_end.battle_object[_battle_index];
-
-                var _planet = obj_turn_end.battle_world[_battle_index];
-
-                _battle_object.p_player[_planet] -= world_size;
-
-                if (defeat == 1) {
-                    _battle_object.p_player[_planet] = 0;
-                }
-            }
-            obj_controller.combat = 0;
-            with (obj_turn_end) {
-                alarm[4] = 1;
-            }
-        }
-    }
     if ((string_count("ruins", battle_special) > 0) && (defeat == 1)) {
         //TODO this logic is wrong assumes all player units died in ruins
         var _combat_star = find_star_by_name(battle_loc);
@@ -292,52 +244,10 @@ try {
         }
     }
 
-    if (battle_mission == "necron_tomb_excursion") {
-        necron_tomb_raid_post_battle_sequence();
+    if (valid_special_feature()) {
+        special_feature.after_battle_effects();
     }
-
-    if ((string_count("spyrer", battle_special) > 0) && (defeat == 0)) {
-        instance_activate_object(obj_star);
-        // title / text / image / speshul
-        var cur_star = obj_turn_end.battle_object[obj_turn_end.current_battle];
-        var planet = obj_turn_end.battle_world[obj_turn_end.current_battle];
-        var _planet_string = scr_roman_numerals()[planet - 1];
-
-        remove_planet_problem(planet, "spyrer", cur_star);
-
-        var tixt = $"The Spyrer on {cur_star.name} {_planet_string} has been removed.  The citizens and craftsman may sleep more soundly, the Inquisition likely pleased.";
-
-        scr_popup("Inquisition Mission Completed", tixt, "spyrer", "");
-
-        if (obj_controller.demanding == 0) {
-            obj_controller.disposition[4] += 2;
-        }
-        if (obj_controller.demanding == 1) {
-            obj_controller.disposition[4] += choose(0, 0, 1);
-        }
-
-        scr_event_log("", $"Inquisition Mission Completed: The Spyrer on {cur_star.name} {planet} has been removed.", cur_star.name);
-        scr_gov_disp(cur_star.name, planet, choose(1, 2, 3, 4));
-
-        instance_deactivate_object(obj_star);
-    } else if (battle_special == "protect_raiders") {
-        protect_raiders_battle_aftermath();
-    } else if (string_count("fallen", battle_special) > 0) {
-        hunt_fallen_battle_aftermath();
-    } else if ((defeat == 0) && (enemy == eFACTION.TYRANIDS) && (battle_special == "tyranid_org")) {
-        if (captured_gaunt > 1) {
-            var _pop = instance_create(0, 0, obj_popup);
-            _pop.image = "inquisition";
-            _pop.title = "Inquisition Mission Completed";
-            _pop.text = "You have captured several Gaunt organisms.  The Inquisitor is pleased with your work, though she notes that only one is needed- the rest are to be purged.  It will be stored until it may be retrieved.  The mission is a success.";
-        }
-        if (captured_gaunt == 1) {
-            var _pop = instance_create(0, 0, obj_popup);
-            _pop.image = "inquisition";
-            _pop.title = "Inquisition Mission Completed";
-            _pop.text = "You have captured a Gaunt organism- the Inquisitor is pleased with your work.  The Tyranid will be stored until it may be retrieved.  The mission is a success.";
-        }
-    } else if ((enemy == eFACTION.PLAYER) && (on_ship == true) && (defeat == 0)) {
+    if ((enemy == eFACTION.PLAYER && on_ship == true) && (!defeat)) {
         var diceh = roll_dice_chapter(1, 100, "high");
 
         if (diceh <= 15) {
@@ -380,10 +290,6 @@ try {
             obj_controller.menu = 0;
             obj_controller.force_goodbye = 0;
             obj_controller.cooldown = 20;
-            obj_controller.current_eventing = "chaos_meeting_end";
-            with (obj_temp_meeting) {
-                instance_destroy();
-            }
             with (obj_popup) {
                 instance_destroy();
             }
@@ -398,27 +304,6 @@ try {
     }
 
     if (enemy == eFACTION.CHAOS) {
-        if ((battle_special == "cs_meeting_battle10") && (defeat == 0)) {
-            obj_controller.complex_event = false;
-            obj_controller.diplomacy = 0;
-            obj_controller.menu = 0;
-            obj_controller.force_goodbye = 0;
-            obj_controller.cooldown = 20;
-            obj_controller.current_eventing = "chaos_meeting_end";
-            with (obj_temp_meeting) {
-                instance_destroy();
-            }
-            with (obj_popup) {
-                instance_destroy();
-            }
-            if (instance_exists(obj_turn_end)) {
-                obj_turn_end.combating = 0;
-            }
-            var pip = instance_create(0, 0, obj_popup);
-            pip.title = "Survived";
-            pip.text = "You and the rest of your battle brothers fight your way out of the catacombs, back through the tunnel where you first entered.  By the time you manage it your forces are battered and bloodied and in desperate need of pickup.  The whole meeting was a bust- Chaos Lord " + string(obj_controller.faction_leader[eFACTION.CHAOS]) + " clearly intended to kill you and simply be done with it.";
-        }
-
         if (((battle_special == "cs_meeting_battle5") || (battle_special == "cs_meeting_battle6")) && (defeat == 0)) {
             var mos = false;
 
@@ -435,7 +320,7 @@ try {
                 }
             }
             // Master of Sanctity present, wishes to take in the player
-            if (instance_exists(obj_ground_mission) && (string_count("CRMOS|", obj_controller.useful_info) == 0)) {
+            if (instance_exists(obj_ground_mission) && !array_contains(obj_controller.useful_info, eUSEFULLINFORMATION.CHAOS_MASTER_OF_SANCTITY)) {
                 scr_toggle_diplomacy();
                 with (obj_controller) {
                     scr_dialogue("cs_meeting_m5");
@@ -443,7 +328,7 @@ try {
             }
 
             // Master of Sanctity not present, just get told that you have defeated the Chaos Lord
-            if ((!instance_exists(obj_ground_mission)) || (string_count("CRMOS|", obj_controller.useful_info) > 0)) {
+            if ((!instance_exists(obj_ground_mission)) || array_contains(obj_controller.useful_info, eUSEFULLINFORMATION.CHAOS_MASTER_OF_SANCTITY)) {
                 // Some kind of popup based on what you were going after
 
                 obj_controller.complex_event = false;
@@ -526,30 +411,12 @@ try {
         }
     }
 
-    instance_activate_all();
-    with (obj_pnunit) {
-        instance_destroy();
-    }
-    with (obj_enunit) {
-        instance_destroy();
-    }
-    with (obj_nfort) {
-        instance_destroy();
-    }
-    with (obj_centerline) {
-        instance_destroy();
-    }
-    obj_controller.new_buttons_hide = 0;
-
-    if (instance_exists(obj_cursor)) {
-        obj_cursor.image_index = 0;
-    }
-
     if (combat_debugger.active) {
         combat_debugger.flush({enemy_name: enem, defeat: defeat, turns: turn_count, player_start: player_max, player_end: player_forces});
     }
 
-    instance_destroy();
+    end_combat_and_cleanup_objects();
 } catch (_exception) {
     ERROR_HANDLER.handle_exception(_exception);
+    end_combat_and_cleanup_objects();
 }

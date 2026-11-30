@@ -88,6 +88,10 @@ function CountingMap(_initial_array = undefined) constructor {
         add_all(_initial_array);
     }
 
+    static keys = function(){
+        return struct_get_names(map);
+    }
+
     static add = function(_key, number = 1) {
         if (_key == "") {
             return;
@@ -114,7 +118,15 @@ function CountingMap(_initial_array = undefined) constructor {
         }
     };
 
-    static get_custom_string = function(_callback) {
+    static is_empty = function() {
+        return struct_empty(map);
+    };
+
+    static default_custom_string = function(_key, _count, _i, _keys) {
+        return $"{_count}x {_key}{smart_delimeter_sign(_keys, _i, false)}";
+    };
+
+    static get_custom_string = function(_callback = default_custom_string) {
         var _keys = struct_get_names(map);
         var _len = array_length(_keys);
         if (_len == 0) {
@@ -136,6 +148,26 @@ function CountingMap(_initial_array = undefined) constructor {
 
     static get = function(_key) {
         return struct_exists(map, _key) ? map[$ _key] : 0;
+    };
+
+    static remove = function(_key){
+        struct_remove(map, _key);
+    }
+}
+
+//TODO add support for different equipment qualities
+function CountingMapEquipment(_initial_array = undefined) : CountingMap(_initial_array) constructor {
+    static add_to_armoury = function() {
+        var _keys = struct_get_names(map);
+        var _len = array_length(_keys);
+        if (_len == 0) {
+            return false;
+        }
+
+        for (var _i = 0; _i < _len; _i++) {
+            var _key = _keys[_i];
+            scr_add_item(_key, map[$ _key]);
+        }
     };
 }
 

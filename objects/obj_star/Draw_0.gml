@@ -2,7 +2,6 @@
 
 if (obj_controller.camera_moved_this_turn) {
     in_view = in_camera_view(star_box_shape());
-    garrisoned = has_garrison();
 }
 if (!in_view) {
     exit;
@@ -17,9 +16,6 @@ if ((p_type[1] == "Craftworld") && (obj_controller.known[eFACTION.ELDAR] == 0)) 
 
 var show = name;
 
-if (global.cheat_debug == true) {
-    show = string(name) + "#" + string(p_problem[1][1]) + ":" + string(p_timer[1][1]) + "#" + string(p_problem[1][2]) + ":" + string(p_timer[1][2]) + "#" + string(p_problem[1][3]) + ":" + string(p_timer[1][3]);
-}
 var _scale = obj_controller.star_scale;
 draw_set_color(c_white);
 draw_set_alpha(0.25);
@@ -44,7 +40,7 @@ draw_set_font(cjk_font(fnt_cul_14));
 draw_set_alpha(1);
 
 if (global.load == -1 && (obj_controller.zoomed || in_view)) {
-    if (garrisoned) {
+    if (shows_garrison_icon()) {
         draw_sprite(spr_new_resource, 3, x - 30, y + 15);
         if (scr_hit(x - 40, y + 10, x - 10, y + 35)) {
             tooltip_draw(localize("Marine Garrison in system"));

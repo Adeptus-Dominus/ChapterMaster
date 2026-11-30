@@ -59,6 +59,9 @@ function scr_menu_clear_up(specific_area_function) {
 /// @description handles in game area and menu changes
 /// @returns {bool}
 function scr_change_menu(wanted_menu, specific_area_function = undefined) {
+    if (instance_exists(obj_ncombat)) {
+        instance_activate_all();
+    }
     var continue_sequence = false;
     if (obj_controller.menu_lock) {
         return false;
@@ -257,16 +260,15 @@ function scr_toggle_reclu() {
                     reclusiam_vars.chaplain_role = _active_roles[eROLE.CHAPLAIN];
                 }
                 penitorium = 0;
+                jailed_marines = [];
 
                 // Get list of jailed marines
                 var p = 0;
                 for (var c = 0; c < 11; c++) {
                     for (var e = 0; e < array_length(obj_ini.TTRPG[c]); e++) {
-                        if (obj_ini.TTRPG[c][e].god_status == 10) {
-                            p += 1;
-                            penit_co[p] = c;
-                            penit_id[p] = e;
-                            penitorium += 1;
+                        var _unit = fetch_unit([c, e]);
+                        if (_unit.god_status == 10) {
+                            array_push(jailed_marines, _unit);
                         }
                     }
                 }
@@ -469,28 +471,13 @@ function scr_end_turn() {
                     global.audio_manager.play_sfx(SFX_END_TURN);
 
                     turn += 1;
-                    with (obj_star) {
-                        present_fleet[20] = 0;
-                    }
-                    with (obj_p_fleet) {
-                        if ((action == "move") && (obj_controller.faction_status[eFACTION.IMPERIUM] == "War")) {
-                            var him = instance_nearest(action_x, action_y, obj_star);
-                            if (point_distance(action_x, action_y, him.x, him.y) < 10) {
-                                him.present_fleet[20] = 1;
-                            }
-                        }
-                    }
-                    with (obj_en_fleet) {
-                        if ((action == "move") && (owner > 5)) {
-                            var him = instance_nearest(action_x, action_y, obj_star);
-                            if (point_distance(action_x, action_y, him.x, him.y) < 10) {
-                                him.present_fleet[20] = 1;
-                            }
-                        }
-                    }
 
                     if (instance_exists(obj_p_fleet)) {
-                        obj_p_fleet.alarm[1] = 1;
+                        wait_and_execute(1, function() {
+                            with (obj_p_fleet) {
+                                player_fleet_end_turn();
+                            }
+                        });
                     }
                     if (instance_exists(obj_en_fleet)) {
                         obj_en_fleet.alarm[1] = 1;

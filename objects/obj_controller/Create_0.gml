@@ -86,7 +86,6 @@ double_click = 0;
 double_was = 0;
 last_weapons_tab = 1;
 complex_event = false;
-current_eventing = "";
 chaos_rating = 0;
 chapter_made = 0;
 // obj_cuicons.alarm[1]=1; // Clean up custom icons
@@ -332,13 +331,6 @@ menu_buttons = {
     "menu": new MainMenuButton(spr_ui_but_4, spr_ui_hov_4,,,, scr_in_game_menu),
 };
 
-helpful_places_button = new UnitButtonObject({
-    style: "pixel",
-    label: "System Data",
-});
-
-helpful_places = false;
-
 instance_create(x, y, obj_planet_map);
 new_button_highlight = "";
 new_buttons_hide = 0;
@@ -514,8 +506,7 @@ penitent_turnly = 0;
 penitent_turn = 0;
 penitent_end = 0;
 blood_debt = 0;
-penit_co = array_create(51, 0);
-penit_id = array_create(51, 0);
+jailed_marines = [];
 
 // ** Sets penitent or blood debt if chapter disadvantage is selected **
 if (instance_exists(obj_ini)) {
@@ -594,6 +585,7 @@ trade_info = 0;
 zui = 0;
 // Variables for management
 temp = array_create(9001, "");
+fleet_eta_board = 0;
 // ** Resets all audiences **
 audience_stack = [];
 audiences = 0;
@@ -644,56 +636,7 @@ diplo_alpha = 0;
 // ** Sets combat to not true **
 combat = 0;
 random_event_next = eEVENT.NONE;
-useful_info = "";
-
-// ** Secret Lair styles **
-lair_styles = [
-    {
-        name: "Barbarian",
-        description: "Heavy on leather, hides, and trophy body parts.",
-        tag: "BRB",
-    },
-    {
-        name: "Disco",
-        description: "Rainbow colored dance floor and steel rafters.",
-        tag: "DIS",
-    },
-    {
-        name: "Feudal",
-        description: "Lots of stone, metal filigree, and statues.",
-        tag: "FEU",
-    },
-    {
-        name: "Gothic",
-        description: "Lightly-dusty stone, mosaics, and statues throughout.",
-        tag: "GTH",
-    },
-    {
-        name: "Mechanicus",
-        description: "Grates, tubes, gears, and augmented reality.",
-        tag: "MCH",
-    },
-    {
-        name: "Prospero",
-        description: "Marble or sandstone surfaces and gold filigree.",
-        tag: "PRS",
-    },
-    {
-        name: "Rave Club",
-        description: "Large, open area with neon or strobe lights.",
-        tag: "RAV",
-    },
-    {
-        name: "Steel",
-        description: "Stainless steel surfaces and water fountains.",
-        tag: "STL",
-    },
-    {
-        name: "Utilitarian",
-        description: "Plaster or concrete surfaces with carpeting.",
-        tag: "UTL",
-    },
-];
+useful_info = [];
 
 // ** Sets the reason for loss of loyalty **
 var loyalReasons = [
@@ -1102,12 +1045,12 @@ serialize = function() {
         "unit_manage_image",
         "chapter_master",
         "armamentarium",
-        "helpful_places_button",
         "lair_styles",
         "reclusiam_vars",
         "management_buttons",
         "settings_buttons_ui_components",
         "camera_moved_this_turn",
+        "jailed_marines",
     ];
     var _excluded_from_save_start = ["restart_"];
 

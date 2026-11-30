@@ -7,7 +7,7 @@ enum eP_FEATURES {
     CAVE_NETWORK,
     RECRUITING_WORLD,
     MONASTERY,
-    WARLORD6,
+    ELDARFARSEER,
     ORKWARBOSS,
     WARLORD10,
     SPECIAL_FORCE,
@@ -29,21 +29,9 @@ enum eP_FEATURES {
     ORKSTRONGHOLD,
 }
 
-enum eBASE_TYPES {
-    LAIR,
-}
-
-function PlayerForge() constructor {
-    constructions = [];
-    size = 1;
-    techs_working = 0;
-    f_type = eP_FEATURES.FORGE;
-    vehicle_hanger = 0;
-}
-
 // Function creates a new struct planet feature of a  specified type
-function NewPlanetFeature(feature_type, other_data = {}) constructor {
-    f_type = feature_type;
+function PlanetFeature(_feature_type, _other_data = {}) constructor {
+    f_type = _feature_type;
 
     static reveal_to_player = function() {
         if (player_hidden == 1) {
@@ -66,43 +54,6 @@ function NewPlanetFeature(feature_type, other_data = {}) constructor {
             sealed = 0;
             player_hidden = 1;
             planet_display = "Dormant Necron Tomb";
-            break;
-
-        case eP_FEATURES.SECRET_BASE:
-            base_type = eBASE_TYPES.LAIR;
-            inquis_hidden = 1;
-            planet_display = "Hidden Secret Base";
-            player_hidden = 0;
-            style = "UTL";
-            if (struct_exists(other_data, "style")) {
-                style = other_data[$ "style"];
-            }
-            built = obj_controller.turn + 3;
-            forge = 0;
-            hippo = 0;
-            beastarium = 0;
-            torture = 0;
-            narcotics = 0;
-            relic = 0;
-            cookery = 0;
-            vox = 0;
-            librarium = 0;
-            throne = 0;
-            stasis = 0;
-            swimming = 0;
-            stock = 0;
-            break;
-        case eP_FEATURES.ARSENAL:
-            inquis_hidden = 1;
-            planet_display = "Arsenal";
-            player_hidden = 0;
-            built = obj_controller.turn + 3;
-            break;
-        case eP_FEATURES.GENE_VAULT:
-            inquis_hidden = 1;
-            planet_display = "Arsenal";
-            player_hidden = 0;
-            built = obj_controller.turn + 3;
             break;
         case eP_FEATURES.STARSHIP:
             planet_display = "Ancient Starship";
@@ -151,12 +102,6 @@ function NewPlanetFeature(feature_type, other_data = {}) constructor {
             planet_display = "Ork Stronghold";
             tier = 1;
             break;
-        case eP_FEATURES.MONASTERY:
-            planet_display = "Fortress Monastery";
-            player_hidden = 0;
-            forge = 0;
-            name = global.name_generator.GenerateFromSet("imperial_ship");
-            break;
         case eP_FEATURES.RECRUITING_WORLD:
             planet_display = "Recruitment";
             player_hidden = 0;
@@ -164,10 +109,10 @@ function NewPlanetFeature(feature_type, other_data = {}) constructor {
             recruit_cost = 0;
             break;
         case eP_FEATURES.CHAOSWARBAND:
-            if (!struct_exists(other_data, "patron")) {
+            if (!struct_exists(_other_data, "patron")) {
                 patron = choose("slaanesh", "tzeentch", "khorne", "nurgle", "undivided");
             } else {
-                self.patron = other_data.patron;
+                self.patron = _other_data.patron;
             }
         default:
             player_hidden = 1;
@@ -216,18 +161,6 @@ function return_planet_features(planet, search_feature) {
         }
     }
     return feature_positions;
-}
-
-// returns 1 if dearch feature is on at least one planet in system returns 0 is search feature is not found in system
-function system_feature_bool(system, search_feature) {
-    var sys_bool = 0;
-    for (var sys = 1; sys < 5; sys++) {
-        sys_bool = planet_feature_bool(system[sys], search_feature);
-        if (sys_bool == 1) {
-            break;
-        }
-    }
-    return sys_bool;
 }
 
 //returns 1 if feature found on given planet returns 0 if feature not found on planet
@@ -382,7 +315,7 @@ function create_starship_event() {
         return false;
     } else {
         var planet = irandom(star.planets - 1) + 1;
-        array_push(star.p_feature[planet], new NewPlanetFeature(eP_FEATURES.STARSHIP));
+        star.get_planet_data(planet).add_feature(eP_FEATURES.STARSHIP);
         scr_event_log("", "Ancient Starship discovered on " + string(star.name) + " " + scr_roman(planet) + ".", star.name);
     }
 }
@@ -693,55 +626,27 @@ function ground_forces_collect_artifact() {
         }
 
         if (scr_has_adv("Tech-Scavengers")) {
-            var ex1 = "";
-            var ex1_num = 0;
-            var ex2 = "";
-            var ex2_num = 0;
-            var ex3 = "";
-            var ex3_num = 0;
-
-            var stah = instance_nearest(x, y, obj_star);
+            var _loot = new CountingMapEquipment();
 
             if (pdata.origional_owner == 2) {
-                ex1 = "Meltagun";
-                ex1_num = choose(2, 3, 4);
-                ex2 = "Flamer";
-                ex2_num = choose(2, 3, 4);
-                ex3 = choose("Power Fist", "Chainsword", "Bolt Pistol");
-                ex3_num = choose(2, 3, 4, 5);
-            }
-            if (pdata.origional_owner == 3) {
-                ex1 = "Plasma Pistol";
-                ex1_num = choose(1, 2);
-                ex2 = "Power Armour";
-                ex2_num = choose(2, 3, 4);
-                ex3 = choose("Servo-arm", "Bionics");
-                ex3_num = choose(2, 3, 4);
-            }
-            if (pdata.origional_owner == 5) {
-                ex1 = "Flamer";
-                ex1_num = choose(3, 4, 5, 6);
-                ex2 = "Heavy Flamer";
-                ex2_num = choose(1, 2, 3);
-                ex3 = choose("Chainsword", "Bolt Pistol");
-                ex3_num = choose(2, 3, 4, 5);
+                _loot.add("Meltagun", choose(2, 3, 4));
+                _loot.add("Flamer", choose(2, 3, 4));
+                _loot.add(choose("Power Fist", "Chainsword", "Bolt Pistol"), irandom_range(2, 5));
+            } else if (pdata.origional_owner == eFACTION.MECHANICUS) {
+                _loot.add("Plasma Pistol", choose(1, 2));
+                _loot.add("Power Armour", choose(2, 3, 4));
+                _loot.add(choose("Servo-arm", "Bionics"), irandom_range(2, 4));
+            } else if (pdata.origional_owner == 5) {
+                _loot.add("Flamer", irandom_range(3, 6));
+                _loot.add("Heavy Flamer", irandom_range(1, 3));
+                _loot.add(choose("Chainsword", "Bolt Pistol"), irandom_range(2, 5));
             }
 
-            if (ex1 != "") {
+            if (!_loot.is_empty()) {
                 pop.text += "##While they're at it your Battle Brothers also find ";
-                if (ex1_num > 0) {
-                    pop.text += string(ex1_num) + " " + string(ex1);
-                }
-                if (ex2_num > 0) {
-                    pop.text += ", " + string(ex2_num) + " " + string(ex2);
-                }
-                if (ex3_num > 0) {
-                    pop.text += ", and " + string(ex3_num) + " " + string(ex3);
-                }
+                pop.text += _loot.get_custom_string();
                 pop.text += ".";
-                scr_add_item(ex1, ex1_num);
-                scr_add_item(ex2, ex2_num);
-                scr_add_item(ex3, ex3_num);
+                _loot.add_to_armoury();
             }
         }
 
@@ -846,7 +751,7 @@ function remove_stc_from_planet() {
             pop.text += "Half-way through the mission a small army of Praetorian Servitors and Skitarii bear down upon your men.  The Mechanicus guards seem to be upset.";
 
             if (pdata.current_owner == eFACTION.MECHANICUS) {
-                obj_controller.disposition[3] -= 40;
+                alter_disposition(eFACTION.MECHANICUS, -40);
             }
 
             if (pdata.current_owner > 3 && pdata.current_owner <= 6) {
@@ -861,63 +766,69 @@ function remove_stc_from_planet() {
             obj_controller.trading_artifact = 0;
             clear_diplo_choices();
             obj_controller.menu = 0;
+            pop.pdata = pdata;
+            var _mech_battle = method(obj_popup, function() {
+                var _p_data = pdata;
+                var _roster = new Roster();
+                with (_roster) {
+                    roster_location = _p_data.system.name;
+                    roster_planet = _p_data.planet;
+                    determine_full_roster();
+                    only_locals();
+                    update_roster();
+                }
+                if (!array_length(_roster.selected_units)) {
+                    instance_destroy();
+                    LOGGER.error("no forces found for mechanicus battle");
+                    exit;
+                }
+                // show_message(string(obj_popup.loc)+": planet name, "+string(loc)+", "+string(planet));
 
-            pop.loc = pdata.system.name;
-            pop.planet = pdata.planet;
+                instance_create(0, 0, obj_ncombat);
+                obj_ncombat.enemy = eFACTION.MECHANICUS;
+                obj_ncombat.battle_object = _p_data.system;
+                obj_ncombat.battle_loc = _p_data.system.name;
+                obj_ncombat.battle_id = _p_data.planet;
+                obj_ncombat.fortified = 5;
+                obj_ncombat.battle_special = "mech_stc";
+                obj_ncombat.threat = 4;
+                obj_ncombat.formation_set = 3;
 
+                instance_deactivate_all_safe();
+                instance_activate_object(obj_ncombat);
+                instance_activate_object(obj_pnunit);
+                setup_battle_formations();
+                _roster.add_to_battle();
+                delete _roster;
+                instance_destroy();
+                exit;
+            });
+            pop.replace_options({str1: "To Battle!", choice_func: _mech_battle});
             exit;
         }
 
         if (scr_has_adv("Tech-Scavengers")) {
-            var ex1 = "";
-            var ex1_num = 0;
-            var ex2 = "";
-            var ex2_num = 0;
-            var ex3 = "";
-            var ex3_num = 0;
-
-            var stah = instance_nearest(x, y, obj_star);
+            var _loot = new CountingMapEquipment();
 
             if (pdata.origional_owner == 2) {
-                ex1 = "Meltagun";
-                ex1_num = choose(2, 3, 4);
-                ex2 = "Flamer";
-                ex2_num = choose(2, 3, 4);
-                ex3 = choose("Power Fist", "Chainsword", "Bolt Pistol");
-                ex3_num = choose(2, 3, 4, 5);
-            }
-            if (pdata.origional_owner == eFACTION.MECHANICUS) {
-                ex1 = "Plasma Pistol";
-                ex1_num = choose(1, 2);
-                ex2 = "Power Armour";
-                ex2_num = choose(2, 3, 4);
-                ex3 = choose("Servo-arm", "Bionics");
-                ex3_num = choose(2, 3, 4);
-            }
-            if (pdata.origional_owner == 5) {
-                ex1 = "Flamer";
-                ex1_num = choose(3, 4, 5, 6);
-                ex2 = "Heavy Flamer";
-                ex2_num = choose(1, 2, 3);
-                ex3 = choose("Chainsword", "Bolt Pistol");
-                ex3_num = choose(2, 3, 4, 5);
+                _loot.add("Meltagun", choose(2, 3, 4));
+                _loot.add("Flamer", choose(2, 3, 4));
+                _loot.add(choose("Power Fist", "Chainsword", "Bolt Pistol"), irandom_range(2, 5));
+            } else if (pdata.origional_owner == eFACTION.MECHANICUS) {
+                _loot.add("Plasma Pistol", choose(1, 2));
+                _loot.add("Power Armour", choose(2, 3, 4));
+                _loot.add(choose("Servo-arm", "Bionics"), irandom_range(2, 4));
+            } else if (pdata.origional_owner == 5) {
+                _loot.add("Flamer", irandom_range(3, 6));
+                _loot.add("Heavy Flamer", irandom_range(1, 3));
+                _loot.add(choose("Chainsword", "Bolt Pistol"), irandom_range(2, 5));
             }
 
-            if (ex1 != "") {
+            if (!_loot.is_empty()) {
                 pop.text += "##While they're at it your Battle Brothers also find ";
-                if (ex1_num > 0) {
-                    pop.text += string(ex1_num) + " " + string(ex1);
-                }
-                if (ex2_num > 0) {
-                    pop.text += ", " + string(ex2_num) + " " + string(ex2);
-                }
-                if (ex3_num > 0) {
-                    pop.text += ", and " + string(ex3_num) + " " + string(ex3);
-                }
+                pop.text += _loot.get_custom_string();
                 pop.text += ".";
-                scr_add_item(ex1, ex1_num);
-                scr_add_item(ex2, ex2_num);
-                scr_add_item(ex3, ex3_num);
+                _loot.add_to_armoury();
             }
         }
 

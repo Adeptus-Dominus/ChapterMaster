@@ -1004,6 +1004,7 @@ function scr_chapter_random(custom_or_random) {
 
     //TODO add some funcky stuff for custom random complex livery
     var struct_cols = obj_creation.livery_picker.spawn_struct_cols();
+    obj_creation.livery_picker.destroy();
     obj_creation.livery_picker = new ColourItem(100, 230);
 
     obj_creation.livery_picker.scr_unit_draw_data(-1);

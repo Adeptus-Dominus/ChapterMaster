@@ -329,6 +329,7 @@ function scr_chapter_new(chapter_identifier) {
                 }
             }
             var _struct_cols = livery_picker.spawn_struct_cols();
+            livery_picker.destroy();
             livery_picker = new ColourItem(100, 230);
             if (company_liveries == "") {
                 livery_picker.scr_unit_draw_data(-1);

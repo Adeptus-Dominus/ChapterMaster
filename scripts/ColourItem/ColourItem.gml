@@ -180,7 +180,7 @@ function ColourItem(_xx, _yy) constructor {
         }
         shuffle_dummy();
         reset_image();
-        colour_pick = false;
+        destroy();
     };
 
     static scr_unit_draw_data = function(default_val = 0) {
@@ -672,6 +672,7 @@ function ColourItem(_xx, _yy) constructor {
             if (is_struct(colour_pick)) {
                 var _action = colour_pick.draw();
                 if (_action == "destroy") {
+                    colour_pick.destroy();
                     colour_pick = false;
                 } else {
                     var _reset = false;
@@ -779,8 +780,19 @@ function ColourItem(_xx, _yy) constructor {
     };
 
     static new_colour_pick = function(body_loc, x_pos = 20, y_pos = yy + 350, col_width = 350) {
+        if (is_struct(colour_pick)) {
+            colour_pick.destroy();
+        }
         colour_pick = new ColourPicker(x_pos, y_pos, col_width);
         colour_pick.area = body_loc;
         colour_pick.title = body_loc;
+    };
+
+    /// @desc Releases the active colour picker and its surface.
+    static destroy = function() {
+        if (is_struct(colour_pick)) {
+            colour_pick.destroy();
+            colour_pick = false;
+        }
     };
 }

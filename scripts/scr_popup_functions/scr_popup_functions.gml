@@ -9,6 +9,7 @@ enum ePOPUP_TYPE {
     ITEM_GIFT = 9,
     ADD_TAGS = 12,
     SYSTEM_DEBUG = 13,
+    PLAYER_FLEETDEBUG = 14,
     BATTLE_OPTIONS = 98,
     FLEET_MOVE = 99,
 }
@@ -34,12 +35,6 @@ function popup_defualt_click_action() {
         exit;
     }
 
-    if (battle_special > 0) {
-        alarm[0] = 1;
-        cooldown = 10;
-        exit;
-    }
-
     if (type == ePOPUP_TYPE.BATTLE_OPTIONS) {
         obj_controller.cooldown = 10;
         if (instance_exists(obj_turn_end)) {
@@ -62,8 +57,13 @@ function popup_default_close() {
     if (instance_exists(obj_controller)) {
         obj_controller.cooldown = 10;
         if (instance_exists(obj_turn_end) && obj_controller.complex_event == false) {
-            if (number != 0) {
-                obj_turn_end.alarm[1] = 4;
+            var _battle_index = obj_turn_end.current_battle;
+            if (_battle_index < array_length(obj_turn_end.battles)) {
+                obj_turn_end.alarm[4] = 1;
+            } else {
+                if (number != 0) {
+                    obj_turn_end.alarm[1] = 4;
+                }
             }
         }
     }
@@ -117,10 +117,60 @@ function PopupOption(data) constructor {
     if (!struct_exists(self, "choice_func")) {
         choice_func = popup_default_close;
     }
+    if (!struct_exists(self, "run_in_popup")) {
+        run_in_popup = true;
+    }
+
+    static get_label = function(_index) {
+        return $"{_index + 1}. {str1}";
+    };
+
+    static on_hover = function(_popup) {
+        if (struct_exists(self, "hover") && is_callable(hover)) {
+            var _hover = hover;
+            with (_popup) {
+                script_execute(_hover);
+            }
+        }
+    };
+
+    static on_click = function(_popup) {
+        if (!is_callable(choice_func)) {
+            return;
+        }
+        var _newest_popup = noone;
+        with (obj_popup) {
+            if (id > _newest_popup) {
+                _newest_popup = id;
+            }
+        }
+
+        var _func = choice_func;
+        if (run_in_popup) {
+            with (_popup) {
+                script_execute(_func);
+            }
+        } else {
+            _func();
+        }
+
+        _popup.press = -1;
+        if (instance_exists(_popup)) {
+            var _replaced = false;
+            with (obj_popup) {
+                if (id > _newest_popup) {
+                    _replaced = true;
+                }
+            }
+            if (_replaced) {
+                instance_destroy(_popup);
+            }
+        }
+    };
 }
 
 /// @self Asset.GMObject.obj_popup
-function add_option(option, if_empty = false, use_default_option = true) {
+function add_option(option, if_empty = false) {
     if (if_empty) {
         if (array_length(options)) {
             return;
@@ -133,21 +183,17 @@ function add_option(option, if_empty = false, use_default_option = true) {
     }
     if (is_array(option)) {
         for (var i = 0; i < array_length(option); i++) {
-            add_option(option[i], false, use_default_option);
+            add_option(option[i], false);
         }
     } else if (array_length(options) < 10) {
-        if (use_default_option) {
-            array_push(options, new PopupOption(option));
-        } else {
-            array_push(options, option);
-        }
+        array_push(options, new PopupOption(option));
     }
 }
 
 /// @self Asset.GMObject.obj_popup
-function replace_options(option, if_empty = false, use_default_option = true) {
+function replace_options(option, if_empty = false) {
     options = [];
-    add_option(option, if_empty, use_default_option);
+    add_option(option, if_empty);
 }
 
 function evaluate_popup_option(opt) {
@@ -194,14 +240,7 @@ function draw_popup_options() {
         entered_option = -1;
         for (var i = 0; i < array_length(options); i++) {
             var _opt = options[i];
-            var _opt_string = "";
-            if (!is_struct(_opt)) {
-                _opt_string = _opt;
-            } else {
-                _opt_string = _opt.str1;
-            }
-
-            _opt_string = $"{i + 1}. {_opt_string}";
+            var _opt_string = _opt.get_label(i);
             var _string_x = x1 + 25.5;
             var _string_y = y1 + 20 + sz;
 
@@ -213,37 +252,10 @@ function draw_popup_options() {
                 draw_sprite(spr_popup_select, 0, x1 + 8.5, y1 + 21 + sz);
                 entered_option = i;
                 current_option = _opt;
-                var _is_struct = is_struct(_opt);
-                if (_is_struct && struct_exists(_opt, "hover")) {
-                    if (is_callable(_opt.hover)) {
-                        script_execute(_opt.hover);
-                    }
-                }
+                _opt.on_hover(self);
                 if (mouse_button_clicked(,, true)) {
                     press = i;
-                    if (_is_struct && struct_exists(_opt, "choice_func")) {
-                        if (is_callable(_opt.choice_func)) {
-                            var _newest_popup = noone;
-                            with (obj_popup) {
-                                if (id > _newest_popup) {
-                                    _newest_popup = id;
-                                }
-                            }
-                            script_execute(_opt.choice_func);
-                            press = -1;
-                            if (instance_exists(id)) {
-                                var _replaced = false;
-                                with (obj_popup) {
-                                    if (id > _newest_popup) {
-                                        _replaced = true;
-                                    }
-                                }
-                                if (_replaced) {
-                                    instance_destroy();
-                                }
-                            }
-                        }
-                    }
+                    _opt.on_click(self);
                 }
             }
 
@@ -270,177 +282,6 @@ function draw_popup_options() {
             press = -1;
         }
     }
-}
-
-/// @self Asset.GMObject.obj_popup
-function calculate_equipment_needs() {
-    var all_good = 0;
-
-    req_armour = "";
-    req_armour_num = 0;
-    have_armour_num = 0;
-    req_gear = "";
-    req_gear_num = 0;
-    have_gear_num = 0;
-    req_mobi = "";
-    req_mobi_num = 0;
-    have_mobi_num = 0;
-    req_wep1 = "";
-    req_wep1_num = 0;
-    have_wep1_num = 0;
-    req_wep2 = "";
-    req_wep2_num = 0;
-    have_wep2_num = 0;
-
-    var _targ_role = role_name[target_role];
-
-    if (role_compare(_targ_role, eROLE.CODICIERY)) {
-        req_armour = "";
-        req_armour_num = 0;
-        req_wep1 = "";
-        req_wep1_num = 0;
-        req_wep2 = "";
-        req_wep2_num = 0;
-        req_mobi = "";
-        req_mobi_num = 0;
-        req_gear = obj_ini.player_role_data[eROLE.LIBRARIAN].gear;
-        req_gear_num = units;
-    } else if (role_compare(_targ_role, eROLE.LEXICANUM)) {
-        req_armour = "";
-        req_armour_num = 0;
-        req_wep1 = "";
-        req_wep1_num = 0;
-        req_wep2 = "";
-        req_wep2_num = 0;
-        req_mobi = "";
-        req_mobi_num = 0;
-    } else if (role_compare(_targ_role, eROLE.ANCIENT)) {
-        req_armour = STR_ANY_POWER_ARMOUR;
-        req_armour_num = units;
-        req_wep2 = "Company Standard";
-        req_wep2_num = units;
-    } else {
-        for (var i = 1; i < array_length(obj_ini.player_role_data); i++) {
-            var _role = obj_ini.player_role_data[i];
-            if (_role.role == _targ_role) {
-                req_armour = _role.armour;
-                req_armour_num = units;
-                req_wep1 = _role.wep1;
-                req_wep1_num = units;
-                req_wep2 = _role.wep2;
-                req_wep2_num = units;
-                req_mobi = _role.mobi;
-                req_mobi_num = units;
-                req_gear = _role.gear;
-                req_gear_num = units;
-                break;
-            }
-        }
-    }
-
-    var _dread_role = obj_ini.player_role_data[eROLE.DREADNOUGHT];
-    if (role_compare(_targ_role, eROLE.DREADNOUGHT)) {
-        req_armour = "Dreadnought";
-        req_armour_num = units;
-        req_wep1 = _dread_role.wep1;
-        req_wep1_num = units;
-        req_wep2 = _dread_role.wep2;
-        req_wep2_num = units;
-    }
-
-    var unit_armour;
-    var unit_wep_one;
-    for (var i = 0; i < array_length(obj_controller.display_unit); i++) {
-        unit_armour = gear_weapon_data("armour", obj_controller.ma_armour[i]);
-        unit_wep_one = gear_weapon_data("weapon", obj_controller.ma_wep1[i]);
-        if ((obj_controller.man[i] != "") && obj_controller.man_sel[i] && obj_controller.ma_promote[i] && (obj_controller.ma_exp[i] >= min_exp)) {
-            if (is_struct(unit_armour)) {
-                if (req_armour == STR_ANY_POWER_ARMOUR) {
-                    if (array_contains(global.list_basic_power_armour, unit_armour.name)) {
-                        have_armour_num += 1;
-                    }
-                }
-                if (req_armour == STR_ANY_TERMINATOR_ARMOUR) {
-                    if (array_contains(global.list_terminator_armour, unit_armour.name)) {
-                        have_armour_num += 1;
-                    }
-                }
-            }
-
-            if ((obj_controller.ma_wep1[i] == req_wep1) || (obj_controller.ma_wep2[i] == req_wep1)) {
-                have_wep1_num += 1;
-            }
-            if ((obj_controller.ma_wep2[i] == req_wep2) || (obj_controller.ma_wep1[i] == req_wep2)) {
-                have_wep2_num += 1;
-            }
-
-            if (obj_controller.ma_gear[i] == req_gear) {
-                have_gear_num += 1;
-            }
-            if (obj_controller.ma_mobi[i] == req_mobi) {
-                have_mobi_num += 1;
-            }
-
-            if (req_wep1 == "Heavy Ranged" && is_struct(unit_wep_one)) {
-                if (unit_wep_one.has_tag("heavy_ranged")) {
-                    have_wep1_num += 1;
-                }
-            }
-        }
-    } // End Repeat
-
-    // This checks to see if there is any more in the armoury
-    if (req_armour == STR_ANY_POWER_ARMOUR) {
-        var _armour_list = global.list_basic_power_armour;
-        for (var i = 0; i < array_length(_armour_list); i++) {
-            have_armour_num += scr_item_count(_armour_list[i]);
-        }
-    } else if (req_armour == STR_ANY_TERMINATOR_ARMOUR) {
-        var _armour_list = global.list_terminator_armour;
-        for (var i = 0; i < array_length(_armour_list); i++) {
-            have_armour_num += scr_item_count(_armour_list[i]);
-        }
-    } else if (req_armour == "Dreadnought") {
-        have_armour_num += scr_item_count("Dreadnought");
-    } else {
-        have_armour_num += scr_item_count(req_armour);
-    }
-
-    if (req_wep1 != "Heavy Ranged") {
-        have_wep1_num += scr_item_count(string(req_wep1));
-    }
-    if (req_wep2 != "Heavy Ranged") {
-        have_wep2_num += scr_item_count(string(req_wep2));
-    }
-    if (req_wep1 == "Heavy Ranged") {
-        have_wep1_num += scr_item_count("Lascannon");
-        have_wep1_num += scr_item_count("Heavy Bolter");
-        have_wep1_num += scr_item_count("Missile Launcher");
-        have_wep1_num += scr_item_count("Multi-Melta");
-    }
-    if (req_wep2 == "Heavy Ranged") {
-        have_wep2_num += scr_item_count("Heavy Bolter");
-        have_wep2_num += scr_item_count("Lascannon");
-        have_wep2_num += scr_item_count("Missile Launcher");
-        have_wep1_num += scr_item_count("Multi-Melta");
-    }
-    if (req_gear != "") {
-        have_gear_num += scr_item_count(string(req_gear));
-    }
-    if (req_mobi != "") {
-        have_mobi_num += scr_item_count(string(req_mobi));
-    }
-
-    if (((have_armour_num >= req_armour_num) || (req_armour == "")) && ((have_wep1_num >= req_wep1_num) || (req_wep1 == "")) && ((have_wep2_num >= req_wep2_num) || (req_wep2 == ""))) {
-        all_good = 0.4;
-    }
-    if ((req_gear == "") || (req_gear_num <= have_gear_num)) {
-        all_good += 0.3;
-    }
-    if ((req_mobi == "") || (req_mobi_num <= have_mobi_num)) {
-        all_good += 0.3;
-    }
-    return floor(all_good);
 }
 
 /// @self Asset.GMObject.obj_popup
@@ -495,7 +336,7 @@ function default_popup_image_index() {
         _img = 21;
     } else if (image == "webber") {
         _img = 22;
-    } else if (image == "spyrer") {
+    } else if (image == "inquisition_spyrer") {
         _img = 23;
     } else if (image == "fortress") {
         _img = 24;
