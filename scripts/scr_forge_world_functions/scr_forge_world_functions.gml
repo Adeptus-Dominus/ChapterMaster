@@ -118,6 +118,7 @@ function build_planet_defence_fleets() {
         }
         var _system_value = 0;
         for (var i = 0; i <= planets; i++) {
+            var _p_data = get_planet_data(i);
             var _owner_imperial = p_owner[i] < eFACTION.ECCLESIARCHY && p_owner[i] > eFACTION.PLAYER;
             _imperial_planet_count += real(_owner_imperial);
             if (p_type[i] == "Forge") {
@@ -125,24 +126,7 @@ function build_planet_defence_fleets() {
             }
             //probably abstract else where this could also be useful for
             if (_owner_imperial) {
-                var _imperial_value = 0;
-                static planet_types_value = {
-                    "Dead": 0,
-                    "Ice": 1,
-                    "Temperate": 4,
-                    "Feudal": 3,
-                    "Shrine": 5,
-                    "Agri": 5,
-                    "Death": 2,
-                    "Hive": 5,
-                    "Forge": 7,
-                    "Desert": 2,
-                    "Lava": 2,
-                };
-                if (struct_exists(planet_types_value, p_type[i])) {
-                    _imperial_value = planet_types_value[$ p_type[i]] + p_fortified[i];
-                    _system_value += _imperial_value;
-                }
+                _system_value += type_data("imperial_worth_mod");
             }
         }
         if (struct_exists(_defence_fleet_log, name)) {

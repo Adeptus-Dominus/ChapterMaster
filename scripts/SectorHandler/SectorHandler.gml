@@ -12,7 +12,10 @@ function SectorHandler() constructor {
 
     planet_type_names = struct_get_names(planet_data);
     static planet_data_defaults = {
-        ork_production_fleet_bonus : 0
+        ork_production_fleet_bonus : 0,
+        imperial_worth_mod : 2,
+        population_start_large :  false,
+        base_aspirant_recruit_chance : 15
     }
     var _defaults = planet_data_defaults;
     for (var i = 0; i < array_length(planet_type_names); i++){
