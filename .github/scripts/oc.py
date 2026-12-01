@@ -16,12 +16,13 @@ import sys
 from pathlib import Path
 
 COMMANDS = {
-    "ask": ("ask", False),
-    "do": ("do", True),
-    "review": ("review", True),
-    "triage": ("triage", True),
-    "investigate": ("investigate", False),
+    "ask": ("ask", "read"),
+    "do": ("do", "write"),
+    "review": ("review", "read"),
+    "triage": ("triage", "read"),
+    "investigate": ("investigate", "read"),
 }
+
 
 ISSUE_TYPES = {"Bug", "Feature", "Task"}
 PRIORITY_LABELS = {
@@ -124,17 +125,34 @@ def strip_command(body, command):
     return re.sub(rf"^\s*/{re.escape(command)}\b[ \t]*", "", body or "", count=1).strip()
 
 
-def can_write(actor):
+def permission(actor):
     if not actor:
-        return False
-    output = gh(
+        return ""
+    return gh(
         "api",
         f"repos/{repo()}/collaborators/{actor}/permission",
         "--jq",
-        '.permission == "admin" or .permission == "write"',
+        ".permission",
         check=False,
     )
-    return output == "true"
+
+
+def is_collaborator(actor):
+    result = run(["gh", "api", f"repos/{repo()}/collaborators/{actor}"], check=False)
+    return result.returncode == 0
+
+
+def can_access(actor):
+    if not actor:
+        return False
+    if is_collaborator(actor):
+        return True
+    org = repo().split("/")[0]
+    return run(["gh", "api", f"orgs/{org}/members/{actor}"], check=False).returncode == 0
+
+
+def can_write(actor):
+    return permission(actor) in {"admin", "write"}
 
 
 def skip(reason, **extra):
@@ -183,12 +201,13 @@ def route(_args):
     elif name == "issues":
         command = "triage"
         number = str(payload["issue"]["number"])
+        trusted = True
 
     if command not in COMMANDS:
         skip(f"{command!r} is not a known command")
         return
 
-    agent, requires_write = COMMANDS[command]
+    agent, min_access = COMMANDS[command]
 
     if command == "review" and is_pr != "true":
         skip("review needs a pull request")
@@ -198,11 +217,15 @@ def route(_args):
         skip("triage needs an issue")
         return
 
-    if requires_write and not trusted:
-        trusted = can_write(os.environ.get("GITHUB_ACTOR", ""))
+    if not trusted:
+        actor = os.environ.get("GITHUB_ACTOR", "")
+        trusted = can_write(actor) if min_access == "write" else can_access(actor)
 
-    if requires_write and not trusted:
-        skip("the requester does not have write access")
+    if not trusted:
+        if min_access == "write":
+            skip("the requester does not have write access")
+        else:
+            skip("the requester is not a repository collaborator or organization member")
         return
 
     if command in ("ask", "do") and not request:
@@ -291,6 +314,23 @@ def repo_context(number, is_pr):
     return f"### Linked issue #{number}\nTitle: {data['title']}\n\n{data.get('body') or ''}"
 
 
+def issue_comments(number):
+    comments = gh_json(
+        "api", f"/repos/{repo()}/issues/{number}/comments?per_page=100"
+    ) or []
+    return comments[-20:]
+
+
+def format_comments(comments):
+    lines = []
+    for comment in comments:
+        author = (comment.get("user") or {}).get("login") or "ghost"
+        created = comment.get("created_at") or ""
+        body = comment.get("body") or ""
+        lines.append(f"- @{author} ({created}): {body}")
+    return "\n".join(lines)
+
+
 def context(_args):
     payload = event()
     name = os.environ["GITHUB_EVENT_NAME"]
@@ -345,6 +385,11 @@ def context(_args):
             f"# ISSUE CONTEXT\n\nIssue #{number}: {issue['title']}\n\n"
             f"{issue.get('body') or '(no description)'}"
         )
+        if command == "investigate":
+            comments = issue_comments(number)
+            sections.append(
+                "# ISSUE COMMENTS (last 20)\n\n" + (format_comments(comments) or "(none)")
+            )
         if command == "investigate" and request:
             sections.append("# MAINTAINER HINT\n\n" + request)
     else:

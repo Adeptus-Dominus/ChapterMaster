@@ -180,7 +180,7 @@ jobs:
           if [ -n "${OPENCODE_VARIANT:-}" ]; then
             MODEL="${MODEL%%#*}#$OPENCODE_VARIANT"
           fi
-          opencode run -m "$MODEL" --agent "${{ steps.route.outputs.agent }}" < /tmp/prompt.txt > /tmp/opencode_output.txt
+          timeout 20m opencode run -m "$MODEL" --agent "${{ steps.route.outputs.agent }}" < /tmp/prompt.txt > /tmp/opencode_output.txt
 
       - name: Mint Contents Token
         id: contents-token
@@ -232,7 +232,7 @@ jobs:
           if [ -n "${OPENCODE_VARIANT:-}" ]; then
             MODEL="${MODEL%%#*}#$OPENCODE_VARIANT"
           fi
-          opencode run -m "$MODEL" --agent investigate < /tmp/prompt.txt > /tmp/investigation_output.txt
+          timeout 20m opencode run -m "$MODEL" --agent investigate < /tmp/prompt.txt > /tmp/investigation_output.txt
 
       - name: Sync Investigation
         if: steps.sync.outputs.follow_up == 'investigate'
