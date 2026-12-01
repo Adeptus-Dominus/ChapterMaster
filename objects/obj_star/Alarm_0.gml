@@ -202,7 +202,7 @@ for (var i = 1; i <= planets; i++) {
 }
 
 for (var pass = 0; pass < planets; pass++) {
-    for (var i = 1; i < planets; i++) {
+    for (var i = 1; i <= planets; i++) {
         if (_nearness[i + 1] < _nearness[i]) {
             var _nearness_swap = _nearness[i];
             _nearness[i] = _nearness[i + 1];
