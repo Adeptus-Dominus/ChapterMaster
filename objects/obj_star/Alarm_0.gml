@@ -187,200 +187,35 @@ switch (name) {
         break;
 }
 
-var a = 99;
-var b = 99;
-var c = 99;
-var d = 99;
-var e = "";
-var f = 0;
-// Sets up points value for each planet on the system
+// Sets up nearness values for each planet in the system, then sorts them closest to farthest.
 // TODO in here the map generation should be called for each planet
-for (var i = 0; i < 10; i++) {
-    e = p_type[1];
-    switch (e) {
-        case "Lava":
-            a = 1;
-            break;
-        case "Desert":
-            a = 2;
-            break;
-        case "Hive":
-            a = 3;
-            break;
-        case "Death":
-            a = 4;
-            break;
-        case "Agri":
-            a = 5;
-            break;
-        case "Temperate":
-            a = 6;
-            break;
-        case "Feudal":
-            a = choose(5.5, 6.5);
-            break;
-        case "Shrine":
-            a = choose(5.6, 6.6);
-            break;
-        case "Ice":
-            a = 7;
-            break;
-        case "Dead":
-            a = 1;
-            break;
+var _nearness = array_create(planets + 1, 99);
+for (var i = 1; i <= planets; i++) {
+    var _nearness_value = get_planet_data(i).type_data("nearness_to_star");
+    if (is_array(_nearness_value)) {
+        _nearness_value = array_random_element(_nearness_value);
     }
-    e = p_type[2];
-    switch (e) {
-        case "Lava":
-            b = 1;
-            break;
-        case "Desert":
-            b = 2;
-            break;
-        case "Hive":
-            b = 3;
-            break;
-        case "Death":
-            b = 4;
-            break;
-        case "Agri":
-            b = 5;
-            break;
-        case "Temperate":
-            b = 6;
-            break;
-        case "Feudal":
-            b = choose(5.5, 6.5);
-            break;
-        case "Shrine":
-            b = choose(5.6, 6.6);
-            break;
-        case "Ice":
-            b = 7;
-            break;
-        case "Dead":
-            b = 2.5;
-            break;
+    if (p_type[i] == "Dead") {
+        _nearness_value += i - 1;
     }
-    e = p_type[3];
-    switch (e) {
-        case "Lava":
-            c = 1;
-            break;
-        case "Desert":
-            c = 2;
-            break;
-        case "Hive":
-            c = 3;
-            break;
-        case "Death":
-            c = 4;
-            break;
-        case "Agri":
-            c = 5;
-            break;
-        case "Temperate":
-            c = 6;
-            break;
-        case "Feudal":
-            c = choose(5.5, 6.5);
-            break;
-        case "Shrine":
-            c = choose(5.6, 6.6);
-            break;
-        case "Ice":
-            c = 7;
-            break;
-        case "Dead":
-            c = 3.5;
-            break;
-    }
-    e = p_type[4];
-    switch (e) {
-        case "Lava":
-            d = 1;
-            break;
-        case "Desert":
-            d = 2;
-            break;
-        case "Hive":
-            d = 3;
-            break;
-        case "Death":
-            d = 4;
-            break;
-        case "Agri":
-            d = 5;
-            break;
-        case "Temperate":
-            d = 6;
-            break;
-        case "Feudal":
-            d = choose(5.5, 6.5);
-            break;
-        case "Shrine":
-            d = choose(5.6, 6.6);
-            break;
-        case "Ice":
-            d = 7;
-            break;
-        case "Dead":
-            d = 4.5;
-            break;
-    }
-    // Arranges planets based on which type got assigned to what order
-    if (d < c) {
-        f = c;
-        e = p_type[3];
-        c = d;
-        p_type[3] = p_type[4];
-        p_type[4] = e;
-        d = f;
-    }
-    if (c < b) {
-        f = b;
-        e = p_type[2];
-        b = c;
-        p_type[2] = p_type[3];
-        p_type[3] = e;
-        c = f;
-    }
-    if (b < a) {
-        f = a;
-        e = p_type[1];
-        a = b;
-        p_type[1] = p_type[2];
-        p_type[2] = e;
-        b = f;
-    }
+    _nearness[i] = _nearness_value;
 }
 
-if (p_type[1] != "") {
-    p_owner[1] = eFACTION.IMPERIUM;
-    p_first[1] = eFACTION.IMPERIUM;
-}
-if (p_type[2] != "") {
-    p_owner[2] = eFACTION.IMPERIUM;
-    p_first[2] = eFACTION.IMPERIUM;
-}
-if (p_type[3] != "") {
-    p_owner[3] = eFACTION.IMPERIUM;
-    p_first[3] = eFACTION.IMPERIUM;
-}
-if (p_type[4] != "") {
-    p_owner[4] = eFACTION.IMPERIUM;
-    p_first[4] = eFACTION.IMPERIUM;
-}
+for (var pass = 0; pass < planets; pass++) {
+    for (var i = 1; i < planets; i++) {
+        if (_nearness[i + 1] < _nearness[i]) {
+            var _nearness_swap = _nearness[i];
+            _nearness[i] = _nearness[i + 1];
+            _nearness[i + 1] = _nearness_swap;
 
-if (p_type[1] != "Dead") {
-    p_heresy[1] = floor(random(10)) + 1;
+            var _type_swap = p_type[i];
+            p_type[i] = p_type[i + 1];
+            p_type[i + 1] = _type_swap;
+        }
+    }
 }
-if (p_type[2] != "Dead") {
-    p_heresy[2] = floor(random(10)) + 1;
-}
-if (p_type[3] != "Dead") {
-    p_heresy[3] = floor(random(10)) + 1;
-}
-if (p_type[4] != "Dead") {
-    p_heresy[4] = floor(random(10)) + 1;
+for (var i = 1; i < planets; i++){
+    p_owner[i] = eFACTION.IMPERIUM;
+    p_first[i] = eFACTION.IMPERIUM;
+    p_heresy[i] = irandom(10)
 }
