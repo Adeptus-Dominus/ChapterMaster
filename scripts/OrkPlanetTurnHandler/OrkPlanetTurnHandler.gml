@@ -3,6 +3,7 @@ function OrkPlanetTurnHandler(_pdata){
 	system = planet_data.system;
 	planet = planet_data.planet;
     stronghold = pointer_null;
+    static GROWTH_SPEED = 1.0;
     has_stronghold = has_feature(eP_FEATURES.ORKSTRONGHOLD);
     if (has_stronghold) {
         stronghold = planet_data.get_features(eP_FEATURES.ORKSTRONGHOLD)[0];
@@ -48,12 +49,12 @@ function OrkPlanetTurnHandler(_pdata){
     }    
     // Warboss embarking to fleet
 
-    if (_ork_fleet != noone && _has_warboss && !_system_has_enemies && !_system_blockaded) {
+    if (_ork_fleet != noone && _has_warboss && !_system_has_enemies && !system_blockaded) {
         var _embark_roll = roll_dice(1, 100) + 10;
-        if (_embark_rollwarboss.turns_static) {
-        has_warboss = false;
-        warboss.turns_static = 0;
-        ork_fleet.cargo_data.ork_warboswarboss;
+        if (_embark_roll > warboss.turns_static) {
+            has_warboss = false;
+            warboss.turns_static = 0;
+            ork_fleet.cargo_data.ork_warboss = warboss;
             planet_data.delete_feature(eP_FEATURES.ORKWARBOSS);
             warboss.player_hidden || irandom(5) == 0) {
                 scr_alert("red", "ork", localize("{0} departs {1} as his waaagh gains momentum",[warboss.name, name()]), 0, 0);
@@ -67,7 +68,7 @@ function OrkPlanetTurnHandler(_pdata){
 
     // This part handles the spreading to other planets in the system
 
-    if (!_planet_has_enemies && !_system_blockadednon_dead_count > 0 && planet_data.planet_forces[eFACTION.ORK] >= 4) {
+    if (!planet_has_enemies && !system_blockaded && non_dead_count > 0 && planet_data.planet_forces[eFACTION.ORK] >= 4) {
         var _spread_roll = roll_dice_chapter(1, 100, "low");
         if (_spread_roll >= 40) {
             var _source_level = planet_data.planet_forces[eFACTION.ORK];
@@ -76,7 +77,7 @@ function OrkPlanetTurnHandler(_pdata){
             var _reinforce = [];
 
             for (var _t = 0; _non_dead_count; _t++) {
-                 var _tp = _non_deads[_t];
+                var _tp = _non_deads[_t];
                 if (_tp == planet) {
                     continue;
                 }
@@ -108,7 +109,7 @@ function OrkPlanetTurnHandler(_pdata){
 
     var _can_build = (planet_type != "Dead" && planet_type != "Lava")has_warboss || has_stronghold;
 
-    if (!_planet_has_enemies && _can_build && planet_data.planet_forces[eFACTION.ORK] >= 4) {
+    if (!planet_has_enemies && _can_build && planet_data.planet_forces[eFACTION.ORK] >= 4) {
         var _production_roll = roll_dice_chapter(1, 100, "low");
         var _production_threshold = 80 + ((6 - planet_data.planet_forces[eFACTION.ORK]) * 10);
 
@@ -171,7 +172,7 @@ function OrkPlanetTurnHandler(_pdata){
 
     // Population decline
 
-    if (population > 0 && !_planet_has_enemies) {
+    if (population > 0 && !planet_has_enemies) {
         var _decline_amount = planet_data.planet_forces[eFACTION.ORK] * 0.01;
         if (!large_population) {
             set_population(population * (1 - _decline_amount));
@@ -232,8 +233,7 @@ function OrkPlanetTurnHandler(_pdata){
 
     // This part handles the force growth
 
-    if (planet_data.planet_forces[eFACTION.ORK] < 6 && !_planet_has_enemies) {
-        static GROWTH_SPEED = 1.0;
+    if (planet_data.planet_forces[eFACTION.ORK] < 6 && !planet_has_enemies) {
 
         var _growth_roll = roll_dice_chapter(1, 100, "high");
         var _grow_chance = GROWTH_SPEED * power(2, 6 - planet_data.planet_forces[eFACTION.ORK]);
