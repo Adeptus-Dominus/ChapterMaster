@@ -126,7 +126,7 @@ function build_planet_defence_fleets() {
             }
             //probably abstract else where this could also be useful for
             if (_owner_imperial) {
-                _system_value += type_data("imperial_worth_mod");
+                _system_value += _p_data.type_data("imperial_worth_mod") + p_fortified[i];
             }
         }
         if (struct_exists(_defence_fleet_log, name)) {

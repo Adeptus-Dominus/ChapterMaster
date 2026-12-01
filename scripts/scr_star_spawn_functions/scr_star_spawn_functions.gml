@@ -52,7 +52,7 @@ function planet_data_game_start_data() {
 
 /// @self Struct.PlanetData
 function planet_data_setup_population() {
-    var _data = type_data()
+    var _data = type_data();
     set_max_population(_data.max_population);
     set_large_population(_data.population_start_large);
     var _range_func = large_population ? random_range : irandom_range;

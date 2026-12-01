@@ -147,7 +147,7 @@ function PlanetData(_planet, _system) constructor {
         var _planet_data = obj_ini.sector_handler.planet_data;
         var _type_data = {};
         if (!struct_exists(_planet_data, planet_type)) {
-            _type_data =  _planet_data[$ "temperate"];
+            _type_data =  _planet_data[$ "Temperate"];
         } else {
             _type_data = _planet_data[$ planet_type];
         }
