@@ -202,7 +202,7 @@ for (var i = 1; i <= planets; i++) {
 }
 
 for (var pass = 0; pass < planets; pass++) {
-    for (var i = 1; i <= planets; i++) {
+    for (var i = 1; i < planets; i++) {
         if (_nearness[i + 1] < _nearness[i]) {
             var _nearness_swap = _nearness[i];
             _nearness[i] = _nearness[i + 1];
@@ -214,7 +214,7 @@ for (var pass = 0; pass < planets; pass++) {
         }
     }
 }
-for (var i = 1; i < planets; i++){
+for (var i = 1; i <= planets; i++){
     p_owner[i] = eFACTION.IMPERIUM;
     p_first[i] = eFACTION.IMPERIUM;
     p_heresy[i] = irandom(10)
