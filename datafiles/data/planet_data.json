@@ -8,6 +8,7 @@
 //  "ork_production_fleet_bonus" how much of a bonus ork fleets get produucinng fleets on planet (calc assumes percenntag) so each 1 is a 1 % improvement
 //  "imperial_worth_mod" :  how valuable the planet is to the imperium higher values mea higher defennce fleet caps and more likely to be prioritised for defence fleet productio from forge worlds
 //  "base_aspirant_recruit_chance" : flat points added to the local apothecary points when screening recruits on this planet. find_recruit_success_chance divides (this + apothecary points) by the disposition/recruit-cost difficulty value (roughly 2000-3000), and that ratio is used as the probability of producing an aspirant that month (shown as a percentage in the UI). Raising it increases the recruit chance; lowering it decreases it. Values are points, not percentages; 15-30 is the normal range.
+//  "imperial_navy_start_fleet_weighting" : score added for each planet of this type when the starting Imperial navy picks systems for its opening fleets. A system's planet weights are summed in two passes: the first totals the first 4 planet slots and requires 4 or more, then if more navy fleets are still needed the second totals all planets and requires 3 or more. Higher values make a system more likely to receive a starting navy fleet. Default is 0.
 {
     "Dead" :{
         "min_start_population":0,
@@ -19,6 +20,7 @@
         "population_start_large" : false,
         "imperial_worth_mod" : 0,
         "base_aspirant_recruit_chance" : 0,
+        "imperial_navy_start_fleet_weighting" : 0
     },
     "Daemon" :{
         "min_start_population":0,
@@ -30,6 +32,7 @@
         "population_start_large" : false,
         "imperial_worth_mod" : 0,
         "base_aspirant_recruit_chance" : 0,
+        "imperial_navy_start_fleet_weighting" : 0
     },
     "Lava": {
         "min_start_population": 500,
@@ -40,7 +43,8 @@
         "planet_station_start_min": 2,
         "population_start_large": false,
         "imperial_worth_mod" : 2,
-        "base_aspirant_recruit_chance" : 15
+        "base_aspirant_recruit_chance" : 15,
+        "imperial_navy_start_fleet_weighting" : 0
     },
     "Desert": {
         "min_start_population": 100000000,
@@ -51,7 +55,8 @@
         "planet_station_start_min": 3,
         "population_start_large": false,
         "imperial_worth_mod" : 2,
-        "base_aspirant_recruit_chance" : 15
+        "base_aspirant_recruit_chance" : 15,
+        "imperial_navy_start_fleet_weighting" : 0
     },
     "Hive": {
         "min_start_population": 50,
@@ -63,7 +68,8 @@
         "population_start_large": true,
         "ork_production_fleet_bonus" : 10,
         "imperial_worth_mod" : 7,
-        "base_aspirant_recruit_chance" : 30
+        "base_aspirant_recruit_chance" : 30,
+        "imperial_navy_start_fleet_weighting" : 3
     },
     "Agri": {
         "min_start_population": 500000,
@@ -75,7 +81,8 @@
         "population_start_large": false,
         "ork_production_fleet_bonus" : 5,
         "imperial_worth_mod" : 5,
-        "base_aspirant_recruit_chance" : 15
+        "base_aspirant_recruit_chance" : 15,
+        "imperial_navy_start_fleet_weighting" : 0
     },
     "Temperate": {
         "min_start_population": 2,
@@ -87,7 +94,8 @@
         "population_start_large": true,
         "ork_production_fleet_bonus" : 5,
         "imperial_worth_mod" : 4,
-        "base_aspirant_recruit_chance" : 20
+        "base_aspirant_recruit_chance" : 20,
+        "imperial_navy_start_fleet_weighting" : 1
     },
     "Shrine": {
         "min_start_population": 3,
@@ -99,7 +107,8 @@
         "population_start_large": true,
         "ork_production_fleet_bonus" : 5,
         "imperial_worth_mod" : 5,
-        "base_aspirant_recruit_chance" : 15
+        "base_aspirant_recruit_chance" : 15,
+        "imperial_navy_start_fleet_weighting" : 1
     },
     "Ice": {
         "min_start_population": 6500000,
@@ -111,6 +120,7 @@
         "population_start_large": false,
         "imperial_worth_mod" : 1,
         "base_aspirant_recruit_chance" : 15,
+        "imperial_navy_start_fleet_weighting" : 0
     },
     "Feudal": {
         "min_start_population": 200000000,
@@ -122,7 +132,8 @@
         "population_start_large": false,
         "ork_production_fleet_bonus" : 5,
         "imperial_worth_mod" : 2,
-        "base_aspirant_recruit_chance" : 20
+        "base_aspirant_recruit_chance" : 20,
+        "imperial_navy_start_fleet_weighting" : 0
     },
     "Forge": {
         "min_start_population": 4,
@@ -134,7 +145,8 @@
         "population_start_large": true,
         "ork_production_fleet_bonus" : 20,
         "imperial_worth_mod" : 12,
-        "base_aspirant_recruit_chance" : 15
+        "base_aspirant_recruit_chance" : 15,
+        "imperial_navy_start_fleet_weighting" : 0
     },
     "Death": {
         "min_start_population": 200000,
@@ -145,7 +157,8 @@
         "planet_station_start_min": 2,
         "population_start_large": false,
         "imperial_worth_mod" : 2,
-        "base_aspirant_recruit_chance" : 15
+        "base_aspirant_recruit_chance" : 15,
+        "imperial_navy_start_fleet_weighting" : 0
     },
     "Craftworld": {
         "min_start_population": 150000,
@@ -156,6 +169,7 @@
         "planet_station_start_min": 6,
         "population_start_large": false,
         "imperial_worth_mod" : 0,
-        "base_aspirant_recruit_chance" : 0
+        "base_aspirant_recruit_chance" : 0,
+        "imperial_navy_start_fleet_weighting" : 0
     }
 }

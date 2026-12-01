@@ -983,14 +983,15 @@ function create_start_imperial_fleets() {
         var _good_navy_stars = [];
 
         with (obj_star) {
+            if (space_hulk) {
+                continue;
+            }
             var sco = 0;
             for (var o = 1; o <= 4; o++) {
-                if (p_type[o] == "Hive") {
-                    sco += 3;
+                if (p_type[o] == "") {
+                    continue;
                 }
-                if (p_type[o] == "Temperate") {
-                    sco += 1;
-                }
+                sco += get_planet_data(o).type_data("imperial_navy_start_fleet_weighting");
             }
             if (sco >= 4) {
                 array_push(_good_navy_stars, id);
@@ -999,17 +1000,15 @@ function create_start_imperial_fleets() {
 
         if (array_length(_good_navy_stars) < target_navy_number) {
             with (obj_star) {
+                if (space_hulk) {
+                    continue;
+                }
                 var sco = 0;
                 for (var o = 1; o <= planets; o++) {
-                    if (p_type[o] == "Hive") {
-                        sco += 3;
+                    if (p_type[o] == "") {
+                        continue;
                     }
-                    if (p_type[o] == "Temperate") {
-                        sco += 1;
-                    }
-                    if (p_type[o] == "Shrine") {
-                        sco += 1;
-                    }
+                    sco += get_planet_data(o).type_data("imperial_navy_start_fleet_weighting");
                 }
                 if (sco >= 3 && !array_contains(_good_navy_stars, id)) {
                     array_push(_good_navy_stars, id);
