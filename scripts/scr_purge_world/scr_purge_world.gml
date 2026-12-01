@@ -103,31 +103,13 @@ function PlayerPurge(action_type, action_score, planet_data) constructor {
     };
 
     static bombard_repercussions = function() {
-        var _type = planet_data.planet_type;
-
         if (pop_after <= 0) {
             if (planet_data.current_owner == eFACTION.IMPERIUM && planet_data.owner_status() != "War") {
-                if (_type == "Temperate" || _type == "Hive" || _type == "Desert") {
-                    var _disp_hit = -10;
-                    if (_type == "Temperate") {
-                        _disp_hit = -5;
-                    }
-                    if (_type == "Desert") {
-                        _disp_hit = -3;
-                    }
-                    scr_audience(eFACTION.IMPERIUM, "bombard_angry", _disp_hit, "", 0, 0);
-                }
+                scr_audience(eFACTION.IMPERIUM, "bombard_angry", -planet_data.type_data("imperial_worth_mod"), "", 0, 0);
             }
         }
         if (planet_data.current_owner == eFACTION.MECHANICUS && planet_data.owner_status() != "War") {
-            var _disp_hit = 0;
-            if (_type == "Forge") {
-                _disp_hit = -15;
-            }
-            if (_type == "Ice") {
-                _disp_hit = -7;
-            }
-            scr_audience(eFACTION.INQUISITION, "bombard_angry", _disp_hit, "", 0, 0);
+            scr_audience(eFACTION.INQUISITION, "bombard_angry", -planet_data.type_data("imperial_worth_mod"), "", 0, 0);
         }
     };
 }

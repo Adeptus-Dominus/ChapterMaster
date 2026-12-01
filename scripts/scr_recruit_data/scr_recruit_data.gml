@@ -131,18 +131,6 @@ function find_recruit_success_chance(local_apothecary_points, system, planet, ui
     var _recruit_cost = _recruit_world.recruit_cost;
 
     var recruit_type = scr_trial_data(obj_controller.recruit_trial);
-    var planet_type_recruit_chance = {
-        "Hive": 30,
-        "Temperate": 20,
-        "Feudal": 20,
-        "Forge": 15,
-        "Shrine": 15,
-        "Desert": 15,
-        "Ice": 15,
-        "Agri": 15,
-        "Death": 15,
-        "Lava": 15,
-    };
     var recruit_chance = 0;
     if (local_apothecary_points > 0) {
         if (ui == 0) {
@@ -191,21 +179,18 @@ function find_recruit_success_chance(local_apothecary_points, system, planet, ui
             }
         }
     }
-    var recruit_chance_total = 0;
-    if (struct_exists(planet_type_recruit_chance, p_data.planet_type)) {
-        recruit_chance_total = planet_type_recruit_chance[$ p_data.planet_type] + local_apothecary_points;
-        if (struct_exists(recruit_type, "recruit_count_modifier")) {
-            var modded = false;
-            var count_mod = recruit_type.recruit_count_modifier;
-            if (struct_exists(count_mod, "planets")) {
-                if (struct_exists(count_mod.planets, p_data.planet_type)) {
-                    recruit_chance_total *= count_mod.planets[$ p_data.planet_type];
-                    modded = true;
-                }
+    var recruit_chance_total = p_data.type_data("base_aspirant_recruit_chance") + local_apothecary_points;
+    if (struct_exists(recruit_type, "recruit_count_modifier")) {
+        var modded = false;
+        var count_mod = recruit_type.recruit_count_modifier;
+        if (struct_exists(count_mod, "planets")) {
+            if (struct_exists(count_mod.planets, p_data.planet_type)) {
+                recruit_chance_total *= count_mod.planets[$ p_data.planet_type];
+                modded = true;
             }
-            if (!modded && struct_exists(count_mod, "base")) {
-                recruit_chance_total *= count_mod.base;
-            }
+        }
+        if (!modded && struct_exists(count_mod, "base")) {
+            recruit_chance_total *= count_mod.base;
         }
     }
     var _success_chance = 0;
