@@ -34,3 +34,7 @@ Build/
 .claude/
 .cline/
 .kilo/
+
+# Python bytecode
+__pycache__/
+*.pyc
