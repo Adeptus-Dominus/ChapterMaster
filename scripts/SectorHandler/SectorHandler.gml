@@ -10,6 +10,19 @@ function SectorHandler() constructor {
     player_base_feature = noone;
     __last_base_location_turn_check = 0;
 
+    planet_type_names = struct_get_names(planet_data);
+    static planet_data_defaults = {
+        ork_production_fleet_bonus : 0
+    }
+    var _defaults = planet_data_defaults;
+    for (var i = 0; i < array_length(planet_type_names); i++){
+        var _name = planet_type_names[i];
+        var _p_data = planet_data[$ planet_type_names[i]];
+        with(_p_data){
+            move_data_to_current_scope(_defaults, false);
+        }
+    }
+
     static date = function() {
         var _yf = "";
         if (year_fraction < 10) {
@@ -51,6 +64,7 @@ function SectorHandler() constructor {
     static save_ignore_fields = [
         "warp_lanes",
         "planet_data",
+        "planet_type_names",
         "player_base",
         "player_base_planet",
         "player_base_feature",

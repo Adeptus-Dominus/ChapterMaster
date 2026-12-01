@@ -24,7 +24,8 @@
         "fortified_max_start": 4,
         "planet_station_start_max": 5,
         "planet_station_start_min": 4,
-        "population_start_large": true
+        "population_start_large": true,
+        "ork_production_fleet_bonus" : 10
     },
     "Agri": {
         "min_start_population": 500000,
@@ -33,7 +34,8 @@
         "fortified_max_start": 1,
         "planet_station_start_max": 1,
         "planet_station_start_min": 0,
-        "population_start_large": false
+        "population_start_large": false,
+        "ork_production_fleet_bonus" : 5
     },
     "Temperate": {
         "min_start_population": 2,
@@ -42,7 +44,8 @@
         "fortified_max_start": 4,
         "planet_station_start_max": 4,
         "planet_station_start_min": 3,
-        "population_start_large": true
+        "population_start_large": true,
+        "ork_production_fleet_bonus" : 5
     },
     "Shrine": {
         "min_start_population": 3,
@@ -51,7 +54,8 @@
         "fortified_max_start": 5,
         "planet_station_start_max": 5,
         "planet_station_start_min": 4,
-        "population_start_large": true
+        "population_start_large": true,
+        "ork_production_fleet_bonus" : 5
     },
     "Ice": {
         "min_start_population": 6500000,
@@ -69,7 +73,8 @@
         "fortified_max_start": 3,
         "planet_station_start_max": 4,
         "planet_station_start_min": 2,
-        "population_start_large": false
+        "population_start_large": false,
+        "ork_production_fleet_bonus" : 5
     },
     "Forge": {
         "min_start_population": 4,
@@ -78,7 +83,8 @@
         "fortified_max_start": 5,
         "planet_station_start_max": 5,
         "planet_station_start_min": 5,
-        "population_start_large": true
+        "population_start_large": true,
+        "ork_production_fleet_bonus" : 20
     },
     "Death": {
         "min_start_population": 200000,

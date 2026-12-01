@@ -143,6 +143,22 @@ function PlanetData(_planet, _system) constructor {
 
     refresh_data();
 
+    static type_data(_value = ""){
+        var _planet_data = obj_ini.sector_handler.planet_data;
+        var _type_data = {};
+        if (!struct_exists(_planet_data, planet_type)) {
+            _type_data =  _planet_data[$ "temperate"];
+        } else {
+            _type_data = _planet_data[$ planet_type];
+        }
+        if (_value == ""){
+            return _type_data;
+        } else {
+            return _type_data[$ _value];
+        }
+        
+    }
+
     static total_corruption = function() {
         return secret_corruption + corruption;
     };
