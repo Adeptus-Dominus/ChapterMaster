@@ -214,3 +214,214 @@ function create_recruit_system(star) {
         set_player_recruit_planet(_recruit_planet);
     }
 }
+
+
+function system_setup_main() {
+    // Planet start population/fortification/station values live in datafiles/data/planet_data.json.
+    for (var i = 1; i <= planets; i++) {
+        var _p_d = get_planet_data(i);
+        with (_p_d) {
+            planet_data_game_start_data();
+        }
+    }
+
+    for (var i = 1; i <= planets; i++) {
+        p_guardsmen[i] = 0;
+    }
+
+    var fleet;
+    var system_fleet = 0;
+    var capital = 0;
+    var frigate = 0;
+    var escort = 0;
+    // Create Imperium Fleet
+    if (owner == eFACTION.IMPERIUM || owner == eFACTION.ORK || owner == eFACTION.MECHANICUS) {
+        for (var g = 1; g <= planets; g++) {
+            switch (p_type[g]) {
+                case "Hive":
+                    system_fleet += 4;
+                    break;
+                case "Forge":
+                    system_fleet += 8;
+                    break;
+                case "Desert":
+                case "Temperate":
+                    system_fleet += 1;
+                    break;
+                case "Feudal":
+                case "Ice":
+                    system_fleet += 0.5;
+                    break;
+                case "Shrine":
+                    system_fleet += 2;
+                    break;
+            }
+        }
+
+        frigate = round(system_fleet / 2);
+        escort = round(system_fleet);
+
+        if (capital < 0) {
+            capital = 0;
+        }
+        if (frigate < 0) {
+            frigate = 0;
+        }
+        if (escort < 0) {
+            escort = 0;
+        }
+
+        if (system_fleet > 0) {
+            // DISABLED FOR TESTING FLEET COMBAT
+            fleet = create_enemy_fleet(x, y, eFACTION.IMPERIUM);
+
+            fleet.capital_number = capital;
+            fleet.frigate_number = frigate;
+            fleet.escort_number = escort;
+
+            // present_fleet[2]+=1;
+
+            // Create ships here
+            fleet.image_speed = 0;
+            var ii = 0;
+            ii += capital - 1;
+            ii += round((frigate / 2));
+            ii += round((escort / 4));
+            if ((ii <= 1) && (capital + frigate + escort > 0)) {
+                ii = 1;
+            }
+            fleet.image_index = ii;
+        }
+    }
+    system_fleet = 1;
+    capital = 0;
+    frigate = 0;
+    escort = 0;
+    // Create Tau Fleet
+    if (owner == eFACTION.TAU) {
+        for (var i = 1; i <= planets; i++) {
+            if (p_type[i] == "Desert") {
+                system_fleet += 5;
+            }
+        }
+
+        if (system_fleet >= 4) {
+            capital = choose(1, 2, 2, 2, 3, 4);
+            frigate = floor(random_range(5, 10));
+            escort = floor(random_range(8, 14));
+        }
+        if ((system_fleet >= 1) && (system_fleet < 3)) {
+            capital = choose(1, 2, 2);
+            frigate = floor(random_range(4, 8));
+            escort = floor(random_range(5, 12));
+        }
+        if (system_fleet > 0) {
+            fleet = create_enemy_fleet(x, y, eFACTION.TAU);
+            // Create ships here
+            fleet.sprite_index = spr_fleet_tau;
+            fleet.image_speed = 0;
+
+            fleet.capital_number = capital;
+            fleet.frigate_number = frigate;
+            fleet.escort_number = escort;
+
+            fleet.image_index = floor(capital + (frigate / 2) + (escort / 4));
+        }
+
+        for (var i = 1; i <= planets; i++) {
+            if (p_type[i] != "Dead") {
+                p_tau[i] = choose(1, 2, 3, 4);
+            }
+        }
+        for (var i = 1; i <= planets; i++) {
+            if (p_type[i] == "Desert" && p_tau[i] < 4) {
+                p_tau[i] = 4;
+            }
+        }
+        for (var i = 1; i <= planets; i++) {
+            if (p_tau[i] > 0) {
+                p_owner[i] = eFACTION.TAU;
+                p_first[i] = eFACTION.TAU;
+
+                switch (p_type[i]) {
+                    case "Forge":
+                    case "Hive":
+                        p_tau[i] = choose(2, 3);
+                        break;
+                    case "Ice":
+                        p_tau[i] = choose(1, 2);
+                        break;
+                    case "Temperate":
+                    case "Desert":
+                    case "Feudal":
+                        p_tau[i] = choose(3, 3, 4, 4, 5);
+                        break;
+                }
+            }
+        }
+        for (var i = 1; i <= planets; i++) {
+            p_owner[i] = eFACTION.TAU;
+            p_first[i] = eFACTION.TAU;
+            p_influence[i][eFACTION.TAU] = 65 + irandom(15);
+        }
+    }
+    // Create xenos and heretic start forces
+    for (var i = 1; i <= planets; i++) {
+        with (get_planet_data(i)) {
+            planet_data_ai_enemy_start_forces();
+        }
+    }
+
+    if (owner == eFACTION.GENESTEALER) {
+        owner = eFACTION.TYRANIDS;
+    }
+
+    obj_controller.alarm[3] = 1;
+
+    if ((choose(0, 1) == 1) && (planets > 0)) {
+        var nostart = false;
+        var aa = 0;
+        var _ran_num = irandom_range(1, planets);
+
+        if (instance_exists(obj_p_fleet)) {
+            aa = instance_nearest(x, y, obj_p_fleet);
+            if (point_distance(x, y, aa.x, aa.y) > 50) {
+                nostart = true;
+            }
+        }
+        if (!instance_exists(obj_p_fleet)) {
+            nostart = true;
+        }
+
+        if (nostart) {
+            with (get_planet_data(_ran_num)) {
+                planet_data_setup_start_features();
+            }
+        }
+    }
+
+    var hyu = false;
+    for (var i = 1; i <= planets; i++) {
+        if (p_tyranids[i] >= 5) {
+            p_guardsmen[i] = 0;
+            p_pdf[i] = 0;
+            p_population[i] = 0;
+            hyu = true;
+            p_owner[i] = eFACTION.TYRANIDS;
+        }
+        if ((p_first[i] <= eFACTION.ECCLESIARCHY) && (dispo[i] > -5000)) {
+            dispo[i] = -20;
+        }
+    }
+    if ((!hyu) && (owner == eFACTION.TYRANIDS)) {
+        owner = eFACTION.IMPERIUM;
+    }
+
+    scr_star_ownership(false);
+
+    if (p_owner[2] != eFACTION.PLAYER) {
+        for (var i = 1; i <= planets; i++) {
+            p_guardsmen[i] = 0;
+        }
+    }
+}

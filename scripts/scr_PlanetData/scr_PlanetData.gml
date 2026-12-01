@@ -169,6 +169,26 @@ function PlanetData(_planet, _system) constructor {
         system.p_population[planet] = population;
     };
 
+    static set_max_population = function(new_max_population) {
+        max_population = new_max_population;
+        system.p_max_population[planet] = max_population;
+    };
+
+    static set_large_population = function(is_large) {
+        large_population = is_large ? 1 : 0;
+        system.p_large[planet] = large_population;
+    };
+
+    static set_fortification_level = function(new_fortification_level) {
+        fortification_level = new_fortification_level;
+        system.p_fortified[planet] = fortification_level;
+    };
+
+    static set_star_station = function(new_star_station) {
+        star_station = new_star_station;
+        system.p_station[planet] = star_station;
+    };
+
     static edit_population = function(edit_val) {
         population = population + edit_val >= 0 ? population + edit_val : 0;
         system.p_population[planet] = population;
@@ -271,6 +291,16 @@ function PlanetData(_planet, _system) constructor {
     };
 
     guardsmen = system.p_guardsmen[planet];
+
+    static set_guardsmen = function(new_guardsmen) {
+        guardsmen = new_guardsmen;
+        system.p_guardsmen[planet] = guardsmen;
+    };
+
+    static set_pdf = function(new_pdf) {
+        pdf = new_pdf;
+        system.p_pdf[planet] = pdf;
+    };
 
     static edit_guardsmen = function(edit_val) {
         system.p_guardsmen[planet] = max(0, system.p_guardsmen[planet] + edit_val);
