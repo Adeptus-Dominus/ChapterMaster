@@ -21,7 +21,7 @@ function OrkPlanetTurnHandler(_pdata){
     }
 
 	non_deads = planets_without_type("dead", system);
-    non_dead_count = array_lennon_deads);
+    non_dead_count = array_length(non_deads);
     has_warboss = has_feature(eP_FEATURES.ORKWARBOSS);
     warboss = pointer_null;
     system_has_enemies = false;
@@ -56,7 +56,7 @@ function OrkPlanetTurnHandler(_pdata){
         ork_fleet.cargo_data.ork_warboswarboss;
             planet_data.delete_feature(eP_FEATURES.ORKWARBOSS);
             warboss.player_hidden || irandom(5) == 0) {
-                scr_alert("red", "ork", localize("{0} departs {1} as his waaagh gains momentumwarboss.name, name()]), 0, 0);
+                scr_alert("red", "ork", localize("{0} departs {1} as his waaagh gains momentum",[warboss.name, name()]), 0, 0);
             }
         }
     }
@@ -98,7 +98,7 @@ function OrkPlanetTurnHandler(_pdata){
                 var _transfer_men = nth_power_of_two(_source_level) - nth_power_of_two(_source_level - 1);
                 var _dest_men = nth_power_of_two(system.p_orks[_transfer_target]);
                 var _new_dest_level = min(6, bit_length(_dest_men + _transfer_men));
-                add_forces(eFACTION.ORK, -1);
+                planet_data.add_forces(eFACTION.ORK, -1);
                 system.get_planet_data(_transfer_target).edit_forces(eFACTION.ORK, _new_dest_level);
             }
         }
@@ -120,13 +120,7 @@ function OrkPlanetTurnHandler(_pdata){
             _production_threshold -= stronghold.tier * 2;
         }
 
-        if (planet_type == "Forge") {
-            _production_threshold -= 20;
-        } else if (planet_type == "Hive") {
-            _production_threshold -= 10;
-        } else if (array_contains(["Agri", "Shrine", "Temperate", "Feudal"], planet_type)) {
-            _production_threshold -= 5;
-        }
+        _production_threshold -= planet_data.type_data("ork_production_fleet_bonus");
 
         if (_production_roll >= max(10, _production_threshold)) {
             if (_ork_fleet == noone && !ork_fleet_cap_reached()) {
@@ -238,13 +232,13 @@ function OrkPlanetTurnHandler(_pdata){
 
     // This part handles the force growth
 
-    if (planet_forces[eFACTION.ORK] < 6 && !_planet_has_enemies) {
+    if (planet_data.planet_forces[eFACTION.ORK] < 6 && !_planet_has_enemies) {
         static GROWTH_SPEED = 1.0;
 
         var _growth_roll = roll_dice_chapter(1, 100, "high");
         var _grow_chance = GROWTH_SPEED * power(2, 6 - planet_data.planet_forces[eFACTION.ORK]);
 
-        has_warboss) {
+        if (has_warboss) {
             _grow_chance *= 1.5;
         }
 
