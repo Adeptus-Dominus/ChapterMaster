@@ -1,4 +1,4 @@
-function OrkPlanetTurnHandler(_pdata){
+function OrkPlanetTurnHandler(_pdata) constructor{
 	self.planet_data = _pdata;
 	system = planet_data.system;
 	planet = planet_data.planet;
