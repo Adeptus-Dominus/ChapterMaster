@@ -71,18 +71,7 @@ function ork_fleet_cap_reached() {
 /// @self Asset.GMObject.obj_star
 function orks_end_turn_growth() {
     for (var i = 1; i <= planets; i++) {
-        var _pdata = get_planet_data(i);
-        if (!p_orks[i]) {
-            var _strongholds = _pdata.get_features(eP_FEATURES.ORKSTRONGHOLD);
-            for (var s = 0; s < array_length(_strongholds); s++) {
-                var _hold = _strongholds[s];
-                _hold.tier -= 0.01;
-                if (_hold.tier <= 0) {
-                    _pdata.delete_feature(eP_FEATURES.ORKSTRONGHOLD);
-                }
-            }
-        }
-        _pdata.ork_planet_turn();
+        new OrkPlanetTurnHandler(get_planet_data(i));
     }
 }
 
