@@ -32,6 +32,7 @@
 #macro MANAGE_MAN_SEE 34
 #macro MANAGE_MAN_MAX array_length(obj_controller.display_unit) + 7
 #macro LARGE_PLANET_MOD 1000000000 // Population threshold for large planet classification
+#macro HIGH_PRIORITY_WORLDS 5 // Minimum imperial_worth_mod for a world to be treated as a high priority colony target
 
 // Ground combat message log: per-stage frame timeout before force-advancing.
 #macro COMBAT_STAGE_TIMEOUT_FRAMES 1200

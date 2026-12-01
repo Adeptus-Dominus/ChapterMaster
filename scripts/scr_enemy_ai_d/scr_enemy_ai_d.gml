@@ -154,20 +154,12 @@ function scr_enemy_ai_d() {
                 continue;
             }
             if ((!space_hulk) && (!craftworld) && (p_type[r] != "Dead")) {
-                var priority_imperium = [
-                    "Hive",
-                    "Temperate",
-                    "Shrine",
-                ];
-                if ((p_owner[r] == eFACTION.IMPERIUM) && array_contains(priority_imperium, p_type[r])) {
+                var _p_data = get_planet_data(r);
+                if (((p_owner[r] == eFACTION.IMPERIUM) || (p_owner[r] == eFACTION.MECHANICUS)) && (_p_data.type_data("imperial_worth_mod") >= HIGH_PRIORITY_WORLDS)) {
                     array_push(priority_requests, r);
                     break;
                 }
 
-                if ((p_owner[r] == eFACTION.MECHANICUS) && (p_type[r] == "Forge")) {
-                    array_push(priority_requests, r);
-                    break;
-                }
                 // Count player planets as HIVE PLANETS so that they are prioritized
                 if (p_owner[r] == eFACTION.PLAYER) {
                     array_push(priority_requests, r);

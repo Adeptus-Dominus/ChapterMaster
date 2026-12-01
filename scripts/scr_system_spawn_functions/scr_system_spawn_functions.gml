@@ -147,7 +147,7 @@ function set_player_recruit_planet(recruit_planet) {
     }
     get_planet_data(recruit_planet).add_feature(eP_FEATURES.RECRUITING_WORLD); //recruiting world
     if (p_type[recruit_planet] == "random") {
-        p_type[recruit_planet] = choose("Death", "Temperate", "Desert", "Ice", "Hive", "Fuedal");
+        p_type[recruit_planet] = choose("Death", "Temperate", "Desert", "Ice", "Hive", "Feudal");
     }
     if (global.chapter_name != "Lamenters") {
         obj_controller.recruiting_worlds += string(name) + " II|";
