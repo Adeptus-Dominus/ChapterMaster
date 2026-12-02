@@ -249,7 +249,7 @@ function OrkPlanetTurnHandler(_pdata) constructor {
 
         if (_growth_roll <= _grow_chance) {
             if (planet_data.sabatours.garrison_force && roll_dice_chapter(1, 2, "high") == 2) {
-                scr_event_log("green", localize("sabotage force on {0} disrupts ork forces", [planet_data.name()]), planet_data.name);
+                scr_event_log("green", localize("sabotage force on {0} disrupts ork forces", [planet_data.name()]), planet_data.name());
             } else {
                 planet_data.add_forces(eFACTION.ORK, 1);
             }
