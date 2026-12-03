@@ -27,6 +27,10 @@ function SectorHandler() constructor {
         }
     }
 
+    static post_load = function(){
+        player_base_location(false);
+    }
+
     static date = function() {
         var _yf = "";
         if (year_fraction < 10) {

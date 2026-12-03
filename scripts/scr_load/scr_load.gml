@@ -158,6 +158,7 @@ function scr_load(save_part, save_id) {
         with (obj_star) {
             post_load();
         }
+        obj_ini.sector_handler.post_load();
     }
 
     var t2 = get_timer();
