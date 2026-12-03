@@ -69,6 +69,7 @@ function SectorHandler() constructor {
         "warp_lanes",
         "planet_data",
         "planet_type_names",
+        "__last_base_location_turn_check",
         "player_base",
         "player_base_planet",
         "player_base_feature",
@@ -87,7 +88,7 @@ function SectorHandler() constructor {
     };
 
     static player_base_location = function(use_cache = true){
-        if (use_cache && instance_exists(obj_controller) &&__last_base_location_turn_check == obj_controller.turn){
+        if (use_cache && instance_exists(player_base) && instance_exists(obj_controller) && __last_base_location_turn_check == obj_controller.turn){
             return player_base;
         }
         player_base = noone;
