@@ -75,18 +75,19 @@ def protected_path(path):
     return bool(parts) and parts[0] in PROTECTED_ROOTS
 
 
-def diff_paths(output):
+def diff_entries(output):
     records = output.split("\0")
-    paths = []
+    entries = []
     index = 0
     while index < len(records) and records[index]:
-        kind = records[index]
+        header = records[index]
         index += 1
-        # Rename and copy records carry two paths.
-        count = 2 if kind[:1] in ("R", "C") else 1
-        paths.extend(records[index : index + count])
+        # :oldmode newmode oldsha newsha status
+        old_mode, new_mode, _old_sha, _new_sha, status = header[1:].split(" ")
+        count = 2 if status[:1] in ("R", "C") else 1
+        entries.append((old_mode, new_mode, records[index : index + count]))
         index += count
-    return paths
+    return entries
 
 
 def gh_json(*args):
@@ -510,7 +511,7 @@ def context(_args):
                 "# ISSUE COMMENTS (last 20)\n\n"
                 + (format_comments(comments) or "(none)")
             )
-        if command in ("triage", "investigate") and request:
+        if request:
             sections.append("# MAINTAINER HINT\n\n" + request)
     else:
         sections.append(f"Target branch: {branch or 'unknown'}")
@@ -760,10 +761,13 @@ def apply_do():
         git("apply", "--binary", "--index", patch_file)
         # -z keeps paths raw; without it git C-quotes control and non-ASCII
         # bytes, which can hide a protected prefix.
-        status = git("diff", "--cached", "--name-status", "-M", "-z")
-        for path in diff_paths(status):
-            if protected_path(path):
-                fail(f"patch touches protected path {path}")
+        status = git("diff", "--cached", "--raw", "-M", "-z")
+        for _old_mode, new_mode, paths in diff_entries(status):
+            for path in paths:
+                if protected_path(path):
+                    fail(f"patch touches protected path {path}")
+            if new_mode in ("120000", "160000"):
+                fail(f"patch introduces a symlink or gitlink at {paths[-1]}")
         changed = bool(status)
 
     if not changed:
