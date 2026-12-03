@@ -242,7 +242,7 @@ jobs:
           done
           if [ "${{ needs.route.outputs.command }}" = "do" ]; then
             git -c core.hooksPath=/dev/null -c core.fsmonitor=false add -A
-            git -c core.hooksPath=/dev/null -c core.fsmonitor=false diff "${{ needs.agent.outputs.base_sha }}" --binary > "$RUNNER_TEMP/artifact/changes.patch"
+            git -c core.hooksPath=/dev/null -c core.fsmonitor=false diff "${{ steps.workspace.outputs.base_sha }}" --binary > "$RUNNER_TEMP/artifact/changes.patch"
           fi
 
       - name: Upload artifacts
@@ -260,8 +260,8 @@ jobs:
     needs: [route, agent]
     if: needs.route.outputs.run == 'true' && needs.agent.result == 'success' && needs.agent.outputs.skip != 'true'
     concurrency:
-      group: oc-${{ github.event.issue.number || github.event.pull_request.number || github.run_id }}
-      cancel-in-progress: true
+      group: oc-sync-${{ github.event.issue.number || github.event.pull_request.number || github.run_id }}
+      cancel-in-progress: false
 
     steps:
       - name: Mint Issues Token

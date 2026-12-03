@@ -13,7 +13,7 @@ import re
 import secrets
 import subprocess
 import sys
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 COMMANDS = {
     "ask": ("ask", "read"),
@@ -67,13 +67,26 @@ def git(*args, check=True):
     return run(["git", *args], check=check).stdout.strip()
 
 
-PROTECTED_PATHS = (".github/", ".opencode/", "opencode.json", "opencode.jsonc")
+PROTECTED_ROOTS = (".github", ".opencode", "opencode.json", "opencode.jsonc")
 
 
 def protected_path(path):
-    return path in ("opencode.json", "opencode.jsonc") or path.startswith(
-        (".github/", ".opencode/")
-    )
+    parts = PurePosixPath(path).parts
+    return bool(parts) and parts[0] in PROTECTED_ROOTS
+
+
+def diff_paths(output):
+    records = output.split("\0")
+    paths = []
+    index = 0
+    while index < len(records) and records[index]:
+        kind = records[index]
+        index += 1
+        # Rename and copy records carry two paths.
+        count = 2 if kind[:1] in ("R", "C") else 1
+        paths.extend(records[index : index + count])
+        index += count
+    return paths
 
 
 def gh_json(*args):
@@ -116,8 +129,7 @@ def event():
     return json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))
 
 
-def set_output(**values):
-    path = os.environ.get("GITHUB_OUTPUT")
+def write_github_kv(path, values):
     if not path:
         return
     with open(path, "a", encoding="utf-8") as handle:
@@ -128,15 +140,12 @@ def set_output(**values):
             handle.write(f"{key}<<{delimiter}\n{value}\n{delimiter}\n")
 
 
+def set_output(**values):
+    write_github_kv(os.environ.get("GITHUB_OUTPUT"), values)
+
+
 def set_env(name, value):
-    path = os.environ.get("GITHUB_ENV")
-    if not path:
-        return
-    delimiter = f"oc_{secrets.token_hex(16)}"
-    while delimiter in value:
-        delimiter = f"oc_{secrets.token_hex(16)}"
-    with open(path, "a", encoding="utf-8") as handle:
-        handle.write(f"{name}<<{delimiter}\n{value}\n{delimiter}\n")
+    write_github_kv(os.environ.get("GITHUB_ENV"), {name: value})
 
 
 def strip_command(body, command):
@@ -232,7 +241,7 @@ def route(_args):
         command = (os.environ.get("DISPATCH_COMMAND") or "").strip().lower()
         number = (os.environ.get("DISPATCH_TARGET") or "").strip()
         request = (os.environ.get("DISPATCH_PROMPT") or "").strip()
-        if number and not number.isdigit():
+        if number and (not number.isdigit() or int(number) <= 0):
             fail("invalid target issue or pull request number")
         trusted = True
         if number and gh_json("api", f"/repos/{repo()}/pulls/{number}"):
@@ -261,7 +270,7 @@ def route(_args):
     if name in ("issue_comment", "pull_request_review_comment"):
         author = (payload.get("comment") or {}).get("user", {}).get("login")
         actor = os.environ.get("GITHUB_ACTOR", "")
-        if author and actor and author != actor:
+        if not author or not actor or author != actor:
             skip("the comment author does not match the actor")
             return
 
@@ -313,8 +322,6 @@ def route(_args):
         )
         print("Empty request.")
         return
-
-    set_env("REQUEST_TEXT", request)
 
     agent_file = Path(".opencode/agents") / f"{agent}.md"
     if not agent_file.exists():
@@ -378,7 +385,11 @@ def repo_context(number, is_pr):
         return ""
     if is_pr == "true":
         data = gh_json(
-            "pr", "view", number, "--json", "title,body,baseRefName,headRefName"
+            "pr",
+            "view",
+            number,
+            "--json",
+            "title,body,baseRefName,headRefName,files",
         )
         if not data:
             return ""
@@ -389,8 +400,7 @@ def repo_context(number, is_pr):
             "",
             data.get("body") or "",
         ]
-        files = gh_json("pr", "view", number, "--json", "files") or {}
-        paths = [item["path"] for item in files.get("files", [])][:50]
+        paths = [item["path"] for item in data.get("files", [])][:50]
         if paths:
             lines.append("### Changed files (max 50):")
             lines.extend(paths)
@@ -461,7 +471,7 @@ def context(_args):
         set_env("PR_BASE", base)
         set_env("DIFF_BASE", diff_base)
         set_env("REVIEW_MODE", mode)
-        diff_text = run(["git", "diff", diff_base, "HEAD"]).stdout
+        diff_text = run(["git", "diff", f"{diff_base}...HEAD"]).stdout
         Path("/tmp/pr.diff").write_text(diff_text, encoding="utf-8")
         sections.append("# PULL REQUEST CONTEXT")
         sections.append(
@@ -526,19 +536,25 @@ def context(_args):
     print(prompt)
 
 
-def load_result():
-    path = Path("/tmp/result.json")
+def load_json_file(path, writer):
+    label = str(path)
+    path = Path(path)
     if not path.exists():
-        fail("/tmp/result.json was not written by the agent")
+        fail(f"{label} was not written by the {writer}")
     raw = path.read_text(encoding="utf-8").strip()
     raw = re.sub(r"^```(?:json)?\s*", "", raw)
     raw = re.sub(r"\s*```$", "", raw)
     try:
         data = json.loads(raw)
     except json.JSONDecodeError as error:
-        fail(f"/tmp/result.json is not valid JSON: {error}")
+        fail(f"{label} is not valid JSON: {error}")
     if not isinstance(data, dict):
-        fail("/tmp/result.json must be a JSON object")
+        fail(f"{label} must be a JSON object")
+    return data
+
+
+def load_result():
+    data = load_json_file("/tmp/result.json", "agent")
     comment = data.get("comment")
     if comment is not None and not isinstance(comment, str):
         fail("/tmp/result.json: comment must be a string or null")
@@ -559,17 +575,7 @@ def post_comment(number, body):
 
 def submit_review(number):
     path = Path("/tmp/review.json")
-    if not path.exists():
-        fail("/tmp/review.json was not written by the reviewer")
-    raw = path.read_text(encoding="utf-8").strip()
-    raw = re.sub(r"^```(?:json)?\s*", "", raw)
-    raw = re.sub(r"\s*```$", "", raw)
-    try:
-        data = json.loads(raw)
-    except json.JSONDecodeError as error:
-        fail(f"/tmp/review.json is not valid JSON: {error}")
-    if not isinstance(data, dict):
-        fail("/tmp/review.json must be a JSON object")
+    data = load_json_file("/tmp/review.json", "reviewer")
     event_value = data.get("event")
     if not isinstance(event_value, str):
         fail("/tmp/review.json: event must be a string")
@@ -612,6 +618,8 @@ def submit_review(number):
         }
     )
     path.write_text(normalized, encoding="utf-8")
+    # gh_write would only log the command; print the normalized payload so a
+    # dry run shows the review body and comments.
     if DRY_RUN:
         print(f"[dry-run] would submit a review for #{number}")
         print(normalized)
@@ -750,12 +758,12 @@ def apply_do():
     changed = bool(patch)
     if changed:
         git("apply", "--binary", "--index", patch_file)
-        status = git("diff", "--cached", "--name-status", "-M")
-        for line in status.splitlines():
-            fields = line.split("\t")
-            for path in fields[1:]:
-                if protected_path(path):
-                    fail(f"patch touches protected path {path}")
+        # -z keeps paths raw; without it git C-quotes control and non-ASCII
+        # bytes, which can hide a protected prefix.
+        status = git("diff", "--cached", "--name-status", "-M", "-z")
+        for path in diff_paths(status):
+            if protected_path(path):
+                fail(f"patch touches protected path {path}")
         changed = bool(status)
 
     if not changed:
@@ -817,12 +825,10 @@ def apply_do():
 def sync(_args):
     agent = os.environ["AGENT"]
     number = os.environ.get("NUMBER", "")
-    follow_up = ""
 
     if agent == "review":
         submit_review(number)
     elif agent == "triage":
-        follow_up = ""
         apply_triage(number)
     elif agent == "investigate":
         post_comment(number, load_result().get("comment") or "")
@@ -836,8 +842,6 @@ def sync(_args):
         apply_do()
     else:
         fail(f"unknown agent {agent!r}")
-
-    set_output(follow_up=follow_up)
 
 
 def main():
