@@ -113,11 +113,6 @@ function SectorHandler() constructor {
                     }
                 }
             }
-            if (player_base_feature == noone){
-                player_base = noone;
-                player_base_planet = 0;
-                obj_ini.fleet_type = ePLAYER_BASE.FLEET_BASED;
-            }
         }
         if (player_base == noone){
             player_base = get_largest_player_fleet();
