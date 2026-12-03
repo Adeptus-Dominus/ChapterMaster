@@ -141,6 +141,8 @@ function ErrorHandler() constructor {
         return false;
     };
 
+    __stack_trace_map = new CountingMap();
+
     /// @description Handles an exception object from GameMaker's exception system.
     /// @param {exception} _exception
     /// @param {bool} critical
@@ -153,6 +155,10 @@ function ErrorHandler() constructor {
 
         // GameMaker omits the code snippet from stacktrace[0].
         if (array_length(_stacktrace) > 0) {
+            __stack_trace_map.add(_stacktrace[0]);
+            if (__stack_trace_map.get() >= 3){
+                return;
+            }
             var _snippet_pos = string_pos(") - ", _exception.longMessage);
             if (_snippet_pos > 0) {
                 var _snippet = string_trim(string_delete(_exception.longMessage, 1, _snippet_pos + 3));

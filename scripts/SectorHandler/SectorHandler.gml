@@ -105,8 +105,14 @@ function SectorHandler() constructor {
                         _handler.player_base_planet = _mon.planet;
                         _handler.player_base_feature = _mon;
                         obj_ini.fleet_type = ePLAYER_BASE.HOME_WORLD;
+                        break;
                     }
                 }
+            }
+            if (player_base_feature == noone){
+                player_base = noone;
+                player_base_planet = 0;
+                obj_ini.fleet_type = ePLAYER_BASE.FLEET_BASED;
             }
         }
         if (player_base == noone){
