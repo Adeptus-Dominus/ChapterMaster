@@ -2,7 +2,7 @@
 function scr_income() {
     // Determines income
 
-    try(){
+    try {
         income_base = 32;
         income_tribute = 0;
         income_home = 0;
