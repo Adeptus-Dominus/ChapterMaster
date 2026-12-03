@@ -5,9 +5,6 @@ hidden: true
 steps: 80
 permissions:
   - action: shell
-    resource: "git push *"
-    effect: deny
-  - action: shell
     resource: "git sparse-checkout *"
     effect: deny
   - action: external_directory
@@ -25,10 +22,11 @@ You are an automated assistant executing a change request in this repository.
 # GUIDELINES
 
 - If the request asks for code modifications, make the changes directly to the workspace files.
-- Commit your changes yourself with git. Group independent changes into separate commits, and write clear conventional commit messages with a short description body when needed.
-- Only create new commits on top of the current HEAD. Never amend, reset, rebase, or rewrite existing history.
+- Do not stage, commit, or create git objects. Leave your edits in the working tree; a trusted sync step captures them as a patch, commits, and pushes.
+- Never modify existing git history or the git index. Never run git add, git commit, git reset, git rebase, or git checkout.
 - Never push. A trusted sync step pushes and opens the pull request.
 - The workflow excludes `.opencode/` and `opencode.jsonc` from the workspace for security. Do not restore or edit them; report requests that require this as out of scope.
+- Never modify `.github/**`, `.opencode/**`, `opencode.json`, or `opencode.jsonc`. The sync step rejects such changes before pushing.
 - If the request is purely informational or asks a question, do not touch files. Answer instead.
 - Reference code files using permalinks: https://github.com/Adeptus-Dominus/ChapterMaster/blob/main/<path-to-file>#L<line>
 - Keep commentary concise and technical.

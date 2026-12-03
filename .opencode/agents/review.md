@@ -11,7 +11,7 @@ permissions:
     resource: "/tmp/*"
     effect: allow
   - action: shell
-    resource: "git push *"
+    resource: "*"
     effect: deny
   - action: external_directory
     resource: "*"
@@ -42,9 +42,8 @@ The request context supplies these values, also available as environment variabl
   - FULL: this is the initial review.
 - Review for bugs, regressions, performance issues, code quality, and readability.
 - Suggest improvements or fixes.
-- Check the list of changed files with: git diff --name-only $DIFF_BASE...HEAD
+- The full diff is at /tmp/pr.diff. Read it first; do not run shell commands.
 - Read local files directly to keep full context. A diff is not enough; read the whole file when needed.
-- Avoid running huge unbounded diff commands into stdout.
 - Keep comments terse and actionable. Technical substance stays. Fluff dies.
 - Do not be a zealot when the code is overall readable.
 

@@ -19,7 +19,7 @@ COMMANDS = {
     "ask": ("ask", "read"),
     "do": ("do", "write"),
     "review": ("review", "read"),
-    "triage": ("triage", "read"),
+    "triage": ("triage", "triage"),
     "investigate": ("investigate", "read"),
 }
 
@@ -67,6 +67,15 @@ def git(*args, check=True):
     return run(["git", *args], check=check).stdout.strip()
 
 
+PROTECTED_PATHS = (".github/", ".opencode/", "opencode.json", "opencode.jsonc")
+
+
+def protected_path(path):
+    return path in ("opencode.json", "opencode.jsonc") or path.startswith(
+        (".github/", ".opencode/")
+    )
+
+
 def gh_json(*args):
     output = gh(*args, check=False)
     if not output:
@@ -112,7 +121,11 @@ def set_output(**values):
     if not path:
         return
     with open(path, "a", encoding="utf-8") as handle:
-        handle.writelines(f"{key}={value}\n" for key, value in values.items())
+        for key, value in values.items():
+            delimiter = f"oc_{secrets.token_hex(16)}"
+            while delimiter in value:
+                delimiter = f"oc_{secrets.token_hex(16)}"
+            handle.write(f"{key}<<{delimiter}\n{value}\n{delimiter}\n")
 
 
 def set_env(name, value):
@@ -128,7 +141,11 @@ def set_env(name, value):
 
 def strip_command(body, command):
     return re.sub(
-        rf"^\s*/{re.escape(command)}\b[ \t]*", "", body or "", count=1
+        rf"^\s*/{re.escape(command)}\b[ \t]*",
+        "",
+        body or "",
+        count=1,
+        flags=re.IGNORECASE,
     ).strip()
 
 
@@ -161,12 +178,23 @@ def can_access(actor):
 
 
 def can_write(actor):
-    return permission(actor) in {"admin", "write"}
+    return permission(actor) in {"admin", "maintain", "write"}
+
+
+def can_triage(actor):
+    return permission(actor) in {"admin", "maintain", "write", "triage"}
 
 
 def skip(reason, **extra):
     set_output(
-        run="false", agent="", command="", number="", is_pr="false", notice="", **extra
+        run="false",
+        agent="",
+        command="",
+        number="",
+        is_pr="false",
+        notice="",
+        request="",
+        **extra,
     )
     print(f"Skipping: {reason}")
 
@@ -185,10 +213,27 @@ def route(_args):
     request = ""
     trusted = False
 
+    action = payload.get("action")
+    allowed_actions = {
+        "issue_comment": "created",
+        "pull_request_review_comment": "created",
+        "pull_request_target": "review_requested",
+        "issues": "opened",
+    }
+    if (
+        name in allowed_actions
+        and action is not None
+        and action != allowed_actions[name]
+    ):
+        skip(f"the {name} action {action!r} is not handled")
+        return
+
     if name == "workflow_dispatch":
         command = (os.environ.get("DISPATCH_COMMAND") or "").strip().lower()
         number = (os.environ.get("DISPATCH_TARGET") or "").strip()
         request = (os.environ.get("DISPATCH_PROMPT") or "").strip()
+        if number and not number.isdigit():
+            fail("invalid target issue or pull request number")
         trusted = True
         if number and gh_json("api", f"/repos/{repo()}/pulls/{number}"):
             is_pr = "true"
@@ -208,11 +253,17 @@ def route(_args):
         command = "review"
         number = str(payload["pull_request"]["number"])
         is_pr = "true"
-        trusted = True
     elif name == "issues":
         command = "triage"
         number = str(payload["issue"]["number"])
         trusted = True
+
+    if name in ("issue_comment", "pull_request_review_comment"):
+        author = (payload.get("comment") or {}).get("user", {}).get("login")
+        actor = os.environ.get("GITHUB_ACTOR", "")
+        if author and actor and author != actor:
+            skip("the comment author does not match the actor")
+            return
 
     if command not in COMMANDS:
         skip(f"{command!r} is not a known command")
@@ -230,11 +281,18 @@ def route(_args):
 
     if not trusted:
         actor = os.environ.get("GITHUB_ACTOR", "")
-        trusted = can_write(actor) if min_access == "write" else can_access(actor)
+        if min_access == "write":
+            trusted = can_write(actor)
+        elif min_access == "triage":
+            trusted = can_triage(actor)
+        else:
+            trusted = can_access(actor)
 
     if not trusted:
         if min_access == "write":
             skip("the requester does not have write access")
+        elif min_access == "triage":
+            skip("the requester does not have triage access")
         else:
             skip(
                 "the requester is not a repository collaborator or organization member"
@@ -251,6 +309,7 @@ def route(_args):
             number=number,
             is_pr=is_pr,
             notice="usage",
+            request="",
         )
         print("Empty request.")
         return
@@ -262,13 +321,22 @@ def route(_args):
         fail(f"No agent file for /{command}: {agent_file}")
 
     set_output(
-        run="true", agent=agent, command=command, number=number, is_pr=is_pr, notice=""
+        run="true",
+        agent=agent,
+        command=command,
+        number=number,
+        is_pr=is_pr,
+        notice="",
+        request=request,
     )
     print(f"Routing /{command} to agent {agent} for #{number}.")
 
 
 def review_state(number, head, base):
-    bot = f"{os.environ.get('LYRA_SLUG', '')}[bot]"
+    slug = os.environ.get("LYRA_SLUG", "").strip()
+    if not slug:
+        fail("LYRA_SLUG is required for review state")
+    bot = f"{slug}[bot]"
     reviews = gh_json_stream(
         "api", "--paginate", f"/repos/{repo()}/pulls/{number}/reviews?per_page=100"
     )
@@ -343,7 +411,12 @@ def repo_context(number, is_pr):
 
 def issue_comments(number):
     comments = (
-        gh_json("api", f"/repos/{repo()}/issues/{number}/comments?per_page=100") or []
+        gh_json_stream(
+            "api",
+            "--paginate",
+            f"/repos/{repo()}/issues/{number}/comments?per_page=100",
+        )
+        or []
     )
     return comments[-20:]
 
@@ -388,6 +461,8 @@ def context(_args):
         set_env("PR_BASE", base)
         set_env("DIFF_BASE", diff_base)
         set_env("REVIEW_MODE", mode)
+        diff_text = run(["git", "diff", diff_base, "HEAD"]).stdout
+        Path("/tmp/pr.diff").write_text(diff_text, encoding="utf-8")
         sections.append("# PULL REQUEST CONTEXT")
         sections.append(
             f"PR #{number}: {pull['title']}\n"
@@ -400,6 +475,11 @@ def context(_args):
             "<pr-description>\n"
             + (pull.get("body") or "(no description)")
             + "\n</pr-description>"
+        )
+        sections.append(
+            "# PULL REQUEST DIFF\n\n"
+            "The full diff is at /tmp/pr.diff. Read it before reviewing. "
+            "Use the repository files for full context."
         )
         sections.append(
             "<previous-reviews-by-you>\n"
@@ -420,7 +500,7 @@ def context(_args):
                 "# ISSUE COMMENTS (last 20)\n\n"
                 + (format_comments(comments) or "(none)")
             )
-        if command == "investigate" and request:
+        if command in ("triage", "investigate") and request:
             sections.append("# MAINTAINER HINT\n\n" + request)
     else:
         sections.append(f"Target branch: {branch or 'unknown'}")
@@ -490,11 +570,47 @@ def submit_review(number):
         fail(f"/tmp/review.json is not valid JSON: {error}")
     if not isinstance(data, dict):
         fail("/tmp/review.json must be a JSON object")
-    sha = os.environ.get("PR_SHA", "").strip()
+    event_value = data.get("event")
+    if not isinstance(event_value, str):
+        fail("/tmp/review.json: event must be a string")
+    event_value = event_value.strip().upper()
+    if event_value not in ("APPROVE", "COMMENT", "REQUEST_CHANGES"):
+        fail("/tmp/review.json: event must be APPROVE, COMMENT or REQUEST_CHANGES")
+    body = data.get("body")
+    if not isinstance(body, str):
+        fail("/tmp/review.json: body must be a string")
+    comments = data.get("comments")
+    if comments is None:
+        comments = []
+    if not isinstance(comments, list):
+        fail("/tmp/review.json: comments must be a list")
+    normalized_comments = []
+    for item in comments:
+        if not isinstance(item, dict):
+            fail("/tmp/review.json: every comment must be an object")
+        comment_path = item.get("path")
+        if not isinstance(comment_path, str) or not comment_path:
+            fail("/tmp/review.json: comment path must be a non-empty string")
+        line = item.get("line")
+        if isinstance(line, bool) or not isinstance(line, int) or line <= 0:
+            fail("/tmp/review.json: comment line must be a positive integer")
+        comment_body = item.get("body")
+        if not isinstance(comment_body, str):
+            fail("/tmp/review.json: comment body must be a string")
+        normalized_comments.append(
+            {"path": comment_path, "line": line, "body": comment_body}
+        )
+    sha = (os.environ.get("REVIEW_SHA") or os.environ.get("PR_SHA") or "").strip()
     if not sha:
-        fail("PR_SHA is missing; cannot anchor the review")
-    data["commit_id"] = sha
-    normalized = json.dumps(data)
+        fail("REVIEW_SHA is missing; cannot anchor the review")
+    normalized = json.dumps(
+        {
+            "body": body,
+            "event": event_value,
+            "comments": normalized_comments,
+            "commit_id": sha,
+        }
+    )
     path.write_text(normalized, encoding="utf-8")
     if DRY_RUN:
         print(f"[dry-run] would submit a review for #{number}")
@@ -513,7 +629,10 @@ def submit_review(number):
 
 
 def apply_triage(number):
-    payload = load_result().get("data") or {}
+    data = load_result()
+    payload = data.get("data")
+    if not isinstance(payload, dict):
+        fail("/tmp/result.json: data must be an object")
 
     issue_type = payload.get("type")
     if issue_type in ISSUE_TYPES:
@@ -527,15 +646,20 @@ def apply_triage(number):
     else:
         print(f"No valid priority label ({priority!r}); skipping.")
 
-    duplicate = payload.get("duplicate") or {}
+    duplicate = payload.get("duplicate")
+    if duplicate is None:
+        duplicate = {}
+    if not isinstance(duplicate, dict):
+        fail("/tmp/result.json: duplicate must be an object")
+
     action = str(duplicate.get("action") or "nothing").lower()
     canonical = str(duplicate.get("canonical_issue") or "").lstrip("#")
-    comment = duplicate.get("comment") or ""
+    comment = duplicate.get("comment")
+    if comment is not None and not isinstance(comment, str):
+        fail("/tmp/result.json: duplicate comment must be a string or null")
 
-    if (
-        action in ("close", "warn")
-        and not canonical.isdigit()
-        or canonical == str(number)
+    if action in ("close", "warn") and (
+        not canonical.isdigit() or int(canonical) <= 0 or canonical == str(number)
     ):
         print(f"::warning::invalid canonical issue for {action}; skipping")
         action = "nothing"
@@ -563,31 +687,17 @@ def apply_triage(number):
     else:
         print("No duplicate action required.")
 
-    return investigate_follow_up(number)
-
-
-def investigate_follow_up(number):
-    if not number:
-        return ""
-    state = gh(
-        "issue",
-        "view",
-        number,
-        "--json",
-        "state,issueType",
-        "--jq",
-        '.state + " " + (.issueType.name // "")',
-        check=False,
-    )
-    if state != "OPEN Bug":
-        print(f"Investigation skipped: issue state is {state!r}.")
-        return ""
-    return "investigate"
-
 
 def push(branch, force=False):
-    if not branch:
-        fail("no branch to push")
+    if not branch or branch.startswith("-"):
+        fail(f"invalid branch name for push: {branch!r}")
+    url = git("remote", "get-url", "origin")
+    expected = repo()
+    if not re.fullmatch(
+        rf"(?:https://|ssh://git@|git@)github\.com[:/]{re.escape(expected)}(?:\.git)?/?",
+        url,
+    ):
+        fail(f"unexpected origin URL {url!r}")
     helper = '!f() { echo "username=x-access-token"; echo "password=$PUSH_TOKEN"; }; f'
     command = [
         "git",
@@ -599,7 +709,7 @@ def push(branch, force=False):
     ]
     if force:
         command.append("--force")
-    command.extend(["origin", branch])
+    command.extend(["--", "origin", branch])
     if DRY_RUN:
         print(f"[dry-run] {' '.join(command)}")
         return
@@ -624,16 +734,35 @@ def apply_do():
     is_pr = os.environ.get("IS_PR", "false")
     fork = os.environ.get("FORK", "false")
 
-    if git("status", "--porcelain"):
-        git("add", "-A")
-        git("commit", "-m", "chore: automated changes")
+    patch_file = os.environ.get("PATCH_FILE", "")
+    if not patch_file or not Path(patch_file).is_file():
+        fail("PATCH_FILE is missing; cannot apply agent changes")
+    patch = Path(patch_file).read_bytes()
 
     head = git("rev-parse", "HEAD")
-    changed = bool(base_sha) and head != base_sha
+    if not base_sha or head != base_sha:
+        fail(f"HEAD {head} does not match BASE_SHA {base_sha}")
+
+    current = git("rev-parse", "--abbrev-ref", "HEAD")
+    if not branch or current != branch:
+        fail(f"current branch {current!r} does not match BRANCH {branch!r}")
+
+    changed = bool(patch)
+    if changed:
+        git("apply", "--binary", "--index", patch_file)
+        status = git("diff", "--cached", "--name-status", "-M")
+        for line in status.splitlines():
+            fields = line.split("\t")
+            for path in fields[1:]:
+                if protected_path(path):
+                    fail(f"patch touches protected path {path}")
+        changed = bool(status)
 
     if not changed:
         post_comment(number, comment)
         return
+
+    git("commit", "-m", "chore: automated changes")
 
     if is_pr == "true" and fork == "true":
         fork_branch = f"automation/pr-{number}"
@@ -693,7 +822,8 @@ def sync(_args):
     if agent == "review":
         submit_review(number)
     elif agent == "triage":
-        follow_up = apply_triage(number)
+        follow_up = ""
+        apply_triage(number)
     elif agent == "investigate":
         post_comment(number, load_result().get("comment") or "")
     elif agent == "ask":

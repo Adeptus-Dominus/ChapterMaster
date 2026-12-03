@@ -11,14 +11,14 @@ permissions:
     resource: "/tmp/*"
     effect: allow
   - action: shell
-    resource: "gh issue edit *"
+    resource: "*"
     effect: deny
   - action: shell
-    resource: "gh issue close *"
-    effect: deny
+    resource: "gh issue list *"
+    effect: allow
   - action: shell
-    resource: "gh issue comment *"
-    effect: deny
+    resource: "gh issue view *"
+    effect: allow
   - action: external_directory
     resource: "*"
     effect: deny
