@@ -51,9 +51,11 @@ def repo():
 
 
 def run(command, check=True):
-    result = subprocess.run(command, capture_output=True, text=True)
+    result = subprocess.run(command, check=False, capture_output=True, text=True)
     if check and result.returncode != 0:
-        fail(f"{' '.join(command[:3])} failed: {result.stderr.strip() or result.stdout.strip()}")
+        fail(
+            f"{' '.join(command[:3])} failed: {result.stderr.strip() or result.stdout.strip()}"
+        )
     return result
 
 
@@ -86,7 +88,11 @@ def gh_json_stream(*args):
         if index >= len(output):
             break
         item, index = decoder.raw_decode(output, index)
-        items.append(item)
+        # --paginate concatenates pages; array endpoints produce a list per page.
+        if isinstance(item, list):
+            items.extend(item)
+        else:
+            items.append(item)
     return items
 
 
@@ -106,8 +112,7 @@ def set_output(**values):
     if not path:
         return
     with open(path, "a", encoding="utf-8") as handle:
-        for key, value in values.items():
-            handle.write(f"{key}={value}\n")
+        handle.writelines(f"{key}={value}\n" for key, value in values.items())
 
 
 def set_env(name, value):
@@ -122,7 +127,9 @@ def set_env(name, value):
 
 
 def strip_command(body, command):
-    return re.sub(rf"^\s*/{re.escape(command)}\b[ \t]*", "", body or "", count=1).strip()
+    return re.sub(
+        rf"^\s*/{re.escape(command)}\b[ \t]*", "", body or "", count=1
+    ).strip()
 
 
 def permission(actor):
@@ -148,7 +155,9 @@ def can_access(actor):
     if is_collaborator(actor):
         return True
     org = repo().split("/")[0]
-    return run(["gh", "api", f"orgs/{org}/members/{actor}"], check=False).returncode == 0
+    return (
+        run(["gh", "api", f"orgs/{org}/members/{actor}"], check=False).returncode == 0
+    )
 
 
 def can_write(actor):
@@ -156,7 +165,9 @@ def can_write(actor):
 
 
 def skip(reason, **extra):
-    set_output(run="false", agent="", command="", number="", is_pr="false", notice="", **extra)
+    set_output(
+        run="false", agent="", command="", number="", is_pr="false", notice="", **extra
+    )
     print(f"Skipping: {reason}")
 
 
@@ -225,14 +236,21 @@ def route(_args):
         if min_access == "write":
             skip("the requester does not have write access")
         else:
-            skip("the requester is not a repository collaborator or organization member")
+            skip(
+                "the requester is not a repository collaborator or organization member"
+            )
         return
 
     if command in ("ask", "do") and not request:
         if name == "workflow_dispatch":
             fail(f"the {command} command needs a prompt")
         set_output(
-            run="false", agent="", command="", number=number, is_pr=is_pr, notice="usage"
+            run="false",
+            agent="",
+            command="",
+            number=number,
+            is_pr=is_pr,
+            notice="usage",
         )
         print("Empty request.")
         return
@@ -243,7 +261,9 @@ def route(_args):
     if not agent_file.exists():
         fail(f"No agent file for /{command}: {agent_file}")
 
-    set_output(run="true", agent=agent, command=command, number=number, is_pr=is_pr, notice="")
+    set_output(
+        run="true", agent=agent, command=command, number=number, is_pr=is_pr, notice=""
+    )
     print(f"Routing /{command} to agent {agent} for #{number}.")
 
 
@@ -275,7 +295,11 @@ def review_state(number, head, base):
             mode = "FULL_AFTER_FORCE_PUSH"
 
     past = [
-        {"state": review.get("state"), "body": review.get("body"), "submitted_at": review.get("submitted_at")}
+        {
+            "state": review.get("state"),
+            "body": review.get("body"),
+            "submitted_at": review.get("submitted_at"),
+        }
         for review in mine
     ]
     return mode, diff_base, past
@@ -285,7 +309,9 @@ def repo_context(number, is_pr):
     if not number:
         return ""
     if is_pr == "true":
-        data = gh_json("pr", "view", number, "--json", "title,body,baseRefName,headRefName")
+        data = gh_json(
+            "pr", "view", number, "--json", "title,body,baseRefName,headRefName"
+        )
         if not data:
             return ""
         lines = [
@@ -301,7 +327,8 @@ def repo_context(number, is_pr):
             lines.append("### Changed files (max 50):")
             lines.extend(paths)
         diff_stat = run(
-            ["git", "diff", "--stat", f"origin/{data['baseRefName']}...HEAD"], check=False
+            ["git", "diff", "--stat", f"origin/{data['baseRefName']}...HEAD"],
+            check=False,
         ).stdout.strip()
         if diff_stat:
             lines.append("### Diff stat:")
@@ -315,9 +342,9 @@ def repo_context(number, is_pr):
 
 
 def issue_comments(number):
-    comments = gh_json(
-        "api", f"/repos/{repo()}/issues/{number}/comments?per_page=100"
-    ) or []
+    comments = (
+        gh_json("api", f"/repos/{repo()}/issues/{number}/comments?per_page=100") or []
+    )
     return comments[-20:]
 
 
@@ -370,7 +397,9 @@ def context(_args):
             f"Diff base: {diff_base}"
         )
         sections.append(
-            "<pr-description>\n" + (pull.get("body") or "(no description)") + "\n</pr-description>"
+            "<pr-description>\n"
+            + (pull.get("body") or "(no description)")
+            + "\n</pr-description>"
         )
         sections.append(
             "<previous-reviews-by-you>\n"
@@ -388,14 +417,17 @@ def context(_args):
         if command == "investigate":
             comments = issue_comments(number)
             sections.append(
-                "# ISSUE COMMENTS (last 20)\n\n" + (format_comments(comments) or "(none)")
+                "# ISSUE COMMENTS (last 20)\n\n"
+                + (format_comments(comments) or "(none)")
             )
         if command == "investigate" and request:
             sections.append("# MAINTAINER HINT\n\n" + request)
     else:
         sections.append(f"Target branch: {branch or 'unknown'}")
         sections.append(
-            f"Target pull request or issue: #{number}" if number else "Target pull request or issue: none"
+            f"Target pull request or issue: #{number}"
+            if number
+            else "Target pull request or issue: none"
         )
         if name == "pull_request_review_comment":
             comment = payload["comment"]
@@ -500,10 +532,13 @@ def apply_triage(number):
     canonical = str(duplicate.get("canonical_issue") or "").lstrip("#")
     comment = duplicate.get("comment") or ""
 
-    if action in ("close", "comment"):
-        if not canonical.isdigit() or canonical == str(number):
-            print(f"::warning::invalid canonical issue for {action}; skipping")
-            action = "nothing"
+    if (
+        action in ("close", "warn")
+        and not canonical.isdigit()
+        or canonical == str(number)
+    ):
+        print(f"::warning::invalid canonical issue for {action}; skipping")
+        action = "nothing"
 
     if action == "close":
         gh_write(
@@ -517,7 +552,7 @@ def apply_triage(number):
             "--comment",
             comment or f"Closing as duplicate of #{canonical}.",
         )
-    elif action == "comment":
+    elif action == "warn":
         gh_write(
             "issue",
             "comment",
@@ -535,7 +570,14 @@ def investigate_follow_up(number):
     if not number:
         return ""
     state = gh(
-        "issue", "view", number, "--json", "state,issueType", "--jq", '.state + " " + (.issueType.name // "")', check=False
+        "issue",
+        "view",
+        number,
+        "--json",
+        "state,issueType",
+        "--jq",
+        '.state + " " + (.issueType.name // "")',
+        check=False,
     )
     if state != "OPEN Bug":
         print(f"Investigation skipped: issue state is {state!r}.")
@@ -547,7 +589,14 @@ def push(branch, force=False):
     if not branch:
         fail("no branch to push")
     helper = '!f() { echo "username=x-access-token"; echo "password=$PUSH_TOKEN"; }; f'
-    command = ["git", "-c", "credential.helper=", "-c", f"credential.helper={helper}", "push"]
+    command = [
+        "git",
+        "-c",
+        "credential.helper=",
+        "-c",
+        f"credential.helper={helper}",
+        "push",
+    ]
     if force:
         command.append("--force")
     command.extend(["origin", branch])
@@ -555,6 +604,11 @@ def push(branch, force=False):
         print(f"[dry-run] {' '.join(command)}")
         return
     run(command)
+
+
+def pr_notice(comment, label, url):
+    notice = f"{label}: {url}"
+    return f"{comment}\n\n{notice}" if comment else notice
 
 
 def apply_do():
@@ -604,11 +658,17 @@ def apply_do():
 
     existing = gh_json("pr", "list", "--head", branch, "--json", "url") or []
     if existing:
-        post_comment(number, comment or f"Updated existing pull request: {existing[0]['url']}")
+        post_comment(
+            number,
+            pr_notice(comment, "Updated existing pull request", existing[0]["url"]),
+        )
         return
 
     default_branch = (
-        (gh_json("repo", "view", "--json", "defaultBranchRef") or {}).get("defaultBranchRef") or {}
+        (gh_json("repo", "view", "--json", "defaultBranchRef") or {}).get(
+            "defaultBranchRef"
+        )
+        or {}
     ).get("name", "main")
     url = gh_write(
         "pr",
@@ -622,7 +682,7 @@ def apply_do():
         "--body",
         description or f"Closes #{number}.",
     )
-    post_comment(number, comment or f"Created pull request: {url}")
+    post_comment(number, pr_notice(comment, "Created pull request", url))
 
 
 def sync(_args):

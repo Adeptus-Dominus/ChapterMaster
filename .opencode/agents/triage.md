@@ -49,7 +49,7 @@ Do not execute any modifying GitHub commands. A trusted sync step applies the pl
    - If a candidate appears, confirm it with: gh issue view <candidate_number> --json title,body
    - Decide on exactly one duplicate action:
      - close: you are essentially certain (95 percent or more) this issue duplicates an existing one. Set canonical_issue to that number and formulate a closing comment, for example "Closing as duplicate of #<number> - <reason>".
-     - warn: a plausible duplicate but not certain enough to close. Set canonical_issue and formulate a notification comment.
+     - warn: a plausible duplicate but not certain enough to close. Set canonical_issue and formulate a warning comment.
      - nothing: no duplicate. Set canonical_issue to null and comment to null.
    - Never use the issue itself as canonical_issue.
    - When the action is close or warn, a comment is mandatory.
