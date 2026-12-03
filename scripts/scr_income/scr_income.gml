@@ -10,7 +10,7 @@ function scr_income() {
     income_training = 0;
 
     var _player_base = obj_ini.sector_handler.player_base_location();
-    if (obj_ini.fleet_type == ePLAYER_BASE.HOME_WORLD) {
+    if (obj_ini.fleet_type == ePLAYER_BASE.HOME_WORLD && instance_exists(_player_base)) {
         //bonus for having a fortress monestary
         income_home = 8;
         with (obj_star){
