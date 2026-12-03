@@ -27,6 +27,10 @@ function SectorHandler() constructor {
         }
     }
 
+    static post_load = function(){
+        player_base_location(false);
+    }
+
     static date = function() {
         var _yf = "";
         if (year_fraction < 10) {
@@ -105,6 +109,7 @@ function SectorHandler() constructor {
                         _handler.player_base_planet = _mon.planet;
                         _handler.player_base_feature = _mon;
                         obj_ini.fleet_type = ePLAYER_BASE.HOME_WORLD;
+                        break;
                     }
                 }
             }
