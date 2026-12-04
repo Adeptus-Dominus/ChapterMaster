@@ -1,7 +1,3 @@
-#macro INCOME_CAPITAL_SHIPS "Capital Ships"
-#macro INCOME_FRIGATES "Frigates"
-#macro INCOME_ESCORTS "Escorts"
-
 /// @description Formats an income value with an explicit sign.
 /// @param {Real} _value The income value.
 /// @returns {String} The formatted value.
@@ -35,26 +31,26 @@ function IncomeHandler() constructor {
             if (id == _player_base) {
                 continue;
             }
-            var _distance_to_player_home = point_distance(x, y, _player_base.x, _player_base.y);
 
+            var _states = obj_controller.faction_status;
             // Nearby star system
-            if ((_distance_to_player_home > 10) && (_distance_to_player_home <= 180)) {
-                for (var i = 1; i <= planets; i++) {
-                    var _planet = get_planet_data(i, true);
+
+            for (var i = 1; i <= planets; i++) {
+                var _planet = get_planet_data(i, false);
+                if (_planet.current_owner >= eFACTION.ELDAR || _states[_planet.current_owner] == "War"){
+                	continue;
+                }
+                var connected = determine_warp_join(_player_base, id);
+                if ((_distance_to_player_home > 10) && (_distance_to_player_home <= 180)) {
                     var _income = _planet.type_data("income_home");
                     if (_income > 0) {
                         _controlled_planet.add(_planet.planet_type, _income);
                     }
-                }
-            }
-            var connected = determine_warp_join(_player_base, id);
-            if ((_player_base.owner == eFACTION.PLAYER) && (_distance_to_player_home > 180) && connected) {
-                for (var i = 1; i <= planets; i++) {
-                    var _planet = get_planet_data(i, false);
+                } else if ((_player_base.owner == eFACTION.PLAYER) && (_distance_to_player_home > 180) && connected){
                     var _income = _planet.type_data("income_trade_network");
                     if (_income > 0) {
                         _local_trade.add(_planet.planet_type, _income);
-                    }
+                    }	                	
                 }
             }
         }
@@ -64,6 +60,23 @@ function IncomeHandler() constructor {
         set_to_default();
 
         var _player_base = obj_ini.sector_handler.player_base_location(false);
+        var _tribute = tribute;
+        with (obj_star) {
+            if (owner == eFACTION.TAU) {
+                obj_controller.tau_stars += 1;
+            }
+            for (var i = 1; i <= planets; i++) {
+            	//all planet_datas get updated here then use caches for rest of logic
+                var _planet = get_planet_data(i, true);
+                if (_planet.player_disposition < 100 || id == _player_base && obj_ini.sector_handler.player_base_planet == i) {
+                    continue;
+                }
+                var _income = _planet.type_data("income_tribute");
+                if (_income > 0) {
+                    _tribute.add(_planet.planet_type, _income);
+                }
+            }
+        }
         if (obj_ini.fleet_type == ePLAYER_BASE.HOME_WORLD) {
             // Bonus for having a fortress monastery
             homeworld_income();
@@ -77,8 +90,9 @@ function IncomeHandler() constructor {
         }
 
         if (obj_controller.faction_status[eFACTION.MECHANICUS] != "War") {
+        	//TODO a whole innline check count for techs here is another nneedless huge whole roster search that slows down turn endlogic
             var _chapter_tech_count = scr_role_count(obj_ini.player_role_data[eROLE.TECHMARINE].role, "");
-            if (_chapter_tech_count >= ((obj_controller.disposition[3] / 2) + 5)) {
+            if (_chapter_tech_count >= ((obj_controller.disposition[eFACTION.MECHANICUS] / 2) + 5)) {
                 obj_controller.training_techmarine = 0;
             }
         }
@@ -104,42 +118,24 @@ function IncomeHandler() constructor {
             obj_controller.tau_messenger += 1;
         }
 
-        var _tribute = tribute;
-        with (obj_star) {
-            if (owner == eFACTION.TAU) {
-                obj_controller.tau_stars += 1;
-            }
-            if (id != _player_base) {
-                for (var i = 1; i <= planets; i++) {
-                    var _planet = get_planet_data(i, false);
-                    if (_planet.player_disposition < 100) {
-                        continue;
-                    }
-                    var _income = _planet.type_data("income_tribute");
-                    if (_income > 0) {
-                        _tribute.add(_planet.planet_type, _income);
-                    }
-                }
-            }
-        }
-
         var _fleet_trade = fleet_trade;
         with (obj_p_fleet) {
             var _orbiting = fleet_is_orbiting();
             if (_orbiting != noone) {
                 for (var i = 1; i <= _orbiting.planets; i++) {
                     var _planet = _orbiting.get_planet_data(i, false);
-                    if ((_planet.current_owner == eFACTION.IMPERIUM) || (_planet.current_owner == eFACTION.MECHANICUS)) {
-                        var _income = _planet.type_data("income_fleet_trade");
-                        if (obj_ini.fleet_type == ePLAYER_BASE.HOME_WORLD) {
-                            _income /= 2;
-                        }
-                        if (_income > 0) {
-                            // Fleet trade is paid per ship, so each type contributes its count
-                            _fleet_trade.add(INCOME_CAPITAL_SHIPS, _income * capital_number);
-                            _fleet_trade.add(INCOME_FRIGATES, _income * frigate_number);
-                            _fleet_trade.add(INCOME_ESCORTS, _income * escort_number);
-                        }
+	                if (_planet.current_owner >= eFACTION.ELDAR || obj_controller.faction_status[_planet.current_owner] == "War"){
+	                	continue;
+	                }
+                    var _income = _planet.type_data("income_fleet_trade");
+                    if (obj_ini.fleet_type == ePLAYER_BASE.HOME_WORLD) {
+                        _income /= 2;
+                    }
+                    if (_income > 0) {
+                        // Fleet trade is paid per ship, so each type contributes its count
+                        _fleet_trade.add("Capital Ships", _income * capital_number);
+                        _fleet_trade.add("Frigates", _income * frigate_number);
+                        _fleet_trade.add("Escorts", _income * escort_number);
                     }
                 }
             }

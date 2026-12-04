@@ -153,7 +153,10 @@ function CountingMap(_initial_array = undefined) constructor {
     };
 
     static remove = function(_key){
-        struct_remove(map, _key);
+        if (struct_exists(map, _key)){
+            total -= get(_key);
+            struct_remove(map, _key);
+        }
     }
     
 }
