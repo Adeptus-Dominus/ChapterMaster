@@ -137,28 +137,27 @@ function fleet_select_surface() {
     var _columns_array = ["name", "class", "location", "hp", "carrying"];
 
     for (var i = 0; i < array_length(_columns_array); i++) {
-        with (_columns[$ _columns_array[i]]) {
-            x1 = _column_x;
-            _column_x += w;
-            x2 = x1 + w;
-            y1 = _yy + _header_offset;
-            var _header_y = y1 - 2;
-            var _header_x = x1;
-            switch (h_align) {
-                case fa_right:
-                    _header_x = x2;
-                    break;
-                case fa_center:
-                    _header_x = (x1 + x2) / 2;
-                    break;
-                case fa_left:
-                default:
-                    _header_x = x1;
-                    break;
-            }
-            draw_set_halign(h_align);
-            draw_text(_header_x, _header_y, text);
+        var _header_column = _columns[$ _columns_array[i]];
+        _header_column.x1 = _column_x;
+        _column_x += _header_column.w;
+        _header_column.x2 = _header_column.x1 + _header_column.w;
+        _header_column.y1 = _yy + _header_offset;
+        var _header_y = _header_column.y1 - 2;
+        var _header_x = _header_column.x1;
+        switch (_header_column.h_align) {
+            case fa_right:
+                _header_x = _header_column.x2;
+                break;
+            case fa_center:
+                _header_x = (_header_column.x1 + _header_column.x2) / 2;
+                break;
+            case fa_left:
+            default:
+                _header_x = _header_column.x1;
+                break;
         }
+        draw_set_halign(_header_column.h_align);
+        draw_text(_header_x, _header_y, _header_column.text);
     }
     draw_set_halign(fa_left);
 
@@ -199,29 +198,26 @@ function fleet_select_surface() {
         }
         array_push(fleet_temps.goto_buttons, _goto_button);
 
-        with (_columns) {
-            name.contents = string_truncate(_ship.name, _columns.name.w - 6);
-            class.contents = _ship.class;
-            location.contents = _ship.location;
-            hp.contents = $"{round(_ship.hp / max(1, _ship.max_hp) * 100)}%";
-            carrying.contents = $"{_ship.carrying}/{_ship.capacity}";
-        }
+        _columns.name.contents = string_truncate(_ship.name, _columns.name.w - 6);
+        _columns.class.contents = _ship.class;
+        _columns.location.contents = _ship.location;
+        _columns.hp.contents = $"{round(_ship.hp / max(1, _ship.max_hp) * 100)}%";
+        _columns.carrying.contents = $"{_ship.carrying}/{_ship.capacity}";
 
         for (var g = 0; g < array_length(_columns_array); g++) {
-            with (_columns[$ _columns_array[g]]) {
-                draw_set_halign(h_align);
-                switch (h_align) {
-                    case fa_right:
-                        draw_text(x2, _row_y, contents);
-                        break;
-                    case fa_center:
-                        draw_text((x1 + x2) / 2, _row_y, contents);
-                        break;
-                    case fa_left:
-                    default:
-                        draw_text(x1, _row_y, contents);
-                        break;
-                }
+            var _column = _columns[$ _columns_array[g]];
+            draw_set_halign(_column.h_align);
+            switch (_column.h_align) {
+                case fa_right:
+                    draw_text(_column.x2, _row_y, _column.contents);
+                    break;
+                case fa_center:
+                    draw_text((_column.x1 + _column.x2) / 2, _row_y, _column.contents);
+                    break;
+                case fa_left:
+                default:
+                    draw_text(_column.x1, _row_y, _column.contents);
+                    break;
             }
         }
 
