@@ -87,7 +87,7 @@ function fleet_advisor_data_setup() {
     man_current = 0;
 
     var _text = "Greetings, Chapter Master.\n\nYou requested a report?  Our fleet contains ";
-    _text += $"Your fleet contains {fleet_temps.capitals} Capital Ships, {fleet_temps.frigates} Frigates, and {fleet_temps.escorts} Escorts";
+    _text += $"{fleet_temps.capitals} Capital Ships, {fleet_temps.frigates} Frigates, and {fleet_temps.escorts} Escorts";
     if (fleet_temps.ships_with_damage == 0) {
         _text += ", none of which are damaged.";
     }

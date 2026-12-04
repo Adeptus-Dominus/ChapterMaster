@@ -153,6 +153,10 @@ function ShipStruct(_class = "") constructor {
         determine_new_captain();
     };
 
+    static has_space = function(space_needed){
+    	return (carrying + space_needed) <= capacity;
+    }
+
     static determine_new_captain = function(fetch_new_occupants = true) {
         var _candidates = fetch_new_occupants ? get_occupants() : occupants;
         var _new_cap = determine_highest_ranking(_candidates);

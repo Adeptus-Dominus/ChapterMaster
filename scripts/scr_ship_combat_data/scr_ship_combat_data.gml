@@ -790,7 +790,7 @@ function assign_ship_stats() {
         }
     }
 
-    if (owner != eFACTION.ELDAR) {
+    if (owner != eFACTION.ELDAR &&  owner != eFACTION.NECRONS){
         hp /= 2;
         maxhp = hp;
         shields = shields / 2;

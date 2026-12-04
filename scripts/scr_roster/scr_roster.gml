@@ -330,7 +330,8 @@ function Roster() constructor {
                     if (obj_ini.veh_lid[co][i] >= array_length(obj_ini.ship_data)) {
                         obj_ini.veh_lid[co][i] = -1;
                     }
-                    if (fetch_ship(obj_ini.veh_lid[co][i]).location == roster_location) {
+                    var _id = obj_ini.veh_lid[co][i];
+                    if (_id != -1 && fetch_ship(obj_ini.veh_lid[co][i]).location == roster_location) {
                         _allow = true;
                     }
                 }

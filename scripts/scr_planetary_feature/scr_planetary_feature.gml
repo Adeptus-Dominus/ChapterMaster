@@ -140,6 +140,8 @@ function PlanetFeature(_feature_type, _other_data = {}) constructor {
             } else {
                 self.patron = _other_data.patron;
             }
+            player_hidden = 1;
+            planet_display = 0;
             break;
         default:
             player_hidden = 1;

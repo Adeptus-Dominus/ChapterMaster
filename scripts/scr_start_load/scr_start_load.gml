@@ -91,7 +91,7 @@ function scr_start_load(fleet, load_from_star, load_options) {
         var _company_size = 0;
         var company_loader = []; //array of companies marines
         var company_vehicle = []; //array of companies vehicles
-        var ship_fit = true;
+        var _ship_fit = true;
 
         for (var _unit = 0; _unit < company_length(_comp); _unit++) {
             var _marine = fetch_unit([_comp, _unit]);
@@ -128,11 +128,13 @@ function scr_start_load(fleet, load_from_star, load_options) {
         }
         _company_size += total_vehic_size;
         //if company won't fit onto ship
-        if ((fetch_ship(ship_loop_start).carrying + _company_size) > fetch_ship(ship_loop_start).capacity) {
-            ship_fit = false;
+        var _start_ship = noone;
+        if (ship_loop_start < array_length(obj_ini.ship_data)){
+            var _start_ship = fetch_ship(ship_loop_start);
+            _ship_fit = _start_ship.has_space(_company_size);
         }
         //if entire company won't fit on ship test to see if there is any ship in the fleet the company will fit on;
-        if (ship_fit == false) {
+        if (_start_ship == noone || !_ship_fit) {
             for (var ship_loop = ship_loop_start; ship_loop < array_length(obj_ini.ship_data); ship_loop++) {
                 if ((escort_load == 2) && (fetch_ship(ship_loop).capacity < 250)) {
                     continue;
@@ -146,12 +148,12 @@ function scr_start_load(fleet, load_from_star, load_options) {
                     for (var m = 0; m < array_length(company_vehicle); m++) {
                         load_vehicles(company_vehicle[m][0], company_vehicle[m][1], ship_loop, company_vehicle[m][2]);
                     }
-                    ship_fit = true;
+                    _ship_fit = true;
                     ship_loop_start = ship_loop + 1;
                     break;
                 }
             }
-            if (!ship_fit) {
+            if (!_ship_fit) {
                 for (var ship_loop = 1; ship_loop < ship_loop_start; ship_loop++) {
                     if ((escort_load == 2) && (fetch_ship(ship_loop).capacity < 250)) {
                         continue;
@@ -165,12 +167,12 @@ function scr_start_load(fleet, load_from_star, load_options) {
                         for (var m = 0; m < array_length(company_vehicle); m++) {
                             load_vehicles(company_vehicle[m][0], company_vehicle[m][1], ship_loop, company_vehicle[m][2]);
                         }
-                        ship_fit = true;
+                        _ship_fit = true;
                         break;
                     }
                 }
             }
-            if (!ship_fit) {
+            if (!_ship_fit) {
                 //see if all troops can be grouped together
                 for (var ship_loop = ship_loop_start; ship_loop < array_length(obj_ini.ship_data); ship_loop++) {
                     if ((escort_load == 2) && (fetch_ship(ship_loop).capacity < 250)) {
@@ -181,12 +183,12 @@ function scr_start_load(fleet, load_from_star, load_options) {
                         for (var m = 0; m < array_length(company_loader); m++) {
                             company_loader[m].load_marine(ship_loop);
                         }
-                        ship_fit = true;
+                        _ship_fit = true;
                         ship_loop_start++;
                         break;
                     }
                 }
-                if (!ship_fit) {
+                if (!_ship_fit) {
                     for (var ship_loop = 1; ship_loop < ship_loop_start; ship_loop++) {
                         if ((escort_load == 2) && (fetch_ship(ship_loop).capacity < 250)) {
                             continue;
@@ -196,14 +198,14 @@ function scr_start_load(fleet, load_from_star, load_options) {
                             for (var m = 0; m < array_length(company_loader); m++) {
                                 company_loader[m].load_marine(ship_loop);
                             }
-                            ship_fit = true;
+                            _ship_fit = true;
                             break;
                         }
                     }
                 }
             }
             // if there are no ships that will hold the entire company or all the troops loop all ships and jam pac the fuckers in it
-            if (!ship_fit) {
+            if (!_ship_fit) {
                 for (var ship_loop = 1; ship_loop < array_length(obj_ini.ship_data); ship_loop++) {
                     if ((escort_load == 2) && (fetch_ship(ship_loop).capacity < 250)) {
                         continue;
@@ -213,7 +215,7 @@ function scr_start_load(fleet, load_from_star, load_options) {
                         var comp_edit = [];
                         var veh_edit = [];
 
-                        if (!ship_fit) {
+                        if (!_ship_fit) {
                             for (var m = 0; m < array_length(company_loader); m++) {
                                 if ((fetch_ship(ship_loop).carrying + company_loader[m].size) <= fetch_ship(ship_loop).capacity) {
                                     company_loader[m].load_marine(ship_loop);
