@@ -179,7 +179,7 @@ function scr_ui_reclusiam() {
             }
 
             if (fest_planet == 0) {
-                blurp2 += string(obj_ini.ship[fest_sid]);
+                blurp2 += string(fetch_ship(fest_sid).name);
             }
             if (fest_planet > 0) {
                 blurp2 += string(fest_star) + " " + scr_roman(fest_wid);

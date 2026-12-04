@@ -217,7 +217,7 @@ function ArtifactStruct(_type_name = "", _tags = [], _identification_timer = 0, 
 
         var _demon_summon_chance = roll_dice_chapter(1, 100, "high");
 
-        if (_demon_summon_chance <= DEMON_SUMMON_THRESHOLD && obj_ini.ship_carrying[_resolved.ship_id] > 0) {
+        if (_demon_summon_chance <= DEMON_SUMMON_THRESHOLD && fetch_ship(_resolved.ship_id).carrying > 0) {
             instance_deactivate_all_safe();
             instance_activate_object(obj_star);
 
@@ -335,11 +335,11 @@ function ArtifactStruct(_type_name = "", _tags = [], _identification_timer = 0, 
         }
 
         if (_resolved.ship_id > -1) {
-            if (obj_ini.ship_location[_resolved.ship_id] == obj_ini.home_name) {
+            if (fetch_ship(_resolved.ship_id).location == obj_ini.home_name) {
                 return true;
             }
 
-            if (obj_ini.ship_class[_resolved.ship_id] == "Battle Barge") {
+            if (fetch_ship(_resolved.ship_id).class == "Battle Barge") {
                 return true;
             }
         }
@@ -411,7 +411,7 @@ function ArtifactStruct(_type_name = "", _tags = [], _identification_timer = 0, 
     static get_location_string = function() {
         var _resolved = __resolve_location();
         if (_resolved.ship_id > -1) {
-            return obj_ini.ship[_resolved.ship_id];
+            return fetch_ship(_resolved.ship_id).name;
         } else {
             return _resolved.location_name;
         }
@@ -606,10 +606,10 @@ function ArtifactStruct(_type_name = "", _tags = [], _identification_timer = 0, 
 
         //TODO unpgrade to use marine_location method of unit struct
 
-        if ((__bearer.ship_location > -1) && (__bearer.ship_location < array_length(obj_ini.ship))) {
+        if ((__bearer.ship_location > -1) && (__bearer.ship_location < array_length(obj_ini.ship_data))) {
             return {
                 ship_id: __bearer.ship_location,
-                location_name: obj_ini.ship[__bearer.ship_location],
+                location_name: fetch_ship(__bearer.ship_location).name,
             };
         }
 

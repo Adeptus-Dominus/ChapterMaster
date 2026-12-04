@@ -313,13 +313,13 @@ try {
     // STC Bonuses
     if (stc_ships >= 6) {
         //self healing ships logic
-        for (var v = 0; v < array_length(obj_ini.ship_hp); v++) {
-            if (obj_ini.ship[v] == "" || obj_ini.ship_hp[v] < 0) {
+        for (var v = 0; v < array_length(obj_ini.ship_data); v++) {
+            if (fetch_ship(v).name == "" || fetch_ship(v).hp < 0) {
                 continue;
             }
-            if (obj_ini.ship_hp[v] < obj_ini.ship_maxhp[v]) {
-                var _max = obj_ini.ship_maxhp[v];
-                obj_ini.ship_hp[v] = min(_max, obj_ini.ship_hp[v] + round(_max * 0.06));
+            if (fetch_ship(v).hp < fetch_ship(v).max_hp) {
+                var _max = fetch_ship(v).max_hp;
+                fetch_ship(v).hp = min(_max, fetch_ship(v).hp + round(_max * 0.06));
             }
         }
     }
@@ -617,7 +617,7 @@ try {
                 scr_popup("Scheduled Event", "Your " + string(fest_type) + " takes place on " + string(fest_star) + " " + scr_roman(fest_wid) + ".  Would you like to spectate the event?", imag, "");
             }
             if (fest_sid > 0) {
-                scr_popup("Scheduled Event", "Your " + string(fest_type) + " takes place on the ship '" + string(obj_ini.ship[fest_sid]) + ".  Would you like to spectate the event?", imag, "");
+                scr_popup("Scheduled Event", "Your " + string(fest_type) + " takes place on the ship '" + string(fetch_ship(fest_sid).name) + ".  Would you like to spectate the event?", imag, "");
             }
         }
     }

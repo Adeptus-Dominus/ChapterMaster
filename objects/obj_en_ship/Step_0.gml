@@ -9,8 +9,8 @@ if (owner != eFACTION.ELDAR) {
         image_alpha += 0.006;
     }
 
-    if ((shields > 0) && (shields < maxshields)) {
-        shields += 0.02;
+    if (is_struct(shields)) {
+        shields.step();
     }
 
     // Need to every couple of seconds check this
@@ -229,22 +229,6 @@ if (owner != eFACTION.ELDAR) {
         if (speed < 0) {
             speed = speed * 0.9;
         }
-
-        if (cooldown[1] > 0) {
-            cooldown[1] -= 1;
-        }
-        if (cooldown[2] > 0) {
-            cooldown[2] -= 1;
-        }
-        if (cooldown[3] > 0) {
-            cooldown[3] -= 1;
-        }
-        if (cooldown[4] > 0) {
-            cooldown[4] -= 1;
-        }
-        if (cooldown[5] > 0) {
-            cooldown[5] -= 1;
-        }
         if (turret_cool > 0) {
             turret_cool -= 1;
         }
@@ -287,202 +271,7 @@ if (owner != eFACTION.ELDAR) {
 
         lightning = 0;
 
-        for (var i = 1; i <= weapons; i++) {
-            var ok = 0;
-            var facing = "";
-            var ammo = 0;
-            var range = 0;
-            var wep = "";
-            var bull = noone;
-
-            if ((cooldown[i] <= 0) && (weapon[i] != "") && (weapon_ammo[i] > 0)) {
-                ok = 1;
-            }
-            if (ok == 1) {
-                facing = weapon_facing[i];
-                ammo = weapon_ammo[i];
-                range = weapon_range[i];
-            }
-
-            var targe = target;
-            if ((facing == "front") && (front == 1)) {
-                ok = 2;
-            }
-            if (facing == "most") {
-                ok = 2;
-            }
-
-            if (facing == "special") {
-                ok = 2;
-            }
-            if (!instance_exists(targe)) {
-                exit;
-            }
-            dist = point_distance(x, y, targe.x, targe.y);
-
-            if ((facing == "right") && (point_direction(x, y, target_r.x, target_r.y) < 337) && (point_direction(x, y, target_r.x, target_r.y) > 203)) {
-                ok = 2;
-            }
-            if ((facing == "left") && (point_direction(x, y, target_r.x, target_r.y) > 22) && (point_direction(x, y, target_r.x, target_r.y) < 157)) {
-                ok = 2;
-            }
-
-            if ((ok == 2) && (dist < (range + max(sprite_get_width(sprite_index), sprite_get_height(sprite_index))))) {
-                if ((ammo > 0) && (ammo < 900)) {
-                    ammo -= 1;
-                }
-                weapon_ammo[i] = ammo;
-                cooldown[i] = weapon_cooldown[i];
-                wep = weapon[i];
-                var dam = weapon_dam[i];
-
-                ok = 3;
-                if (ammo < 0) {
-                    ok = 0;
-                }
-
-                if ((string_count("orpedo", wep) == 0) && (string_count("Interceptor", wep) == 0) && (string_count("ommerz", wep) == 0) && (string_count("Claws", wep) == 0) && (string_count("endrils", wep) == 0) && (ok == 3) && (owner != eFACTION.NECRONS)) {
-                    bull = instance_create(x + lengthdir_x(32, direction), y + lengthdir_y(32, direction), obj_en_round);
-                    bull.speed = 20;
-                    bull.dam = dam;
-                    if (targe == target) {
-                        bull.direction = point_direction(x + lengthdir_x(32, direction), y + lengthdir_y(32, direction), target.x, target.y);
-                    }
-                    if (facing != "front") {
-                        bull.direction = point_direction(x + lengthdir_x(32, direction), y + lengthdir_y(32, direction), target.x, target.y);
-                    }
-                    if (string_count("ova", wep) == 1) {
-                        bull.image_xscale = 2;
-                        bull.image_yscale = 2;
-                    }
-                    if (string_count("eavy Gunz", wep) == 1) {
-                        bull.image_xscale = 1.5;
-                        bull.image_yscale = 1.5;
-                    }
-                    if (string_count("Lance", wep) == 1) {
-                        bull.sprite_index = spr_ground_las;
-                        bull.image_xscale = 1.5;
-                        bull.image_yscale = 1.5;
-                    }
-                    if (string_count("Ion", wep) == 1) {
-                        bull.sprite_index = spr_pulse;
-                        bull.image_xscale = 1.5;
-                        bull.image_yscale = 1.5;
-                    }
-                    if (string_count("Rail", wep) == 1) {
-                        bull.sprite_index = spr_railgun;
-                        bull.image_xscale = 1.5;
-                        bull.image_yscale = 1.5;
-                    }
-                    if (string_count("Gravitic", wep) == 1) {
-                        bull.image_xscale = 2;
-                        bull.image_yscale = 2;
-                    }
-                    if (string_count("Plasma", wep) == 1) {
-                        bull.sprite_index = spr_ground_plasma;
-                        bull.image_xscale = 2;
-                        bull.image_yscale = 2;
-                        bull.speed = 15;
-                    }
-                    if (string_count("Pyro-Acid", wep) == 1) {
-                        bull.sprite_index = spr_glob;
-                        bull.image_xscale = 2;
-                        bull.image_yscale = 2;
-                    }
-
-                    if ((string_count("Weapons", wep) == 1) && (owner == eFACTION.ELDAR)) {
-                        bull.sprite_index = spr_ground_las;
-                        bull.image_xscale = 2;
-                        bull.image_yscale = 2;
-                    }
-                    if ((string_count("Pulse", wep) == 1) && (owner == eFACTION.ELDAR)) {
-                        bull.sprite_index = spr_pulse;
-                        bull.image_xscale = 1.5;
-                        bull.image_yscale = 1.5;
-                    }
-                }
-                if ((string_count("orpedo", wep) == 1) && (ok == 3) && (owner != eFACTION.NECRONS)) {
-                    if (class != "Ravager") {
-                        bull = instance_create(x, y + lengthdir_y(-30, direction + 90), obj_en_round);
-                        bull.speed = 10;
-                        bull.direction = direction;
-                        bull.sprite_index = spr_torpedo;
-                        bull.dam = dam;
-                    }
-                    bull = instance_create(x, y + lengthdir_y(-10, direction + 90), obj_en_round);
-                    bull.speed = 10;
-                    bull.direction = direction;
-                    bull.sprite_index = spr_torpedo;
-                    bull.dam = dam;
-                    bull = instance_create(x, y + lengthdir_y(10, direction + 90), obj_en_round);
-                    bull.speed = 10;
-                    bull.direction = direction;
-                    bull.sprite_index = spr_torpedo;
-                    bull.dam = dam;
-
-                    if (class != "Ravager") {
-                        bull = instance_create(x, y + lengthdir_y(30, direction + 90), obj_en_round);
-                        bull.speed = 10;
-                        bull.direction = direction;
-                        bull.sprite_index = spr_torpedo;
-                        bull.dam = dam;
-                    }
-                }
-
-                if (wep == "Lightning Arc") {
-                    lightning = 10;
-                    if (target.shields > 0) {
-                        if ((class == "Cairn Class") || (class == "Reaper Class")) {
-                            target.shields -= 20;
-                        } else {
-                            target.shields -= 20;
-                        }
-                    }
-                    if (target.shields <= 0) {
-                        if ((class == "Cairn Class") || (class == "Reaper Class")) {
-                            target.hp -= 10;
-                        } else {
-                            target.hp -= 10;
-                        }
-                    }
-                }
-                if (wep == "Gauss Particle Whip") {
-                    whip = 15;
-                    if (target.shields > 0) {
-                        target.shields -= dam;
-                    }
-                    if (target.shields <= 0) {
-                        target.hp -= dam;
-                    }
-                }
-                if ((wep == "Star Pulse Generator") && (ok == 3) && instance_exists(target)) {
-                    bull = instance_create(x + lengthdir_x(32, direction), y + lengthdir_y(32, direction), obj_en_pulse);
-                    bull.speed = 20;
-                    if (targe == target) {
-                        bull.direction = point_direction(x + lengthdir_x(32, direction), y + lengthdir_y(32, direction), target.x, target.y);
-                    }
-                    if (facing != "front") {
-                        bull.direction = point_direction(x + lengthdir_x(32, direction), y + lengthdir_y(32, direction), target.x, target.y);
-                    }
-                    bull.target_x = target.x;
-                    bull.target_y = target.y;
-                }
-
-                if (((string_count("Claws", wep) == 1) || (string_count("endrils", wep) == 1)) && (ok == 3)) {
-                    if (target.shields <= 0) {
-                        target.hp -= weapon_dam[wep];
-                    }
-                    if (target.shields > 0) {
-                        target.shields -= weapon_dam[wep];
-                    }
-                }
-                if (((string_count("Interceptor", wep) == 1) || (string_count("ommerz", wep) == 1) || (string_count("Manta", wep) == 1) || (string_count("Glands", wep) == 1) || (string_count("Eldar Launch", wep) == 1)) && (ok == 3)) {
-                    bull = instance_create(x, y + lengthdir_y(-30, direction + 90), obj_en_in);
-                    bull.direction = self.direction;
-                    bull.owner = self.owner;
-                }
-            }
-        }
+        ship_shoot_weapons();
     }
 }
 if (owner == 6) {
@@ -492,8 +281,8 @@ if (owner == 6) {
         exit;
     }
 
-    if ((shields > 0) && (shields < maxshields)) {
-        shields += 0.03;
+    if (is_struct(shields)) {
+        shields.step();
     }
 
     // Need to every couple of seconds check this
@@ -567,7 +356,7 @@ if (owner == 6) {
                 var dist = point_distance(x, y, target.x, target.y);
 
                 if (action == "swoop") {
-                    direction = turn_towards_point(direction, x, y, target.x, target.y, 5 - ship_size);
+                    direction = turn_towards_point(direction, x, y, target.x, target.y, 5 - size);
                 }
                 if ((dist <= o_dist) && collision_line(x, y, x + lengthdir_x(o_dist, direction), y + lengthdir_y(o_dist, direction), obj_p_ship, 0, 1)) {
                     action = "attack";
@@ -576,7 +365,7 @@ if (owner == 6) {
                     action = "bank";
                 }
                 if (action == "bank") {
-                    direction = turn_towards_point(direction, x, y, room_width, room_height / 2, 5 - ship_size);
+                    direction = turn_towards_point(direction, x, y, room_width, room_height / 2, 5 - size);
                 }
                 if ((action == "bank") && (dist > 700)) {
                     action = "attack";
@@ -586,22 +375,6 @@ if (owner == 6) {
 
         if ((y < -2000) || (y > room_height + 2000) || (x < -2000) || (x > room_width + 2000)) {
             hp = -50;
-        }
-
-        if (cooldown[1] > 0) {
-            cooldown[1] -= 1;
-        }
-        if (cooldown[2] > 0) {
-            cooldown[2] -= 1;
-        }
-        if (cooldown[3] > 0) {
-            cooldown[3] -= 1;
-        }
-        if (cooldown[4] > 0) {
-            cooldown[4] -= 1;
-        }
-        if (cooldown[5] > 0) {
-            cooldown[5] -= 1;
         }
         if (turret_cool > 0) {
             turret_cool -= 1;
@@ -642,161 +415,6 @@ if (owner == 6) {
             front = 1;
         }
 
-        for (var i = 1; i <= weapons; i++) {
-            var ok = 0;
-            var facing = "";
-            var ammo = 0;
-            var range = 0;
-            var wep = "";
-            var bull = noone;
-
-            if ((cooldown[i] <= 0) && (weapon[i] != "") && (weapon_ammo[i] > 0)) {
-                ok = 1;
-            }
-            if (ok == 1) {
-                facing = weapon_facing[i];
-                ammo = weapon_ammo[i];
-                range = weapon_range[i];
-            }
-
-            var targe = target;
-            if ((facing == "front") && (front == 1)) {
-                ok = 2;
-            }
-            if (facing == "most") {
-                ok = 2;
-            }
-
-            if (facing == "special") {
-                ok = 2;
-            }
-            if (!instance_exists(targe)) {
-                exit;
-            }
-            var dist = point_distance(x, y, targe.x, targe.y);
-
-            if ((facing == "right") && (point_direction(x, y, target_r.x, target_r.y) < 337) && (point_direction(x, y, target_r.x, target_r.y) > 203)) {
-                ok = 2;
-            }
-            if ((facing == "left") && (point_direction(x, y, target_r.x, target_r.y) > 22) && (point_direction(x, y, target_r.x, target_r.y) < 157)) {
-                ok = 2;
-            }
-
-            if ((ok == 2) && (dist < (range + max(sprite_get_width(sprite_index), sprite_get_height(sprite_index))))) {
-                if ((ammo > 0) && (ammo < 900)) {
-                    ammo -= 1;
-                }
-                weapon_ammo[i] = ammo;
-                cooldown[i] = weapon_cooldown[i];
-                wep = weapon[i];
-                var dam = weapon_dam[i];
-
-                ok = 3;
-                if (ammo < 0) {
-                    ok = 0;
-                }
-
-                if ((string_count("orpedo", wep) == 0) && (string_count("Interceptor", wep) == 0) && (string_count("ommerz", wep) == 0) && (string_count("Claws", wep) == 0) && (string_count("endrils", wep) == 0) && (ok == 3)) {
-                    bull = instance_create(x + lengthdir_x(32, direction), y + lengthdir_y(32, direction), obj_en_round);
-                    bull.speed = 20;
-                    bull.dam = dam;
-                    if (targe == target) {
-                        bull.direction = point_direction(x + lengthdir_x(32, direction), y + lengthdir_y(32, direction), target.x, target.y);
-                    }
-                    if (facing != "front") {
-                        bull.direction = point_direction(x + lengthdir_x(32, direction), y + lengthdir_y(32, direction), target.x, target.y);
-                    }
-                    if (string_count("ova", wep) == 1) {
-                        bull.image_xscale = 2;
-                        bull.image_yscale = 2;
-                    }
-                    if (string_count("eavy Gunz", wep) == 1) {
-                        bull.image_xscale = 1.5;
-                        bull.image_yscale = 1.5;
-                    }
-                    if (string_count("Lance", wep) == 1) {
-                        bull.sprite_index = spr_ground_las;
-                        bull.image_xscale = 1.5;
-                        bull.image_yscale = 1.5;
-                    }
-                    if (string_count("Ion", wep) == 1) {
-                        bull.sprite_index = spr_pulse;
-                        bull.image_xscale = 1.5;
-                        bull.image_yscale = 1.5;
-                    }
-                    if (string_count("Rail", wep) == 1) {
-                        bull.sprite_index = spr_railgun;
-                        bull.image_xscale = 1.5;
-                        bull.image_yscale = 1.5;
-                    }
-                    if (string_count("Gravitic", wep) == 1) {
-                        bull.image_xscale = 2;
-                        bull.image_yscale = 2;
-                    }
-                    if (string_count("Plasma", wep) == 1) {
-                        bull.sprite_index = spr_ground_plasma;
-                        bull.image_xscale = 2;
-                        bull.image_yscale = 2;
-                        bull.speed = 15;
-                    }
-                    if (string_count("Pyro-Acid", wep) == 1) {
-                        bull.sprite_index = spr_glob;
-                        bull.image_xscale = 2;
-                        bull.image_yscale = 2;
-                    }
-
-                    if ((string_count("Weapons", wep) == 1) && (owner == eFACTION.ELDAR)) {
-                        bull.sprite_index = spr_ground_las;
-                        bull.image_xscale = 2;
-                        bull.image_yscale = 2;
-                    }
-                    if ((string_count("Pulse", wep) == 1) && (owner == eFACTION.ELDAR)) {
-                        bull.sprite_index = spr_pulse;
-                        bull.image_xscale = 1.5;
-                        bull.image_yscale = 1.5;
-                    }
-                }
-                if ((string_count("orpedo", wep) == 1) && (ok == 3)) {
-                    if (class != "Ravager") {
-                        bull = instance_create(x, y + lengthdir_y(-30, direction + 90), obj_en_round);
-                        bull.speed = 10;
-                        bull.direction = direction;
-                        bull.sprite_index = spr_torpedo;
-                        bull.dam = dam;
-                    }
-                    bull = instance_create(x, y + lengthdir_y(-10, direction + 90), obj_en_round);
-                    bull.speed = 10;
-                    bull.direction = direction;
-                    bull.sprite_index = spr_torpedo;
-                    bull.dam = dam;
-                    bull = instance_create(x, y + lengthdir_y(10, direction + 90), obj_en_round);
-                    bull.speed = 10;
-                    bull.direction = direction;
-                    bull.sprite_index = spr_torpedo;
-                    bull.dam = dam;
-
-                    if (class != "Ravager") {
-                        bull = instance_create(x, y + lengthdir_y(30, direction + 90), obj_en_round);
-                        bull.speed = 10;
-                        bull.direction = direction;
-                        bull.sprite_index = spr_torpedo;
-                        bull.dam = dam;
-                    }
-                }
-                if (((string_count("Claws", wep) == 1) || (string_count("endrils", wep) == 1)) && (ok == 3)) {
-                    if (target.shields <= 0) {
-                        target.hp -= weapon_dam[wep];
-                    }
-                    if (target.shields > 0) {
-                        target.shields -= weapon_dam[wep];
-                    }
-                }
-                if (((string_count("Interceptor", wep) == 1) || (string_count("ommerz", wep) == 1) || (string_count("Manta", wep) == 1) || (string_count("Glands", wep) == 1) || (string_count("Eldar Launch", wep) == 1)) && (ok == 3)) {
-                    bull = instance_create(x, y + lengthdir_y(-30, direction + 90), obj_en_in);
-                    bull.direction = self.direction;
-                    bull.owner = self.owner;
-                }
-            }
-        }
+        ship_shoot_weapons();
     }
 }

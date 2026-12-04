@@ -970,7 +970,7 @@ if (instance_exists(obj_ini)) {
         }
         if (global.chapter_name == "Blood Ravens") {
             for (var i = 0; i < 3; i++) {
-                scr_add_artifact("random_nodemon", "", 0, obj_ini.ship[0], 0);
+                scr_add_artifact("random_nodemon", "", 0, fetch_ship(0).name, 0);
             }
         }
         // TODO should add special bonus to different chapters based on lore
@@ -1408,15 +1408,15 @@ temp[62] = "##Your fleet contains ";
 
 var bb = 0, sk = 0, glad = 0, hunt = 0, ships = 0, bb_names = [], sk_names = [], glad_names = [], hunt_names = [];
 
-var _ship_count = array_length(obj_ini.ship);
+var _ship_count = array_length(obj_ini.ship_data);
 codex = array_create(_ship_count, "");
 codex_discovered = array_create(_ship_count, 0);
 for (var i = 0; i < _ship_count; i++) {
-    var _name = obj_ini.ship[i];
+    var _name = fetch_ship(i).name;
 
     if (_name != "") {
         ships++;
-        var _class = obj_ini.ship_class[i];
+        var _class = fetch_ship(i).class;
 
         switch (_class) {
             case "Battle Barge":
@@ -1442,7 +1442,7 @@ for (var i = 0; i < _ship_count; i++) {
 temp[62] += $" {string_plural_count("warship", ships)}-\n";
 
 if (obj_ini.fleet_type != ePLAYER_BASE.HOME_WORLD || bb == 1) {
-    temp[62] += $"Your flagship, Battle Barge {obj_ini.ship[0]}.";
+    temp[62] += $"Your flagship, Battle Barge {fetch_ship(0).name}.";
     temp[62] += "\n";
     bb--;
 }

@@ -53,35 +53,9 @@ squads = {};
 
 // Ship Init
 
-ship_id = [];
-ship = [];
-ship_uid = [];
-ship_owner = [];
-ship_class = [];
-ship_size = [];
-ship_leadership = [];
-ship_hp = [];
-ship_maxhp = [];
-
-ship_location = [];
-ship_shields = [];
-ship_conditions = [];
-ship_speed = [];
-ship_turning = [];
-
-ship_front_armour = [];
-ship_other_armour = [];
-ship_weapons = [];
-
-ship_wep = array_create_2d(6, 6, "");
-ship_wep_facing = array_create_2d(6, 6, "");
-ship_wep_condition = array_create_2d(6, 6, "");
-
-ship_capacity = [];
-ship_carrying = [];
-ship_contents = [];
-ship_turrets = [];
-ship_lost = [];
+/// @type {Array<Struct.ShipStruct>}
+ship_data = [];
+flagship = 0;
 
 // Vehicle Init
 
@@ -165,6 +139,11 @@ serialize = function() {
         }
     }
 
+    var _ship_data = [];
+    for (var i = 0; i < array_length(ship_data); i++) {
+        array_push(_ship_data, ship_data[i].to_data());
+    }
+
     var save_data = {
         obj: object_get_name(object_index),
         x,
@@ -182,6 +161,7 @@ serialize = function() {
         chapter_data,
         chapter_squad_arrangement,
         player_role_data,
+        ship_data: _ship_data,
         sector_handler: sector_handler.save(),
     };
 
@@ -204,6 +184,32 @@ serialize = function() {
         "chapter_squad_arrangement",
         "artifact_map",
         "sector_handler",
+        "ship_data",
+        "ship",
+        "ship_id",
+        "ship_uid",
+        "ship_owner",
+        "ship_class",
+        "ship_size",
+        "ship_leadership",
+        "ship_hp",
+        "ship_maxhp",
+        "ship_location",
+        "ship_shields",
+        "ship_conditions",
+        "ship_speed",
+        "ship_turning",
+        "ship_front_armour",
+        "ship_other_armour",
+        "ship_weapons",
+        "ship_wep",
+        "ship_wep_facing",
+        "ship_wep_condition",
+        "ship_capacity",
+        "ship_carrying",
+        "ship_contents",
+        "ship_turrets",
+        "ship_lost",
     ];
 
     copy_serializable_fields(id, save_data, excluded_from_save);
@@ -238,6 +244,33 @@ deserialize = function(save_data) {
         "sector_handler",
         "company_lengths",
         "player_role_data",
+        "ship_data",
+        "ship_structs",
+        "ship",
+        "ship_id",
+        "ship_uid",
+        "ship_owner",
+        "ship_class",
+        "ship_size",
+        "ship_leadership",
+        "ship_hp",
+        "ship_maxhp",
+        "ship_location",
+        "ship_shields",
+        "ship_conditions",
+        "ship_speed",
+        "ship_turning",
+        "ship_front_armour",
+        "ship_other_armour",
+        "ship_weapons",
+        "ship_wep",
+        "ship_wep_facing",
+        "ship_wep_condition",
+        "ship_capacity",
+        "ship_carrying",
+        "ship_contents",
+        "ship_turrets",
+        "ship_lost",
     ]; // skip automatic setting of certain vars, handle explicitly later
 
     // Automatic var setting
@@ -303,6 +336,57 @@ deserialize = function(save_data) {
             }
         }
         player_role_data = _defaults;
+    }
+
+    ship_data = [];
+    if (struct_exists(save_data, "ship_data")) {
+        for (var i = 0; i < array_length(save_data.ship_data); i++) {
+            var _ship = new ShipStruct();
+            _ship.load_data(save_data.ship_data[i]);
+            array_push(ship_data, _ship);
+        }
+    } else if (struct_exists(save_data, "ship_structs")) {
+        for (var i = 0; i < array_length(save_data.ship_structs); i++) {
+            var _ship = new ShipStruct();
+            _ship.load_data(save_data.ship_structs[i]);
+            array_push(ship_data, _ship);
+        }
+    } else if (struct_exists(save_data, "ship")) {
+        // Legacy parallel-array save migration.
+        for (var i = 0; i < array_length(save_data.ship); i++) {
+            if (save_data.ship[i] == "") {
+                continue;
+            }
+            var _ship = new ShipStruct(save_data.ship_class[i]);
+            _ship.name = save_data.ship[i];
+            _ship.uid = string(save_data.ship_uid[i]);
+            _ship.owner = save_data.ship_owner[i];
+            _ship.size = save_data.ship_size[i];
+            _ship.leadership = save_data.ship_leadership[i];
+            _ship.hp = save_data.ship_hp[i];
+            _ship.max_hp = save_data.ship_maxhp[i];
+            _ship.location = save_data.ship_location[i];
+            _ship.shields = save_data.ship_shields[i];
+            _ship.conditions = save_data.ship_conditions[i];
+            _ship.max_speed = save_data.ship_speed[i];
+            _ship.turning_speed = save_data.ship_turning[i] / 60;
+            _ship.front_armour = save_data.ship_front_armour[i];
+            _ship.side_armour = save_data.ship_other_armour[i];
+            _ship.capacity = save_data.ship_capacity[i];
+            _ship.carrying = save_data.ship_carrying[i];
+            _ship.turrets = array_create(save_data.ship_turrets[i], {});
+            _ship.sprite_index = ship_default_sprite(_ship.class);
+            for (var w = 0; w < array_length(save_data.ship_wep[i]); w++) {
+                if (save_data.ship_wep[i][w] == "") {
+                    continue;
+                }
+                array_push(_ship.weapons, new ShipWeapon(save_data.ship_wep[i][w], {
+                    facing: save_data.ship_wep_facing[i][w],
+                    condition: save_data.ship_wep_condition[i][w],
+                }));
+            }
+            array_push(ship_data, _ship);
+        }
     }
 
     var _marine_structs = save_data[$ "marine_structs"];

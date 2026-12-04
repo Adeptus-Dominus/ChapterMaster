@@ -347,61 +347,7 @@ function scr_toggle_fleet_area() {
 
                 cooldown = 8000;
                 click = 1;
-                for (var i = 37; i <= 41; i++) {
-                    temp[i] = "";
-                }
-
-                for (var i = 101; i < 120; i++) {
-                    temp[i] = "";
-                }
-
-                var _ship_index = 0;
-                var _hp_percent = 0;
-                var _total_ships = 0;
-                var _crippled_ships = 0;
-                temp[37] = 0;
-                temp[38] = 0;
-                temp[39] = 0;
-                for (var i = 0; i < array_length(obj_ini.ship); i++) {
-                    if (obj_ini.ship[i] != "") {
-                        if (obj_ini.ship_size[i] == 3) {
-                            temp[37]++;
-                        }
-                        if (obj_ini.ship_size[i] == 2) {
-                            temp[38]++;
-                        }
-                        if (obj_ini.ship_size[i] == 1) {
-                            temp[39]++;
-                        }
-                    }
-                }
-
-                temp[41] = "1";
-                for (var i = 0; i < array_length(obj_ini.ship); i++) {
-                    if ((_ship_index != 0) && (obj_ini.ship[i] != "")) {
-                        if ((obj_ini.ship_hp[i] / obj_ini.ship_maxhp[i]) < _hp_percent) {
-                            _ship_index = i;
-                            _hp_percent = obj_ini.ship_hp[i] / obj_ini.ship_maxhp[i];
-                        }
-                    }
-                    if ((_ship_index == 0) && (obj_ini.ship[i] != "")) {
-                        _ship_index = i;
-                        _hp_percent = obj_ini.ship_hp[i] / obj_ini.ship_maxhp[i];
-                    }
-                    if (obj_ini.ship[i] != "") {
-                        _total_ships = i;
-                    }
-                    if ((obj_ini.ship[i] != "") && ((obj_ini.ship_hp[i] / obj_ini.ship_maxhp[i]) < 0.25)) {
-                        _crippled_ships += 1;
-                    }
-                }
-                if (_ship_index != 0) {
-                    temp[40] = string(obj_ini.ship_class[_ship_index]) + " '" + string(obj_ini.ship[_ship_index]) + "'";
-                    temp[41] = string(_hp_percent);
-                    temp[42] = string(_crippled_ships);
-                }
-                man_max = _total_ships;
-                man_current = 0;
+                fleet_advisor_data_setup();
             }
         }
     });

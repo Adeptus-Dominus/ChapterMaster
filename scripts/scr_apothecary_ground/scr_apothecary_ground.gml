@@ -98,7 +98,7 @@ function calculate_full_chapter_spread() {
                 if (obj_ini.veh_race[company][v] != 0) {
                     if (obj_ini.veh_lid[company][v] > -1) {
                         veh_location = obj_ini.veh_lid[company][v];
-                        var _ship_loc = obj_ini.ship_location[veh_location];
+                        var _ship_loc = fetch_ship(veh_location).location;
                         if (_ship_loc == "Warp" || _ship_loc == "Lost") {
                             if (instance_exists(obj_p_fleet)) {
                                 with (obj_p_fleet) {
@@ -109,9 +109,9 @@ function calculate_full_chapter_spread() {
                                     }
                                 }
                             }
-                        } else if (obj_ini.ship_location[veh_location] != "") {
+                        } else if (fetch_ship(veh_location).location != "") {
                             array_slot = eSYSTEM_LOC.ORBIT;
-                            key_val = obj_ini.ship_location[veh_location];
+                            key_val = fetch_ship(veh_location).location;
                         }
                     }
                     if (obj_ini.veh_wid[company][v] > 0) {

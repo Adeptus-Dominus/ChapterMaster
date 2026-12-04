@@ -242,7 +242,7 @@ function scr_add_artifact(artifact_type = "random", artifact_tags = "", is_ident
             artifact_location = obj_ini.home_name;
             ship_id = -1;
         } else {
-            artifact_location = obj_ini.ship[0];
+            artifact_location = fetch_ship(0).name;
             ship_id = 0;
         }
     }

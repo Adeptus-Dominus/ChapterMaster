@@ -74,8 +74,8 @@ function scr_start_load(fleet, load_from_star, load_options) {
     function load_vehicles(_companies, _equip, _ship, size) {
         obj_ini.veh_wid[_companies][_equip] = 0;
         obj_ini.veh_lid[_companies][_equip] = _ship;
-        obj_ini.veh_loc[_companies][_equip] = obj_ini.ship_location[_ship];
-        obj_ini.ship_carrying[_ship] += size;
+        obj_ini.veh_loc[_companies][_equip] = fetch_ship(_ship).location;
+        fetch_ship(_ship).carrying += size;
     }
 
     //loop through companies. try and load whole company onto single ship else spread company across largest ships with remaining space
@@ -84,8 +84,8 @@ function scr_start_load(fleet, load_from_star, load_options) {
         if ((split_vets == 1 && _comp == 1) || (!comp_has_units[_comp])) {
             continue;
         }
-        if (ship_loop_start >= array_length(obj_ini.ship_carrying)) {
-            ship_loop_start = array_length(obj_ini.ship_carrying);
+        if (ship_loop_start >= array_length(obj_ini.ship_data)) {
+            ship_loop_start = array_length(obj_ini.ship_data);
         }
         var total_vehic_size = 0;
         var _company_size = 0;
@@ -128,16 +128,16 @@ function scr_start_load(fleet, load_from_star, load_options) {
         }
         _company_size += total_vehic_size;
         //if company won't fit onto ship
-        if ((obj_ini.ship_carrying[ship_loop_start] + _company_size) > obj_ini.ship_capacity[ship_loop_start]) {
+        if ((fetch_ship(ship_loop_start).carrying + _company_size) > fetch_ship(ship_loop_start).capacity) {
             ship_fit = false;
         }
         //if entire company won't fit on ship test to see if there is any ship in the fleet the company will fit on;
         if (ship_fit == false) {
-            for (var ship_loop = ship_loop_start; ship_loop < array_length(obj_ini.ship_carrying); ship_loop++) {
-                if ((escort_load == 2) && (obj_ini.ship_capacity[ship_loop] < 250)) {
+            for (var ship_loop = ship_loop_start; ship_loop < array_length(obj_ini.ship_data); ship_loop++) {
+                if ((escort_load == 2) && (fetch_ship(ship_loop).capacity < 250)) {
                     continue;
                 }
-                if ((obj_ini.ship_carrying[ship_loop] + _company_size) <= obj_ini.ship_capacity[ship_loop]) {
+                if ((fetch_ship(ship_loop).carrying + _company_size) <= fetch_ship(ship_loop).capacity) {
                     //load marines
                     for (var m = 0; m < array_length(company_loader); m++) {
                         company_loader[m].load_marine(ship_loop);
@@ -153,10 +153,10 @@ function scr_start_load(fleet, load_from_star, load_options) {
             }
             if (!ship_fit) {
                 for (var ship_loop = 1; ship_loop < ship_loop_start; ship_loop++) {
-                    if ((escort_load == 2) && (obj_ini.ship_capacity[ship_loop] < 250)) {
+                    if ((escort_load == 2) && (fetch_ship(ship_loop).capacity < 250)) {
                         continue;
                     }
-                    if ((obj_ini.ship_carrying[ship_loop] + _company_size) <= obj_ini.ship_capacity[ship_loop]) {
+                    if ((fetch_ship(ship_loop).carrying + _company_size) <= fetch_ship(ship_loop).capacity) {
                         //load marines
                         for (var m = 0; m < array_length(company_loader); m++) {
                             company_loader[m].load_marine(ship_loop);
@@ -172,11 +172,11 @@ function scr_start_load(fleet, load_from_star, load_options) {
             }
             if (!ship_fit) {
                 //see if all troops can be grouped together
-                for (var ship_loop = ship_loop_start; ship_loop < array_length(obj_ini.ship_carrying); ship_loop++) {
-                    if ((escort_load == 2) && (obj_ini.ship_capacity[ship_loop] < 250)) {
+                for (var ship_loop = ship_loop_start; ship_loop < array_length(obj_ini.ship_data); ship_loop++) {
+                    if ((escort_load == 2) && (fetch_ship(ship_loop).capacity < 250)) {
                         continue;
                     }
-                    if ((obj_ini.ship_carrying[ship_loop] + _company_size - total_vehic_size) <= obj_ini.ship_capacity[ship_loop]) {
+                    if ((fetch_ship(ship_loop).carrying + _company_size - total_vehic_size) <= fetch_ship(ship_loop).capacity) {
                         //load marines
                         for (var m = 0; m < array_length(company_loader); m++) {
                             company_loader[m].load_marine(ship_loop);
@@ -188,10 +188,10 @@ function scr_start_load(fleet, load_from_star, load_options) {
                 }
                 if (!ship_fit) {
                     for (var ship_loop = 1; ship_loop < ship_loop_start; ship_loop++) {
-                        if ((escort_load == 2) && (obj_ini.ship_capacity[ship_loop] < 250)) {
+                        if ((escort_load == 2) && (fetch_ship(ship_loop).capacity < 250)) {
                             continue;
                         }
-                        if ((obj_ini.ship_carrying[ship_loop] + _company_size - total_vehic_size) <= obj_ini.ship_capacity[ship_loop]) {
+                        if ((fetch_ship(ship_loop).carrying + _company_size - total_vehic_size) <= fetch_ship(ship_loop).capacity) {
                             //load marines
                             for (var m = 0; m < array_length(company_loader); m++) {
                                 company_loader[m].load_marine(ship_loop);
@@ -204,18 +204,18 @@ function scr_start_load(fleet, load_from_star, load_options) {
             }
             // if there are no ships that will hold the entire company or all the troops loop all ships and jam pac the fuckers in it
             if (!ship_fit) {
-                for (var ship_loop = 1; ship_loop < array_length(obj_ini.ship_carrying); ship_loop++) {
-                    if ((escort_load == 2) && (obj_ini.ship_capacity[ship_loop] < 250)) {
+                for (var ship_loop = 1; ship_loop < array_length(obj_ini.ship_data); ship_loop++) {
+                    if ((escort_load == 2) && (fetch_ship(ship_loop).capacity < 250)) {
                         continue;
                     }
-                    if (obj_ini.ship_carrying[ship_loop] < obj_ini.ship_capacity[ship_loop]) {
+                    if (fetch_ship(ship_loop).carrying < fetch_ship(ship_loop).capacity) {
                         // new arrays that will contain troops that didn't get loaded
                         var comp_edit = [];
                         var veh_edit = [];
 
                         if (!ship_fit) {
                             for (var m = 0; m < array_length(company_loader); m++) {
-                                if ((obj_ini.ship_carrying[ship_loop] + company_loader[m].size) <= obj_ini.ship_capacity[ship_loop]) {
+                                if ((fetch_ship(ship_loop).carrying + company_loader[m].size) <= fetch_ship(ship_loop).capacity) {
                                     company_loader[m].load_marine(ship_loop);
                                 } else {
                                     array_push(comp_edit, company_loader[m]);
@@ -223,7 +223,7 @@ function scr_start_load(fleet, load_from_star, load_options) {
                             }
                         }
                         for (var m = 0; m < array_length(company_vehicle); m++) {
-                            if ((obj_ini.ship_carrying[ship_loop] + company_vehicle[m][2]) <= obj_ini.ship_capacity[ship_loop]) {
+                            if ((fetch_ship(ship_loop).carrying + company_vehicle[m][2]) <= fetch_ship(ship_loop).capacity) {
                                 load_vehicles(company_vehicle[m][0], company_vehicle[m][1], ship_loop, company_vehicle[m][2]);
                             } else {
                                 array_push(veh_edit, company_vehicle[m]);
@@ -253,9 +253,9 @@ function scr_start_load(fleet, load_from_star, load_options) {
         with (obj_p_fleet) {
             instance_destroy();
         }
-        for (var i = 0; i < array_length(obj_ini.ship); i++) {
-            if (obj_ini.ship[i] != "") {
-                if (obj_ini.ship_carrying[i] == 0) {
+        for (var i = 0; i < array_length(obj_ini.ship_data); i++) {
+            if (fetch_ship(i).name != "") {
+                if (fetch_ship(i).carrying == 0) {
                     array_push(_empty_ships, i);
                 } else {
                     var _star = array_pop(_imperial_stars);

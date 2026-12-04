@@ -1757,3 +1757,54 @@ function MainMenuButton(_sprite = spr_ui_but_1, _sprite_hover = spr_ui_hov_1, _x
         return is_clicked;
     };
 }
+
+/// @function icon_button()
+/// @constructor
+/// @category UI
+/// @description Small sprite button used by the fleet advisor and other compact lists.
+function icon_button() constructor {
+    x1 = 0;
+    y1 = 0;
+    x2 = 0;
+    y2 = 0;
+    w = 0;
+    h = 0;
+    sprite = spr_view_small;
+    subimg = 0;
+    click_method = false;
+    hover_method = false;
+    x_scale = 1;
+    y_scale = 1;
+    relative_x = 0;
+    relative_y = 0;
+
+    static set_sprite_data = function(_x_scale = 1, _y_scale = 1, _sprite, _subimg) {
+        x_scale = _x_scale;
+        y_scale = _y_scale;
+        sprite = _sprite;
+        subimg = _subimg;
+        update();
+    };
+
+    static update = function() {
+        w = sprite_get_width(sprite) * x_scale;
+        h = sprite_get_height(sprite) * y_scale;
+        x2 = x1 + w;
+        y2 = y1 + h;
+    };
+
+    static draw = function(allow_click = true) {
+        var _x = x1 + relative_x;
+        var _y = y1 + relative_y;
+        var _x2 = x2 + relative_x;
+        var _y2 = y2 + relative_y;
+
+        draw_sprite_ext(sprite, subimg, _x, _y, x_scale, y_scale, 0, c_white, 1);
+        if (hover_method != false && scr_hit(_x, _y, _x2, _y2)) {
+            hover_method();
+        }
+        if (allow_click && click_method != false && point_and_click([_x, _y, _x2, _y2])) {
+            click_method();
+        }
+    };
+}

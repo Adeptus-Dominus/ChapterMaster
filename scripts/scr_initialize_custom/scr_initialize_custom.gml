@@ -927,7 +927,7 @@ function scr_initialize_custom() {
         for (var i = 0; i < battle_barges; i++) {
             var new_ship = new_player_ship("Battle Barge", "home");
             if ((flagship_name != "") && (i == 0)) {
-                ship[new_ship] = flagship_name;
+                fetch_ship(new_ship).name = flagship_name;
             }
         }
     }

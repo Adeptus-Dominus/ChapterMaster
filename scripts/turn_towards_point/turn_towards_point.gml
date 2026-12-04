@@ -23,3 +23,7 @@ function turn_towards_point(argument0, argument1, argument2, argument3, argument
 
     return a / (pi / 180);
 }
+
+function ship_turn_towards_point(target_x, target_y) {
+    direction = turn_towards_point(direction, x, y, target_x, target_y, turning_speed);
+}

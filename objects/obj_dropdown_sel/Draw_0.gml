@@ -151,10 +151,10 @@ if (opened == 1) {
                             obj_controller.fest_sid = option_id[i];
                             obj_controller.fest_wid = 0;
                             if (option_id[i] > 0) {
-                                if ((obj_controller.fest_warp == 0) && (obj_ini.ship_location[option_id[i]] == "Warp")) {
+                                if ((obj_controller.fest_warp == 0) && (fetch_ship(option_id[i]).location == "Warp")) {
                                     obj_controller.fest_warp = 1;
                                 }
-                                if ((obj_controller.fest_warp == 1) && (obj_ini.ship_location[option_id[i]] != "Warp")) {
+                                if ((obj_controller.fest_warp == 1) && (fetch_ship(option_id[i]).location != "Warp")) {
                                     obj_controller.fest_warp = 0;
                                 }
                                 obj_controller.fest_attend = scr_event_dudes(0, 0, "", option_id[i]);

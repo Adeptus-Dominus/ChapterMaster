@@ -402,7 +402,7 @@ function techmarine_training() {
                 if (obj_controller.faction_status[eFACTION.MECHANICUS] != "War") {
                     if (_unit.ship_location > -1) {
                         var man_size = _unit.get_unit_size();
-                        obj_ini.ship_carrying[_unit.ship_location] -= man_size;
+                        fetch_ship(_unit.ship_location).carrying -= man_size;
                     }
                     _unit.location_string = "Terra";
                     _unit.planet_location = 4;
