@@ -158,7 +158,11 @@
         "imperial_worth_mod" : 12,
         "base_aspirant_recruit_chance" : 15,
         "imperial_navy_start_fleet_weighting" : 0,
-        "nearness_to_star" : 99
+        "nearness_to_star" : 99,
+        "income_home" : 6,
+        "income_trade_network" : 6,
+        "income_tribute" : 3,
+        "income_fleet_trade" : 4
     },
     "Death": {
         "min_start_population": 200000,

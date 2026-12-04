@@ -488,8 +488,7 @@ function scr_end_turn() {
 
                     player_forge_data.player_forges = 0;
                     player_forge_data.vehicle_hanger = [];
-                    requisition += income;
-                    scr_income();
+                    income_handler.turn()
                     gene_tithe -= 1;
 
                     // Do that after the combats and all of that crap

@@ -83,6 +83,7 @@ function gc_struct(vari) {
 
 function CountingMap(_initial_array = undefined) constructor {
     map = {};
+    total = 0;
 
     if (_initial_array != undefined) {
         add_all(_initial_array);
@@ -102,6 +103,7 @@ function CountingMap(_initial_array = undefined) constructor {
         } else {
             map[$ _key] = number;
         }
+        total += number;
 
         if (map[$ _key] == 0) {
             struct_remove(map, _key);
@@ -153,6 +155,7 @@ function CountingMap(_initial_array = undefined) constructor {
     static remove = function(_key){
         struct_remove(map, _key);
     }
+    
 }
 
 //TODO add support for different equipment qualities

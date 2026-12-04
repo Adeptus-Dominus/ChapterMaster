@@ -784,6 +784,7 @@
     {"id":{"name":"HTTPGet","path":"scripts/HTTPGet/HTTPGet.yy",},},
     {"id":{"name":"HTTPGetFile","path":"scripts/HTTPGetFile/HTTPGetFile.yy",},},
     {"id":{"name":"HTTPRequest","path":"scripts/HTTPRequest/HTTPRequest.yy",},},
+    {"id":{"name":"IncomeHandler","path":"scripts/IncomeHandler/IncomeHandler.yy",},},
     {"id":{"name":"is_specialist","path":"scripts/is_specialist/is_specialist.yy",},},
     {"id":{"name":"JsonFileListLoader","path":"scripts/JsonFileListLoader/JsonFileListLoader.yy",},},
     {"id":{"name":"LocalizationManager","path":"scripts/LocalizationManager/LocalizationManager.yy",},},
