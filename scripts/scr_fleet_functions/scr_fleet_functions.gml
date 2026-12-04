@@ -1378,7 +1378,7 @@ function recalculate_fleet_presence() {
 /// @desc Finds the nearest star within _max_distance and registers the fleet there.
 /// @param {Id.Instance.obj_p_fleet|Id.Instance.obj_en_fleet} _fleet  Fleet instance to register
 /// @returns {Id.Instance|noone} The star registered at, or noone if none in range
-function fleet_register_at_nearest_star(_fleet, _max_distance = undefined) {
+function fleet_register_at_nearest_star(_fleet, _max_distance = 50) {
     if (!instance_exists(_fleet)) {
         return noone;
     }
