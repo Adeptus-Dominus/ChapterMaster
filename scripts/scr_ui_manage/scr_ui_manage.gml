@@ -25,7 +25,7 @@ function load_marines_into_ship(system, ship, units, reload = false) {
 
             if (start_planet) {
                 load_from_star.p_player[start_planet] -= size;
-            } else if (start_ship) {
+            } else if (start_ship > -1) {
                 fetch_ship(start_ship).carrying -= size;
             }
 
