@@ -193,7 +193,7 @@ function ChapterTrait(trait) constructor {
                     }
 
                     if (_line != "") {
-                        _str += $"{_tag_name}:{_char}{_line}\n";
+                        _str += localize("{0}:{1}{2}\n", [localize(_tag_name), localize(_char), _line]);
                     }
                 }
             }
