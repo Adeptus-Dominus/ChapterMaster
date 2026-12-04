@@ -9,31 +9,7 @@ function scr_ui_tooltip() {
 
     // Requisition income tooltip
     if (scr_hit(5, 10, 137, 38)) {
-        tooltip = "Requisition Points";
-        tooltip += string("#Base Income: {0}{1}", income_base > 0 ? "+" : "", income_base);
-        if (obj_ini.fleet_type == ePLAYER_BASE.HOME_WORLD) {
-            if (income_home > 0) {
-                tooltip += string("#Fortress Monastery Bonus: +{0}", income_home);
-            }
-            if (income_forge > 0) {
-                tooltip += string("#Nearby Forge Worlds: +{0}", income_forge);
-            }
-            if (income_agri > 0) {
-                tooltip += string("#Nearby Agri Worlds: +{0}", income_agri);
-            }
-        }
-        if (obj_ini.fleet_type != ePLAYER_BASE.HOME_WORLD) {
-            tooltip += string("#Battle Barge Trade: {0}{1}", income_home > 0 ? "+" : "", income_home);
-        }
-        if (income_training != 0) {
-            tooltip += string("#Specialist Training: {0}{1}", income_training > 0 ? "+" : "", income_training);
-        }
-        if (income_fleet != 0) {
-            tooltip += string("#Fleet Maintenance: {0}{1}", income_fleet > 0 ? "+" : "", income_fleet);
-        }
-        if (income_tribute != 0) {
-            tooltip += string("#Planet Tithes: {0}{1}", income_tribute > 0 ? "+" : "", income_tribute);
-        }
+        tooltip = income_handler.income_tooltip();
 
         if (tooltip != "") {
             tooltip_draw(tooltip);

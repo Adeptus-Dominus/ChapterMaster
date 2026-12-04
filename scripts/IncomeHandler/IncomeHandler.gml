@@ -1,171 +1,236 @@
-function IncomeHandler(){
+#macro INCOME_CAPITAL_SHIPS "Capital Ships"
+#macro INCOME_FRIGATES "Frigates"
+#macro INCOME_ESCORTS "Escorts"
 
+/// @description Formats an income value with an explicit sign.
+/// @param {Real} _value The income value.
+/// @returns {String} The formatted value.
+function income_value_string(_value) {
+    return _value > 0 ? $"+{_value}" : string(_value);
+}
 
-	static set_to_default = function(){
-		base = 32;
-		monestary = 0;
-		fleet_trade = 0;
-		tribute = new CountingMap();
-		controlled_planet = new CountingMap();
-		local_trade = new CountingMap();
-		fleet_trade = new CountingMap();
-		specialist_training = 0;
-		income_leader = 0;
-		fleet_upkeep = new CountingMap()
-	}
-	income = 0;
+function IncomeHandler() constructor {
+    static set_to_default = function() {
+        base = 32;
+        monastery = 0;
+        tribute = new CountingMap();
+        controlled_planet = new CountingMap();
+        local_trade = new CountingMap();
+        fleet_trade = new CountingMap();
+        specialist_training = 0;
+        income_leader = 0;
+        fleet_upkeep = new CountingMap();
+    };
 
-	static homeworld_income = function(){
-		monestary = 8;
-		var _player_base = obj_ini.sector_handler.player_base_location(true);
-		var _local_trade = local_trade;
-		var _controlled_planet = controlled_planet;
-        with (obj_star){
-        	if (id == _player_base){
-        		continue;
-        	}
+    set_to_default();
+    income = 0;
+    compile_income();
+
+    static homeworld_income = function() {
+        monastery = 8;
+        var _player_base = obj_ini.sector_handler.player_base_location(true);
+        var _local_trade = local_trade;
+        var _controlled_planet = controlled_planet;
+        with (obj_star) {
+            if (id == _player_base) {
+                continue;
+            }
             var _distance_to_player_home = point_distance(x, y, _player_base.x, _player_base.y);
 
             // Nearby star system
             if ((_distance_to_player_home > 10) && (_distance_to_player_home <= 180)) {
                 for (var i = 1; i <= planets; i++) {
-                	var _planet = get_planet_data(i, true);
-                	var _income = _planet.type_data("income_home");
-                	if (_income > 0){
-                		_controlled_planet.add(_planet.planet_type, _income);
-                	}
+                    var _planet = get_planet_data(i, true);
+                    var _income = _planet.type_data("income_home");
+                    if (_income > 0) {
+                        _controlled_planet.add(_planet.planet_type, _income);
+                    }
                 }
             }
             var connected = determine_warp_join(_player_base, id);
             if ((_player_base.owner == eFACTION.PLAYER) && (_distance_to_player_home > 180) && connected) {
                 for (var i = 1; i <= planets; i++) {
-                	var _planet = get_planet_data(i, false);
-                	var _income = _planet.type_data("income_trade_network");
-                	if (_income > 0){
-                		_local_trade.add(_planet.planet_type, _income);
-                	}
+                    var _planet = get_planet_data(i, false);
+                    var _income = _planet.type_data("income_trade_network");
+                    if (_income > 0) {
+                        _local_trade.add(_planet.planet_type, _income);
+                    }
                 }
             }
         }
-	}
-	static income_logic = function(){
+    };
+
+    static income_logic = function() {
         set_to_default();
 
         var _player_base = obj_ini.sector_handler.player_base_location(false);
         if (obj_ini.fleet_type == ePLAYER_BASE.HOME_WORLD) {
-            //bonus for having a fortress monestary
+            // Bonus for having a fortress monastery
             homeworld_income();
-
         }
 
         var _fleet_upkeep = fleet_upkeep;
         with (obj_p_fleet) {
-        	_fleet_upkeep.add("capital", capital_number)
-        	_fleet_upkeep.add("frigate", frigate_number / 2)
-        	_fleet_upkeep.add("escort", escort_number / 10)
+            _fleet_upkeep.add(INCOME_CAPITAL_SHIPS, capital_number);
+            _fleet_upkeep.add(INCOME_FRIGATES, frigate_number / 2);
+            _fleet_upkeep.add(INCOME_ESCORTS, escort_number / 10);
         }
 
-
-        if (faction_status[eFACTION.MECHANICUS] != "War") {
+        if (obj_controller.faction_status[eFACTION.MECHANICUS] != "War") {
             var _chapter_tech_count = scr_role_count(obj_ini.player_role_data[eROLE.TECHMARINE].role, "");
-            if (_chapter_tech_count >= ((disposition[3] / 2) + 5)) {
+            if (_chapter_tech_count >= ((obj_controller.disposition[3] / 2) + 5)) {
                 obj_controller.training_techmarine = 0;
             }
         }
 
-        if (obj_controller.training_apothecary > 0){
+        if (obj_controller.training_apothecary > 0) {
             specialist_training -= global.apothecary_training_costs[obj_controller.training_apothecary];
         }
 
-        if (obj_controller.training_chaplain > 0){
+        if (obj_controller.training_chaplain > 0) {
             specialist_training -= global.chaplain_training_costs[obj_controller.training_chaplain];
         }
 
-        if (obj_controller.training_psyker > 0){
+        if (obj_controller.training_psyker > 0) {
             specialist_training -= global.psyker_training_costs[obj_controller.training_psyker];
         }
 
-        if (obj_controller.training_techmarine > 0){
+        if (obj_controller.training_techmarine > 0) {
             specialist_training -= global.techmarine_training_costs[obj_controller.training_techmarine];
         }
 
-        tau_stars = 0;
+        obj_controller.tau_stars = 0;
         if (instance_exists(obj_turn_end)) {
-            tau_messenger += 1;
+            obj_controller.tau_messenger += 1;
         }
 
+        var _tribute = tribute;
         with (obj_star) {
             if (owner == eFACTION.TAU) {
                 obj_controller.tau_stars += 1;
             }
             if (id != _player_base) {
                 for (var i = 1; i <= planets; i++) {
-                	var _planet = get_planet_data(i, false);
-                	if (_planet.player_disposition < 100){
-                		continue;
-                	}
-                	var _income = _planet.type_data("income_tribute");
-                	if (_income > 0){
-                		local_trade.add(_planet.planet_type, _income);
-                	}
-                }
-            }
-        }
-
-        var _fleet_trade = fleet_trade
-        with (obj_p_fleet) {
-        	var _orbiting = fleet_is_orbiting();
-            if (_orbiting != noone) {
-                for (var i = 1; i <= planets; i++) {
-                	var _planet = _orbiting.get_planet_data(i, false);
-                    if ((_planet.current_owner == eFACTION.IMPERIUM) || (_planet.current_owner == eFACTION.MECHANICUS)) {
-	                	var _planet = get_planet_data(i, false);
-	                	var _income = _planet.type_data("income_fleet_trade");
-	                	if (obj_ini.fleet_type == ePLAYER_BASE.HOME_WORLD){
-	                		_income /= 2
-	                	}
-	                	if (_income > 0){
-	                		_fleet_trade.add(_planet.planet_type, _income);
-	                	}
+                    var _planet = get_planet_data(i, false);
+                    if (_planet.player_disposition < 100) {
+                        continue;
+                    }
+                    var _income = _planet.type_data("income_tribute");
+                    if (_income > 0) {
+                        _tribute.add(_planet.planet_type, _income);
                     }
                 }
             }
         }
-        income_last = income;
-		if (obj_controller.born_leader > 0) {
-		    income_leader = round(_income / 10);
-		}
-		compile_income();
 
-	}
-	static compile_income(){
-		income = 0;
-		income += base
-		income += monestary
-		income += fleet_trade
-		income += tribute
-		income += controlled_planet.total;
-		income += local_trade.total;
-		income += fleet_trade.total;
-		income += specialist_training;
-		income += income_leader;
-		income += fleet_upkeep.total;
-	}
+        var _fleet_trade = fleet_trade;
+        with (obj_p_fleet) {
+            var _orbiting = fleet_is_orbiting();
+            if (_orbiting != noone) {
+                for (var i = 1; i <= _orbiting.planets; i++) {
+                    var _planet = _orbiting.get_planet_data(i, false);
+                    if ((_planet.current_owner == eFACTION.IMPERIUM) || (_planet.current_owner == eFACTION.MECHANICUS)) {
+                        var _income = _planet.type_data("income_fleet_trade");
+                        if (obj_ini.fleet_type == ePLAYER_BASE.HOME_WORLD) {
+                            _income /= 2;
+                        }
+                        if (_income > 0) {
+                            // Fleet trade is paid per ship, so each type contributes its count
+                            _fleet_trade.add(INCOME_CAPITAL_SHIPS, _income * capital_number);
+                            _fleet_trade.add(INCOME_FRIGATES, _income * frigate_number);
+                            _fleet_trade.add(INCOME_ESCORTS, _income * escort_number);
+                        }
+                    }
+                }
+            }
+        }
 
-	static income_tooltip(){
+        compile_income();
+        if (obj_controller.born_leader > 0) {
+            income_leader = round(income / 10);
+            income += income_leader;
+        }
 
-	}
-	static recalculate_income = function(){
-	    try {
-	    	income_logic();
-	        // This tells the controller to give moolah if it is the end of the turn
-	    } catch (_exception){
-	        ERROR_HANDLER.handle_exception(_exception);
-	    }		
-	}
+        obj_controller.income_last = income;
+    };
 
-	static turn = function(){
-		obj_controller.requisition += income;
-		recalculate_income();
-	}
+    static compile_income = function() {
+        income = base;
+        income += monastery;
+        income += controlled_planet.total;
+        income += local_trade.total;
+        income += fleet_trade.total;
+        income += tribute.total;
+        income += specialist_training;
+        income += income_leader;
+        income -= fleet_upkeep.total;
+    };
+
+    static income_tooltip = function() {
+        var _tooltip = "Requisition Points";
+        _tooltip += $"#Base Income: {income_value_string(base)}";
+
+        if (monastery > 0) {
+            _tooltip += $"#Fortress Monastery Bonus: {income_value_string(monastery)}";
+        }
+
+        if (!controlled_planet.is_empty()) {
+            _tooltip += $"#Nearby System Trade: {income_value_string(controlled_planet.total)}";
+            _tooltip += controlled_planet.get_custom_string(function(_key, _count) {
+                return $"#- Nearby {_key} Worlds: {income_value_string(_count)}";
+            });
+        }
+
+        if (!local_trade.is_empty()) {
+            _tooltip += $"#Trade Network: {income_value_string(local_trade.total)}";
+            _tooltip += local_trade.get_custom_string(function(_key, _count) {
+                return $"#- {_key} Worlds: {income_value_string(_count)}";
+            });
+        }
+
+        if (!fleet_trade.is_empty()) {
+            _tooltip += $"#Fleet Trade: {income_value_string(fleet_trade.total)}";
+            _tooltip += fleet_trade.get_custom_string(function(_key, _count) {
+                return $"#- {_key}: {income_value_string(_count)}";
+            });
+        }
+
+        if (!tribute.is_empty()) {
+            _tooltip += $"#Planet Tithes: {income_value_string(tribute.total)}";
+            _tooltip += tribute.get_custom_string(function(_key, _count) {
+                return $"#- {_key} Worlds: {income_value_string(_count)}";
+            });
+        }
+
+        if (specialist_training != 0) {
+            _tooltip += $"#Specialist Training: {income_value_string(specialist_training)}";
+        }
+
+        if (!fleet_upkeep.is_empty()) {
+            _tooltip += $"#Fleet Maintenance: {income_value_string(-fleet_upkeep.total)}";
+            _tooltip += fleet_upkeep.get_custom_string(function(_key, _count) {
+                return $"#- {_key}: {income_value_string(-_count)}";
+            });
+        }
+
+        if (income_leader != 0) {
+            _tooltip += $"#Leader Bonus: {income_value_string(income_leader)}";
+        }
+
+        _tooltip += $"#Total Income: {income_value_string(income)}";
+        return _tooltip;
+    };
+
+    static recalculate_income = function() {
+        try {
+            income_logic();
+        } catch (_exception) {
+            ERROR_HANDLER.handle_exception(_exception);
+        }
+    };
+
+    static turn = function() {
+        obj_controller.requisition += income;
+        recalculate_income();
+    };
 }

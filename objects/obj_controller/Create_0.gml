@@ -1038,6 +1038,7 @@ serialize = function() {
         "location_viewer",
         "production_research_pathways",
         "specialist_point_handler",
+        "income_handler",
         "spec_train_data",
         "tooltips",
         "last_unit",
@@ -1259,6 +1260,8 @@ system_fleet_strength = 0;
 // **sets up starting forge_points
 LOGGER.info("set up the specialist points");
 specialist_point_handler = new SpecialistPointHandler();
+LOGGER.info("set up the income handler");
+income_handler = new IncomeHandler();
 specialist_point_handler.calculate_research_points(true);
 
 //** sets up marine_by_location views
