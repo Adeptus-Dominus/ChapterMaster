@@ -334,10 +334,11 @@ function ShipStruct(_class = "") constructor {
     /// @desc Replaces the weapon in a slot using the chapter's spare weapon inventory.
     /// @returns {Bool}
     static equip_weapon = function(slot, weapon_name, override_data = {}) {
-        if (!ship_weapon_inventory_has(weapon_name)) {
+        var _inventory = obj_ini.ship_weapon_inventory;
+        if (!_inventory.has(weapon_name)) {
             return false;
         }
-        if (ship_weapon_inventory_weapon_size(weapon_name) > slot.slot_size) {
+        if (_inventory.weapon_size(weapon_name) > slot.slot_size) {
             return false;
         }
 
@@ -349,12 +350,12 @@ function ShipStruct(_class = "") constructor {
                     break;
                 }
             }
-            ship_weapon_inventory_add(_old_weapon.name);
+            _inventory.add(_old_weapon.name);
             slot.weapon = false;
         }
 
         var _new_weapon = add_weapon_to_slot(weapon_name, override_data, slot);
-        ship_weapon_inventory_remove(weapon_name);
+        _inventory.take(weapon_name);
         refittment_time = max(refittment_time, max(1, _new_weapon.size));
         return true;
     };

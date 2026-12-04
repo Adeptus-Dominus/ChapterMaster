@@ -55,8 +55,8 @@ squads = {};
 
 /// @type {Array<Struct.ShipStruct>}
 ship_data = [];
-/// @type {Struct}
-ship_weapon_inventory = {};
+/// @type {Struct.ShipWeaponInventory}
+ship_weapon_inventory = new ShipWeaponInventory();
 flagship = 0;
 
 // Vehicle Init
@@ -105,7 +105,6 @@ if (instance_exists(obj_creation)) {
 
 if (global.load == -1) {
     scr_initialize_custom();
-    initialise_ship_weapon_inventory();
 }
 
 #region save/load serialization
@@ -146,7 +145,7 @@ serialize = function() {
     for (var i = 0; i < array_length(ship_data); i++) {
         array_push(_ship_data, ship_data[i].to_data());
     }
-    var _ship_weapon_inventory = variable_clone(ship_weapon_inventory);
+    var _ship_weapon_inventory = ship_weapon_inventory.to_data();
 
     var save_data = {
         obj: object_get_name(object_index),
@@ -397,9 +396,9 @@ deserialize = function(save_data) {
     }
 
     if (struct_exists(save_data, "ship_weapon_inventory")) {
-        ship_weapon_inventory = variable_clone(save_data.ship_weapon_inventory);
+        ship_weapon_inventory = new ShipWeaponInventory(save_data.ship_weapon_inventory);
     } else {
-        initialise_ship_weapon_inventory();
+        ship_weapon_inventory = new ShipWeaponInventory();
     }
 
     var _marine_structs = save_data[$ "marine_structs"];

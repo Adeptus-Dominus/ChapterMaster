@@ -249,7 +249,7 @@ function fleet_select_surface() {
 
 function setup_weapon_selection_equip() {
     var _slot = obj_controller.fleet_temps.wep_change_slot;
-    obj_controller.fleet_temps.weapon_options = ship_weapon_inventory_list(_slot.slot_size);
+    obj_controller.fleet_temps.weapon_options = obj_ini.ship_weapon_inventory.weapons_for_slot(_slot.slot_size);
 }
 
 /// @self Asset.GMObject.obj_controller
@@ -339,7 +339,7 @@ function scr_fleet_advisor() {
             }
             for (var i = 0; i < array_length(_options); i++) {
                 var _option_y = _yy + 95 + (i * 34);
-                var _option_label = $"{_options[i]} ({ship_weapon_inventory_count(_options[i])})";
+                var _option_label = $"{_options[i]} ({obj_ini.ship_weapon_inventory.get(_options[i])})";
                 var _option_rect = draw_unit_buttons([_xx + 20, _option_y, _xx + 300, _option_y + 28], _option_label, [1, 1], c_gray, fa_left);
                 if (point_and_click(_option_rect) && obj_controller.fleet_temps.view_ship > -1) {
                     var _ship = fetch_ship(obj_controller.fleet_temps.view_ship);

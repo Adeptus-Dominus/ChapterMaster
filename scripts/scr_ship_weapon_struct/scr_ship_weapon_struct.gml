@@ -274,88 +274,85 @@ function add_weapon_to_ship(_weapon_name, _override_data = {}) {
 }
 
 /// @desc Spare weapons available to the chapter. These are used when re-equipping docked ships.
-/// @returns {Struct}
-function default_ship_weapon_inventory() {
-    return {
-        "Macro Cannon": 12,
-        "Weapons Battery": 4,
-        "Light Weapons Battery": 4,
-        "Torpedoes": 4,
-        "Bombardment Cannons": 2,
-        "Macro Bombardment Cannons": 1,
-        "Lance Battery": 2,
-        "Plasma Cannon": 1,
-        "Nova Cannon": 1,
-        "Thunderhawk Launch Bays": 1,
+/// @param {Struct|Array|Undefined} _data Saved counts, an initial key array, or undefined for the default stock.
+function ShipWeaponInventory(_data = undefined) : CountingMap() constructor {
+    if (is_undefined(_data)) {
+        add("Macro Cannon", 12);
+        add("Weapons Battery", 4);
+        add("Light Weapons Battery", 4);
+        add("Torpedoes", 4);
+        add("Bombardment Cannons", 2);
+        add("Macro Bombardment Cannons", 1);
+        add("Lance Battery", 2);
+        add("Plasma Cannon", 1);
+        add("Nova Cannon", 1);
+        add("Thunderhawk Launch Bays", 1);
+    } else if (is_array(_data)) {
+        add_all(_data);
+    } else if (is_struct(_data)) {
+        var _names = struct_get_names(_data);
+        for (var i = 0; i < array_length(_names); i++) {
+            var _weapon_name = _names[i];
+            var _count = _data[$ _weapon_name];
+            if (_count > 0) {
+                add(_weapon_name, _count);
+            }
+        }
+    }
+
+    /// @param {String} _key
+    /// @param {Real} _count
+    /// @returns {Bool}
+    static has = function(_key, _count = 1) {
+        return get(_key) >= _count;
     };
-}
 
-function initialise_ship_weapon_inventory() {
-    obj_ini.ship_weapon_inventory = default_ship_weapon_inventory();
-}
-
-/// @param {String} weapon_name
-/// @returns {Real}
-function ship_weapon_inventory_count(weapon_name) {
-    if (!struct_exists(obj_ini.ship_weapon_inventory, weapon_name)) {
-        return 0;
-    }
-    return obj_ini.ship_weapon_inventory[$ weapon_name];
-}
-
-/// @param {String} weapon_name
-/// @param {Real} count
-function ship_weapon_inventory_add(weapon_name, count = 1) {
-    obj_ini.ship_weapon_inventory[$ weapon_name] = ship_weapon_inventory_count(weapon_name) + count;
-}
-
-/// @param {String} weapon_name
-/// @param {Real} count
-/// @returns {Bool}
-function ship_weapon_inventory_has(weapon_name, count = 1) {
-    return ship_weapon_inventory_count(weapon_name) >= count;
-}
-
-/// @param {String} weapon_name
-/// @param {Real} count
-/// @returns {Bool}
-function ship_weapon_inventory_remove(weapon_name, count = 1) {
-    var _current = ship_weapon_inventory_count(weapon_name);
-    if (_current < count) {
-        return false;
-    }
-    obj_ini.ship_weapon_inventory[$ weapon_name] = _current - count;
-    return true;
-}
-
-/// @param {String} weapon_name
-/// @returns {Real}
-function ship_weapon_inventory_weapon_size(weapon_name) {
-    if (struct_exists(global.ship_weapons_stats, weapon_name)) {
-        var _weapon_data = global.ship_weapons_stats[$ weapon_name];
-        if (struct_exists(_weapon_data, "size")) {
-            return _weapon_data.size;
+    /// @desc Removes a number of weapons without deleting the whole entry.
+    /// @param {String} _key
+    /// @param {Real} _count
+    /// @returns {Bool}
+    static take = function(_key, _count = 1) {
+        if (!has(_key, _count)) {
+            return false;
         }
-    }
-    return global.ship_weapon_defaults.size;
-}
+        add(_key, -_count);
+        return true;
+    };
 
-/// @param {Real} slot_size
-/// @returns {Array<String>}
-function ship_weapon_inventory_list(slot_size = 99) {
-    var _weapon_names = struct_get_names(obj_ini.ship_weapon_inventory);
-    var _available = [];
-    for (var i = 0; i < array_length(_weapon_names); i++) {
-        var _weapon_name = _weapon_names[i];
-        if (ship_weapon_inventory_count(_weapon_name) <= 0) {
-            continue;
+    /// @param {String} _key
+    /// @returns {Real}
+    static weapon_size = function(_key) {
+        if (struct_exists(global.ship_weapons_stats, _key)) {
+            var _weapon_data = global.ship_weapons_stats[$ _key];
+            if (struct_exists(_weapon_data, "size")) {
+                return _weapon_data.size;
+            }
         }
-        if (ship_weapon_inventory_weapon_size(_weapon_name) > slot_size) {
-            continue;
+        return global.ship_weapon_defaults.size;
+    };
+
+    /// @param {Real} _slot_size
+    /// @returns {Array<String>}
+    static weapons_for_slot = function(_slot_size = 99) {
+        var _keys = keys();
+        var _available = [];
+        for (var i = 0; i < array_length(_keys); i++) {
+            var _key = _keys[i];
+            if (get(_key) <= 0) {
+                continue;
+            }
+            if (weapon_size(_key) > _slot_size) {
+                continue;
+            }
+            array_push(_available, _key);
         }
-        array_push(_available, _weapon_name);
-    }
-    return _available;
+        return _available;
+    };
+
+    /// @returns {Struct}
+    static to_data = function() {
+        return variable_clone(map);
+    };
 }
 
 /// @desc Applies damage from a projectile or melee weapon to a ship instance.
