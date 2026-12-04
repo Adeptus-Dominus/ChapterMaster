@@ -1,4 +1,4 @@
-if ((hp < maxhp) && (ship_id != 0)) {
+if (hp < maxhp) {
     obj_fleet.ships_damaged += 1;
     var _ship = fetch_ship(ship_id);
     _ship.hp = hp;
