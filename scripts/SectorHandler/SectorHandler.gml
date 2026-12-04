@@ -16,7 +16,11 @@ function SectorHandler() constructor {
         imperial_worth_mod : 2,
         population_start_large :  false,
         base_aspirant_recruit_chance : 15,
-        imperial_navy_start_fleet_weighting : 0
+        imperial_navy_start_fleet_weighting : 0,
+        "income_home" : 0,
+        "income_trade_network" : 0,
+        "income_tribute" : 0,
+        "income_fleet_trade" : 0
     }
     var _defaults = planet_data_defaults;
     for (var i = 0; i < array_length(planet_type_names); i++){

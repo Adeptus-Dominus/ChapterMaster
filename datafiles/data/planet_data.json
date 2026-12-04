@@ -10,6 +10,11 @@
 //  "base_aspirant_recruit_chance" : flat points added to the local apothecary points when screening recruits on this planet. find_recruit_success_chance divides (this + apothecary points) by the disposition/recruit-cost difficulty value (roughly 2000-3000), and that ratio is used as the probability of producing an aspirant that month (shown as a percentage in the UI). Raising it increases the recruit chance; lowering it decreases it. Values are points, not percentages; 15-30 is the normal range.
 //  "imperial_navy_start_fleet_weighting" : score added for each planet of this type when the starting Imperial navy picks systems for its opening fleets. A system's planet weights are summed in two passes: the first totals the first 4 planet slots and requires 4 or more, then if more navy fleets are still needed the second totals all planets and requires 3 or more. Higher values make a system more likely to receive a starting navy fleet. Default is 0.
 //  "nearness_to_star" : ordering weight used to sort planet slots from closest to farthest from the star. Lower values are closer. Dead worlds store a base of 1.5 and the code adds (planet_index - 1), so Dead planets get progressively farther out. Feudal and Shrine store two values and one is picked at random. Forge, Daemon and Craftworld use 99 to preserve their old last-place ordering.
+//  "income_home" : requisition generated per planet of this type in a nearby system (distance 10 to 180 from the player base). Only used by homeworld chapters. 0 means the type never generates nearby trade income.
+//  "income_trade_network" : requisition generated per planet of this type in a warp-connected system farther than 180 from the player base. Only used by homeworld chapters. 0 means the type never generates trade network income.
+//  "income_tribute" : requisition generated per planet of this type with player disposition 100 or higher, excluding the player base system. This is the planet tithe. 0 means the type never pays a tithe.
+//  "income_fleet_trade" : requisition generated per ship for each planet of this type in the system a player fleet is orbiting, if the planet is owned by the Imperium or Mechanicus. The value is multiplied by each ship count (Capital Ships, Frigates, Escorts) and halved for homeworld chapters. 0 means the type never generates fleet trade income.
+//  All income values are flat requisition amounts per planet, or per ship for fleet trade. They are not percentages or multipliers. Missing income fields should always be written as 0.
 {
     "Dead" :{
         "min_start_population":0,
@@ -22,7 +27,11 @@
         "imperial_worth_mod" : 0,
         "base_aspirant_recruit_chance" : 0,
         "imperial_navy_start_fleet_weighting" : 0,
-        "nearness_to_star" : 1.5
+        "nearness_to_star" : 1.5,
+        "income_home" : 0,
+        "income_trade_network" : 0,
+        "income_tribute" : 0,
+        "income_fleet_trade" : 0
     },
     "Daemon" :{
         "min_start_population":0,
@@ -35,7 +44,11 @@
         "imperial_worth_mod" : 0,
         "base_aspirant_recruit_chance" : 0,
         "imperial_navy_start_fleet_weighting" : 0,
-        "nearness_to_star" : 99
+        "nearness_to_star" : 99,
+        "income_home" : 0,
+        "income_trade_network" : 0,
+        "income_tribute" : 0,
+        "income_fleet_trade" : 0
     },
     "Lava": {
         "min_start_population": 500,
@@ -48,7 +61,11 @@
         "imperial_worth_mod" : 2,
         "base_aspirant_recruit_chance" : 15,
         "imperial_navy_start_fleet_weighting" : 0,
-        "nearness_to_star" : 1
+        "nearness_to_star" : 1,
+        "income_home" : 0,
+        "income_trade_network" : 0,
+        "income_tribute" : 1,
+        "income_fleet_trade" : 0
     },
     "Desert": {
         "min_start_population": 100000000,
@@ -61,7 +78,11 @@
         "imperial_worth_mod" : 2,
         "base_aspirant_recruit_chance" : 15,
         "imperial_navy_start_fleet_weighting" : 0,
-        "nearness_to_star" : 2
+        "nearness_to_star" : 2,
+        "income_home" : 1,
+        "income_trade_network" : 1,
+        "income_tribute" : 3,
+        "income_fleet_trade" : 2
     },
     "Hive": {
         "min_start_population": 50,
@@ -75,7 +96,11 @@
         "imperial_worth_mod" : 7,
         "base_aspirant_recruit_chance" : 30,
         "imperial_navy_start_fleet_weighting" : 3,
-        "nearness_to_star" : 3
+        "nearness_to_star" : 3,
+        "income_home" : 2,
+        "income_trade_network" : 2,
+        "income_tribute" : 4,
+        "income_fleet_trade" : 4
     },
     "Agri": {
         "min_start_population": 500000,
@@ -89,7 +114,11 @@
         "imperial_worth_mod" : 5,
         "base_aspirant_recruit_chance" : 15,
         "imperial_navy_start_fleet_weighting" : 0,
-        "nearness_to_star" : 5
+        "nearness_to_star" : 5,
+        "income_home" : 3,
+        "income_trade_network" : 3,
+        "income_tribute" : 1,
+        "income_fleet_trade" : 0
     },
     "Temperate": {
         "min_start_population": 2,
@@ -103,7 +132,11 @@
         "imperial_worth_mod" : 4,
         "base_aspirant_recruit_chance" : 20,
         "imperial_navy_start_fleet_weighting" : 1,
-        "nearness_to_star" : 6
+        "nearness_to_star" : 6,
+        "income_home" : 1,
+        "income_trade_network" : 1,
+        "income_tribute" : 3,
+        "income_fleet_trade" : 2
     },
     "Shrine": {
         "min_start_population": 3,
@@ -117,7 +150,11 @@
         "imperial_worth_mod" : 5,
         "base_aspirant_recruit_chance" : 15,
         "imperial_navy_start_fleet_weighting" : 1,
-        "nearness_to_star" : [5.6, 6.6]
+        "nearness_to_star" : [5.6, 6.6],
+        "income_home" : 1,
+        "income_trade_network" : 1,
+        "income_tribute" : 1,
+        "income_fleet_trade" : 0
     },
     "Ice": {
         "min_start_population": 6500000,
@@ -130,7 +167,11 @@
         "imperial_worth_mod" : 1,
         "base_aspirant_recruit_chance" : 15,
         "imperial_navy_start_fleet_weighting" : 0,
-        "nearness_to_star" : 7
+        "nearness_to_star" : 7,
+        "income_home" : 0,
+        "income_trade_network" : 0,
+        "income_tribute" : 0,
+        "income_fleet_trade" : 0
     },
     "Feudal": {
         "min_start_population": 200000000,
@@ -144,7 +185,11 @@
         "imperial_worth_mod" : 2,
         "base_aspirant_recruit_chance" : 20,
         "imperial_navy_start_fleet_weighting" : 0,
-        "nearness_to_star" : [5.5, 6.5]
+        "nearness_to_star" : [5.5, 6.5],
+        "income_home" : 1,
+        "income_trade_network" : 1,
+        "income_tribute" : 2,
+        "income_fleet_trade" : 0
     },
     "Forge": {
         "min_start_population": 4,
@@ -161,7 +206,7 @@
         "nearness_to_star" : 99,
         "income_home" : 6,
         "income_trade_network" : 6,
-        "income_tribute" : 3,
+        "income_tribute" : 4,
         "income_fleet_trade" : 4
     },
     "Death": {
@@ -175,7 +220,11 @@
         "imperial_worth_mod" : 2,
         "base_aspirant_recruit_chance" : 15,
         "imperial_navy_start_fleet_weighting" : 0,
-        "nearness_to_star" : 4
+        "nearness_to_star" : 4,
+        "income_home" : 0,
+        "income_trade_network" : 0,
+        "income_tribute" : 0,
+        "income_fleet_trade" : 0
     },
     "Craftworld": {
         "min_start_population": 150000,
@@ -188,6 +237,10 @@
         "imperial_worth_mod" : 0,
         "base_aspirant_recruit_chance" : 0,
         "imperial_navy_start_fleet_weighting" : 0,
-        "nearness_to_star" : 99
+        "nearness_to_star" : 99,
+        "income_home" : 0,
+        "income_trade_network" : 0,
+        "income_tribute" : 0,
+        "income_fleet_trade" : 0
     }
 }
