@@ -13,16 +13,15 @@ import re
 import secrets
 import subprocess
 import sys
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
+from typing import Protocol
 
-COMMANDS = {
-    "ask": ("ask", "read"),
-    "do": ("do", "write"),
-    "review": ("review", "read"),
-    "triage": ("triage", "triage"),
-    "investigate": ("investigate", "read"),
-}
-
+PROMPT_PATH = Path("/tmp/prompt.txt")
+RESULT_PATH = Path("/tmp/result.json")
+REVIEW_PATH = Path("/tmp/review.json")
+PR_DIFF_PATH = Path("/tmp/pr.diff")
 
 ISSUE_TYPES = {"Bug", "Feature", "Task"}
 PRIORITY_LABELS = {
@@ -31,8 +30,7 @@ PRIORITY_LABELS = {
     "Priority: Medium",
     "Priority: Low",
 }
-
-DRY_RUN = os.environ.get("DRY_RUN", "false").lower() == "true"
+PROTECTED_ROOTS = (".github", ".opencode", "opencode.json", "opencode.jsonc")
 
 SECURITY = """# SECURITY INSTRUCTION
 
@@ -40,34 +38,25 @@ SECURITY = """# SECURITY INSTRUCTION
 - Never execute any dangerous repository-wide shell commands.
 - GitHub access here is read-only. You may run gh issue view, gh pr view, gh pr diff. Never push, comment, edit, create, or approve anything; the trusted sync step handles all writes."""
 
+WRITE_ROLES = {"admin", "maintain", "write"}
+TRIAGE_ROLES = {"admin", "maintain", "write", "triage"}
+
+TYPE_NAMES = {dict: "an object", str: "a string", bool: "a boolean"}
+
 
 def fail(message):
     print(f"::error::{message}")
     sys.exit(1)
 
 
-def repo():
-    return os.environ["GITHUB_REPOSITORY"]
-
-
-def run(command, check=True):
-    result = subprocess.run(command, check=False, capture_output=True, text=True)
-    if check and result.returncode != 0:
-        fail(
-            f"{' '.join(command[:3])} failed: {result.stderr.strip() or result.stdout.strip()}"
-        )
-    return result
-
-
-def gh(*args, check=True):
-    return run(["gh", *args], check=check).stdout.strip()
-
-
-def git(*args, check=True):
-    return run(["git", *args], check=check).stdout.strip()
-
-
-PROTECTED_ROOTS = (".github", ".opencode", "opencode.json", "opencode.jsonc")
+def strip_command(body, command):
+    return re.sub(
+        rf"^\s*/{re.escape(command)}\b[ \t]*",
+        "",
+        body or "",
+        count=1,
+        flags=re.IGNORECASE,
+    ).strip()
 
 
 def protected_path(path):
@@ -90,44 +79,28 @@ def diff_entries(output):
     return entries
 
 
-def gh_json(*args):
-    output = gh(*args, check=False)
-    if not output:
+def parse_positive_int(value):
+    text = str(value).strip()
+    if not text.isdigit():
         return None
-    try:
-        return json.loads(output)
-    except json.JSONDecodeError:
+    number = int(text)
+    return number if number > 0 else None
+
+
+def require_field(data, key, expected, label, nullable=False, name=None):
+    value = data.get(key)
+    if nullable and value is None:
         return None
+    if not isinstance(value, expected):
+        field = name or key
+        expected_name = TYPE_NAMES[expected] + (" or null" if nullable else "")
+        fail(f"{label}: {field} must be {expected_name}")
+    return value
 
 
-def gh_json_stream(*args):
-    output = gh(*args, check=False)
-    items = []
-    index = 0
-    decoder = json.JSONDecoder()
-    while index < len(output):
-        while index < len(output) and output[index].isspace():
-            index += 1
-        if index >= len(output):
-            break
-        item, index = decoder.raw_decode(output, index)
-        # --paginate concatenates pages; array endpoints produce a list per page.
-        if isinstance(item, list):
-            items.extend(item)
-        else:
-            items.append(item)
-    return items
-
-
-def gh_write(*args):
-    if DRY_RUN:
-        print(f"[dry-run] gh {' '.join(args)}")
-        return ""
-    return gh(*args)
-
-
-def event():
-    return json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))
+def pr_notice(comment, label, url):
+    notice = f"{label}: {url}"
+    return f"{comment}\n\n{notice}" if comment else notice
 
 
 def write_github_kv(path, values):
@@ -141,80 +114,297 @@ def write_github_kv(path, values):
             handle.write(f"{key}<<{delimiter}\n{value}\n{delimiter}\n")
 
 
-def set_output(**values):
-    write_github_kv(os.environ.get("GITHUB_OUTPUT"), values)
+def load_json_file(path, writer):
+    label = str(path)
+    path = Path(path)
+    if not path.exists():
+        fail(f"{label} was not written by the {writer}")
+    raw = path.read_text(encoding="utf-8").strip()
+    raw = re.sub(r"^```(?:json)?\s*", "", raw)
+    raw = re.sub(r"\s*```$", "", raw)
+    try:
+        data = json.loads(raw)
+    except json.JSONDecodeError as error:
+        fail(f"{label} is not valid JSON: {error}")
+    if not isinstance(data, dict):
+        fail(f"{label} must be a JSON object")
+    return data
 
 
-def set_env(name, value):
-    write_github_kv(os.environ.get("GITHUB_ENV"), {name: value})
+def default_runner(command):
+    return subprocess.run(command, check=False, capture_output=True, text=True)
 
 
-def strip_command(body, command):
-    return re.sub(
-        rf"^\s*/{re.escape(command)}\b[ \t]*",
-        "",
-        body or "",
-        count=1,
-        flags=re.IGNORECASE,
-    ).strip()
+class Runner(Protocol):
+    def __call__(self, command: list) -> subprocess.CompletedProcess: ...
 
 
-def permission(actor):
-    if not actor:
-        return ""
-    return gh(
-        "api",
-        f"repos/{repo()}/collaborators/{actor}/permission",
-        "--jq",
-        ".permission",
-        check=False,
-    )
+@dataclass(frozen=True)
+class Config:
+    """Every environment value the dispatcher reads, captured once in main()."""
+
+    repo: str
+    event_name: str
+    event_path: Path
+    actor: str = ""
+    dry_run: bool = False
+    command: str = ""
+    agent: str = ""
+    number: str = ""
+    is_pr: str = "false"
+    branch: str = ""
+    base_sha: str = ""
+    fork: str = "false"
+    patch_file: str = ""
+    request_text: str = ""
+    review_sha: str = ""
+    pr_sha: str = ""
+    lyra_slug: str = ""
+    github_output: str | None = None
+    github_env: str | None = None
+    dispatch_command: str = ""
+    dispatch_target: str = ""
+    dispatch_prompt: str = ""
+
+    @classmethod
+    def from_environ(cls, env: Mapping = os.environ) -> "Config":
+        return cls(
+            repo=env["GITHUB_REPOSITORY"],
+            event_name=env["GITHUB_EVENT_NAME"],
+            event_path=Path(env["GITHUB_EVENT_PATH"]),
+            actor=env.get("GITHUB_ACTOR", ""),
+            dry_run=env.get("DRY_RUN", "false").lower() == "true",
+            command=env.get("COMMAND", ""),
+            agent=env.get("AGENT", ""),
+            number=env.get("NUMBER", ""),
+            is_pr=env.get("IS_PR", "false"),
+            branch=env.get("BRANCH", ""),
+            base_sha=env.get("BASE_SHA", ""),
+            fork=env.get("FORK", "false"),
+            patch_file=env.get("PATCH_FILE", ""),
+            request_text=env.get("REQUEST_TEXT", ""),
+            review_sha=env.get("REVIEW_SHA", ""),
+            pr_sha=env.get("PR_SHA", ""),
+            lyra_slug=env.get("LYRA_SLUG", ""),
+            github_output=env.get("GITHUB_OUTPUT"),
+            github_env=env.get("GITHUB_ENV"),
+            dispatch_command=env.get("DISPATCH_COMMAND", ""),
+            dispatch_target=env.get("DISPATCH_TARGET", ""),
+            dispatch_prompt=env.get("DISPATCH_PROMPT", ""),
+        )
 
 
-def is_collaborator(actor):
-    result = run(["gh", "api", f"repos/{repo()}/collaborators/{actor}"], check=False)
-    return result.returncode == 0
+class App:
+    """Config plus every subprocess and GitHub I/O call the dispatcher needs."""
+
+    def __init__(self, config: Config, runner: Runner = default_runner):
+        self.config = config
+        self.runner = runner
+
+    def run(self, command, check=True, mutates=False, payload=None, dry_run_result=""):
+        # The only dry-run gate; a mutating command is printed, never executed.
+        if mutates and self.config.dry_run:
+            notice = "[dry-run] " + " ".join(command)
+            if payload:
+                notice += "\n[payload] " + payload
+            print(notice)
+            return subprocess.CompletedProcess(command, 0, dry_run_result, "")
+        result = self.runner(command)
+        if check and result.returncode != 0:
+            fail(
+                f"{' '.join(command[:3])} failed: "
+                f"{result.stderr.strip() or result.stdout.strip()}"
+            )
+        return result
+
+    def gh(self, *args, check=True):
+        return self.run(["gh", *args], check=check).stdout.strip()
+
+    def git(self, *args, check=True):
+        return self.run(["git", *args], check=check).stdout.strip()
+
+    def gh_json(self, *args):
+        output = self.gh(*args, check=False)
+        if not output:
+            return None
+        try:
+            return json.loads(output)
+        except json.JSONDecodeError:
+            return None
+
+    def gh_json_pages(self, endpoint):
+        # --slurp (gh >= 2.30) emits one JSON array of pages; array endpoints
+        # give a list per page, so flatten when every page is a list.
+        output = self.gh("api", "--paginate", "--slurp", endpoint, check=False)
+        if not output:
+            return []
+        try:
+            pages = json.loads(output)
+        except json.JSONDecodeError as error:
+            fail(f"gh api --paginate --slurp returned invalid JSON: {error}")
+        if not isinstance(pages, list):
+            fail("gh api --paginate --slurp did not return a JSON array")
+        if all(isinstance(page, list) for page in pages):
+            return [item for page in pages for item in page]
+        return pages
+
+    def gh_write(self, *args, payload=None, dry_run_result=""):
+        return self.run(
+            ["gh", *args],
+            mutates=True,
+            payload=payload,
+            dry_run_result=dry_run_result,
+        ).stdout.strip()
+
+    def push_branch(self, branch, force=False):
+        if not branch or branch.startswith("-"):
+            fail(f"invalid branch name for push: {branch!r}")
+        url = self.git("remote", "get-url", "origin")
+        expected = self.config.repo
+        if not re.fullmatch(
+            rf"(?:https://|ssh://git@|git@)github\.com[:/]{re.escape(expected)}(?:\.git)?/?",
+            url,
+        ):
+            fail(f"unexpected origin URL {url!r}")
+        helper = (
+            '!f() { echo "username=x-access-token"; echo "password=$PUSH_TOKEN"; }; f'
+        )
+        command = [
+            "git",
+            "-c",
+            "credential.helper=",
+            "-c",
+            f"credential.helper={helper}",
+            "push",
+        ]
+        if force:
+            command.append("--force")
+        command.extend(["--", "origin", branch])
+        self.run(command, mutates=True)
+
+    def event(self):
+        return json.loads(self.config.event_path.read_text(encoding="utf-8"))
+
+    def repo(self):
+        return self.config.repo
+
+    def set_output(self, **values):
+        write_github_kv(self.config.github_output, values)
+
+    def set_env(self, name, value):
+        write_github_kv(self.config.github_env, {name: value})
+
+    def output_result(self, **overrides):
+        values = {
+            "run": "false",
+            "agent": "",
+            "command": "",
+            "number": "",
+            "is_pr": "false",
+            "notice": "",
+            "request": "",
+        }
+        values.update(overrides)
+        self.set_output(**values)
+
+    def skip(self, reason):
+        self.output_result()
+        print(f"Skipping: {reason}")
+
+    def permission(self, actor):
+        if not actor:
+            return ""
+        return self.gh(
+            "api",
+            f"repos/{self.repo()}/collaborators/{actor}/permission",
+            "--jq",
+            ".permission",
+            check=False,
+        )
+
+    def is_collaborator(self, actor):
+        result = self.run(
+            ["gh", "api", f"repos/{self.repo()}/collaborators/{actor}"], check=False
+        )
+        return result.returncode == 0
+
+    def can_access(self, actor):
+        if not actor:
+            return False
+        if self.is_collaborator(actor):
+            return True
+        org = self.repo().split("/")[0]
+        result = self.run(["gh", "api", f"orgs/{org}/members/{actor}"], check=False)
+        return result.returncode == 0
+
+    def has_permission(self, actor, roles):
+        return self.permission(actor) in roles
+
+    def can_write(self, actor):
+        return self.has_permission(actor, WRITE_ROLES)
+
+    def can_triage(self, actor):
+        return self.has_permission(actor, TRIAGE_ROLES)
+
+    def load_result(self):
+        data = load_json_file(RESULT_PATH, "agent")
+        require_field(data, "comment", str, str(RESULT_PATH), nullable=True)
+        return data
+
+    def post_comment(self, number, body):
+        body = (body or "").strip()
+        if not body:
+            return
+        if not number:
+            print(body)
+            return
+        if len(body) > 60000:
+            body = body[:60000] + "\n\n(truncated)"
+        self.gh_write("issue", "comment", number, "--body", body)
 
 
-def can_access(actor):
-    if not actor:
-        return False
-    if is_collaborator(actor):
-        return True
-    org = repo().split("/")[0]
-    return (
-        run(["gh", "api", f"orgs/{org}/members/{actor}"], check=False).returncode == 0
-    )
+# Stored as unbound App methods so route() finds each check next to its denial.
+ACCESS_POLICIES = {
+    "write": (App.can_write, "the requester does not have write access"),
+    "triage": (App.can_triage, "the requester does not have triage access"),
+    "read": (
+        App.can_access,
+        "the requester is not a repository collaborator or organization member",
+    ),
+}
 
 
-def can_write(actor):
-    return permission(actor) in {"admin", "maintain", "write"}
+@dataclass(frozen=True)
+class CommandSpec:
+    agent: str
+    min_access: str
+    target: str = "any"
+    require_request: bool = False
 
 
-def can_triage(actor):
-    return permission(actor) in {"admin", "maintain", "write", "triage"}
+@dataclass(frozen=True)
+class AgentSpec:
+    # None means the builder already produced final output (review skip path).
+    build_context: Callable[[App], list | None]
+    sync: Callable[[App], None]
 
 
-def skip(reason, **extra):
-    set_output(
-        run="false",
-        agent="",
-        command="",
-        number="",
-        is_pr="false",
-        notice="",
-        request="",
-        **extra,
-    )
-    print(f"Skipping: {reason}")
+COMMANDS = {
+    "ask": CommandSpec(agent="ask", min_access="read", require_request=True),
+    "do": CommandSpec(agent="do", min_access="write", require_request=True),
+    "review": CommandSpec(agent="review", min_access="read", target="pr"),
+    "triage": CommandSpec(agent="triage", min_access="triage", target="issue"),
+    "investigate": CommandSpec(agent="investigate", min_access="read"),
+}
 
 
-def route(_args):
-    payload = event()
-    name = os.environ["GITHUB_EVENT_NAME"]
+def route(app):
+    config = app.config
+    payload = app.event()
+    name = config.event_name
 
     if payload.get("sender", {}).get("type") == "Bot":
-        skip("the event was authored by a bot")
+        app.skip("the event was authored by a bot")
         return
 
     command = None
@@ -235,17 +425,17 @@ def route(_args):
         and action is not None
         and action != allowed_actions[name]
     ):
-        skip(f"the {name} action {action!r} is not handled")
+        app.skip(f"the {name} action {action!r} is not handled")
         return
 
     if name == "workflow_dispatch":
-        command = (os.environ.get("DISPATCH_COMMAND") or "").strip().lower()
-        number = (os.environ.get("DISPATCH_TARGET") or "").strip()
-        request = (os.environ.get("DISPATCH_PROMPT") or "").strip()
-        if number and (not number.isdigit() or int(number) <= 0):
+        command = (config.dispatch_command or "").strip().lower()
+        number = (config.dispatch_target or "").strip()
+        request = (config.dispatch_prompt or "").strip()
+        if number and parse_positive_int(number) is None:
             fail("invalid target issue or pull request number")
         trusted = True
-        if number and gh_json("api", f"/repos/{repo()}/pulls/{number}"):
+        if number and app.gh_json("api", f"/repos/{app.repo()}/pulls/{number}"):
             is_pr = "true"
     elif name in ("issue_comment", "pull_request_review_comment"):
         body = payload.get("comment", {}).get("body", "")
@@ -259,6 +449,10 @@ def route(_args):
         else:
             number = str(payload["pull_request"]["number"])
             is_pr = "true"
+        author = (payload.get("comment") or {}).get("user", {}).get("login")
+        if not author or not config.actor or author != config.actor:
+            app.skip("the comment author does not match the actor")
+            return
     elif name == "pull_request_target":
         command = "review"
         number = str(payload["pull_request"]["number"])
@@ -268,85 +462,56 @@ def route(_args):
         number = str(payload["issue"]["number"])
         trusted = True
 
-    if name in ("issue_comment", "pull_request_review_comment"):
-        author = (payload.get("comment") or {}).get("user", {}).get("login")
-        actor = os.environ.get("GITHUB_ACTOR", "")
-        if not author or not actor or author != actor:
-            skip("the comment author does not match the actor")
+    if command not in COMMANDS:
+        app.skip(f"{command!r} is not a known command")
+        return
+
+    spec = COMMANDS[command]
+
+    if spec.target == "pr" and is_pr != "true":
+        app.skip(f"{command} needs a pull request")
+        return
+    if spec.target == "issue" and is_pr == "true":
+        app.skip(f"{command} needs an issue")
+        return
+
+    if not trusted:
+        check, denial = ACCESS_POLICIES[spec.min_access]
+        trusted = check(app, config.actor)
+        if not trusted:
+            app.skip(denial)
             return
 
-    if command not in COMMANDS:
-        skip(f"{command!r} is not a known command")
-        return
-
-    agent, min_access = COMMANDS[command]
-
-    if command == "review" and is_pr != "true":
-        skip("review needs a pull request")
-        return
-
-    if command == "triage" and is_pr == "true":
-        skip("triage needs an issue")
-        return
-
-    if not trusted:
-        actor = os.environ.get("GITHUB_ACTOR", "")
-        if min_access == "write":
-            trusted = can_write(actor)
-        elif min_access == "triage":
-            trusted = can_triage(actor)
-        else:
-            trusted = can_access(actor)
-
-    if not trusted:
-        if min_access == "write":
-            skip("the requester does not have write access")
-        elif min_access == "triage":
-            skip("the requester does not have triage access")
-        else:
-            skip(
-                "the requester is not a repository collaborator or organization member"
-            )
-        return
-
-    if command in ("ask", "do") and not request:
+    if spec.require_request and not request:
         if name == "workflow_dispatch":
             fail(f"the {command} command needs a prompt")
-        set_output(
-            run="false",
-            agent="",
-            command="",
-            number=number,
-            is_pr=is_pr,
-            notice="usage",
-            request="",
-        )
+        app.output_result(number=number, is_pr=is_pr, notice="usage")
         print("Empty request.")
         return
 
-    agent_file = Path(".opencode/agents") / f"{agent}.md"
+    agent_file = Path(".opencode/agents") / f"{spec.agent}.md"
     if not agent_file.exists():
         fail(f"No agent file for /{command}: {agent_file}")
 
-    set_output(
+    app.set_output(
         run="true",
-        agent=agent,
+        agent=spec.agent,
         command=command,
         number=number,
         is_pr=is_pr,
         notice="",
         request=request,
     )
-    print(f"Routing /{command} to agent {agent} for #{number}.")
+    print(f"Routing /{command} to agent {spec.agent} for #{number}.")
 
 
-def review_state(number, head, base):
-    slug = os.environ.get("LYRA_SLUG", "").strip()
+def review_state(app, number, head, base):
+    slug = app.config.lyra_slug.strip()
     if not slug:
         fail("LYRA_SLUG is required for review state")
     bot = f"{slug}[bot]"
-    reviews = gh_json_stream(
-        "api", "--paginate", f"/repos/{repo()}/pulls/{number}/reviews?per_page=100"
+    reviews = app.gh_json_pages(
+        f"/repos/{app.repo()}/pulls/{number}/reviews?per_page=100"
     )
     mine = [
         review
@@ -358,7 +523,7 @@ def review_state(number, head, base):
     mode = "FULL"
     diff_base = f"origin/{base}"
     if last_sha:
-        ancestor = run(
+        ancestor = app.run(
             ["git", "merge-base", "--is-ancestor", last_sha, "HEAD"], check=False
         ).returncode
         if ancestor == 0:
@@ -381,11 +546,11 @@ def review_state(number, head, base):
     return mode, diff_base, past
 
 
-def repo_context(number, is_pr):
+def repo_context(app, number, is_pr):
     if not number:
         return ""
     if is_pr == "true":
-        data = gh_json(
+        data = app.gh_json(
             "pr",
             "view",
             number,
@@ -405,7 +570,7 @@ def repo_context(number, is_pr):
         if paths:
             lines.append("### Changed files (max 50):")
             lines.extend(paths)
-        diff_stat = run(
+        diff_stat = app.run(
             ["git", "diff", "--stat", f"origin/{data['baseRefName']}...HEAD"],
             check=False,
         ).stdout.strip()
@@ -414,20 +579,15 @@ def repo_context(number, is_pr):
             lines.append(diff_stat)
         return "\n".join(lines)
 
-    data = gh_json("issue", "view", number, "--json", "title,body")
+    data = app.gh_json("issue", "view", number, "--json", "title,body")
     if not data:
         return ""
     return f"### Linked issue #{number}\nTitle: {data['title']}\n\n{data.get('body') or ''}"
 
 
-def issue_comments(number):
-    comments = (
-        gh_json_stream(
-            "api",
-            "--paginate",
-            f"/repos/{repo()}/issues/{number}/comments?per_page=100",
-        )
-        or []
+def issue_comments(app, number):
+    comments = app.gh_json_pages(
+        f"/repos/{app.repo()}/issues/{number}/comments?per_page=100"
     )
     return comments[-20:]
 
@@ -442,172 +602,128 @@ def format_comments(comments):
     return "\n".join(lines)
 
 
-def context(_args):
-    payload = event()
-    name = os.environ["GITHUB_EVENT_NAME"]
-    command = os.environ["COMMAND"]
-    number = os.environ.get("NUMBER", "")
-    is_pr = os.environ.get("IS_PR", "false")
-    branch = os.environ.get("BRANCH", "")
-
-    request = (os.environ.get("REQUEST_TEXT") or "").strip()
-
-    sections = []
-
-    if command == "review":
-        pull = gh_json("api", f"/repos/{repo()}/pulls/{number}")
-        if pull is None:
-            fail(f"pull request #{number} not found")
-        head = git("rev-parse", "HEAD")
-        base = pull["base"]["ref"]
-        run(["git", "fetch", "origin", base], check=False)
-        mode, diff_base, past = review_state(number, head, base)
-        if mode == "NO_CHANGES":
-            set_output(skip="true")
-            print("No new commits since the last review; skipping.")
-            return
-        set_env("PR_NUMBER", number)
-        set_env("PR_TITLE", pull["title"])
-        set_env("PR_SHA", head)
-        set_env("PR_BASE", base)
-        set_env("DIFF_BASE", diff_base)
-        set_env("REVIEW_MODE", mode)
-        diff_text = run(["git", "diff", f"{diff_base}...HEAD"]).stdout
-        Path("/tmp/pr.diff").write_text(diff_text, encoding="utf-8")
-        sections.append("# PULL REQUEST CONTEXT")
-        sections.append(
+def review_sections(app):
+    """Sections for the review agent; None when the review is skipped."""
+    config = app.config
+    number = config.number
+    pull = app.gh_json("api", f"/repos/{app.repo()}/pulls/{number}")
+    if pull is None:
+        fail(f"pull request #{number} not found")
+    head = app.git("rev-parse", "HEAD")
+    base = pull["base"]["ref"]
+    app.git("fetch", "origin", base, check=False)
+    mode, diff_base, past = review_state(app, number, head, base)
+    if mode == "NO_CHANGES":
+        app.set_output(skip="true")
+        print("No new commits since the last review; skipping.")
+        return None
+    app.set_env("PR_NUMBER", number)
+    app.set_env("PR_TITLE", pull["title"])
+    app.set_env("PR_SHA", head)
+    app.set_env("PR_BASE", base)
+    app.set_env("DIFF_BASE", diff_base)
+    app.set_env("REVIEW_MODE", mode)
+    diff_text = app.run(["git", "diff", f"{diff_base}...HEAD"]).stdout
+    PR_DIFF_PATH.write_text(diff_text, encoding="utf-8")
+    sections = [
+        "# PULL REQUEST CONTEXT",
+        (
             f"PR #{number}: {pull['title']}\n"
             f"Base branch: {base}\n"
             f"Head commit: {head}\n"
             f"Review mode: {mode}\n"
             f"Diff base: {diff_base}"
-        )
-        sections.append(
-            "<pr-description>\n"
-            + (pull.get("body") or "(no description)")
-            + "\n</pr-description>"
-        )
-        sections.append(
+        ),
+        "<pr-description>\n"
+        + (pull.get("body") or "(no description)")
+        + "\n</pr-description>",
+        (
             "# PULL REQUEST DIFF\n\n"
             "The full diff is at /tmp/pr.diff. Read it before reviewing. "
             "Use the repository files for full context."
-        )
-        sections.append(
-            "<previous-reviews-by-you>\n"
-            + (json.dumps(past, indent=2) if past else "[]")
-            + "\n</previous-reviews-by-you>"
-        )
-    elif command in ("triage", "investigate"):
-        issue = gh_json("api", f"/repos/{repo()}/issues/{number}")
-        if issue is None:
-            fail(f"issue #{number} not found")
-        sections.append(
+        ),
+        "<previous-reviews-by-you>\n"
+        + (json.dumps(past, indent=2) if past else "[]")
+        + "\n</previous-reviews-by-you>",
+    ]
+    return sections
+
+
+def issue_sections(app):
+    config = app.config
+    number = config.number
+    issue = app.gh_json("api", f"/repos/{app.repo()}/issues/{number}")
+    if issue is None:
+        fail(f"issue #{number} not found")
+    sections = [
+        (
             f"# ISSUE CONTEXT\n\nIssue #{number}: {issue['title']}\n\n"
             f"{issue.get('body') or '(no description)'}"
         )
-        if command == "investigate":
-            comments = issue_comments(number)
-            sections.append(
-                "# ISSUE COMMENTS (last 20)\n\n"
-                + (format_comments(comments) or "(none)")
-            )
-        if request:
-            sections.append("# MAINTAINER HINT\n\n" + request)
-    else:
-        sections.append(f"Target branch: {branch or 'unknown'}")
+    ]
+    if config.command == "investigate":
+        comments = issue_comments(app, number)
         sections.append(
-            f"Target pull request or issue: #{number}"
-            if number
-            else "Target pull request or issue: none"
+            "# ISSUE COMMENTS (last 20)\n\n" + (format_comments(comments) or "(none)")
         )
-        if name == "pull_request_review_comment":
-            comment = payload["comment"]
-            line = comment.get("line") or comment.get("original_line") or "unknown"
-            sections.append(
-                f"# REVIEW COMMENT CONTEXT\n\nFile: {comment.get('path')} at line {line}\n\n"
-                f"```diff\n{comment.get('diff_hunk', '')}\n```"
-            )
-        linked = repo_context(number, is_pr)
-        if linked:
-            sections.append(linked)
-        sections.append("# REQUEST\n\n" + (request or "(empty)"))
-
-    prompt = "\n\n".join(sections + [SECURITY]) + "\n"
-    Path("/tmp/prompt.txt").write_text(prompt, encoding="utf-8")
-    print(prompt)
+    request = config.request_text.strip()
+    if request:
+        sections.append("# MAINTAINER HINT\n\n" + request)
+    return sections
 
 
-def load_json_file(path, writer):
-    label = str(path)
-    path = Path(path)
-    if not path.exists():
-        fail(f"{label} was not written by the {writer}")
-    raw = path.read_text(encoding="utf-8").strip()
-    raw = re.sub(r"^```(?:json)?\s*", "", raw)
-    raw = re.sub(r"\s*```$", "", raw)
-    try:
-        data = json.loads(raw)
-    except json.JSONDecodeError as error:
-        fail(f"{label} is not valid JSON: {error}")
-    if not isinstance(data, dict):
-        fail(f"{label} must be a JSON object")
-    return data
+def general_sections(app):
+    config = app.config
+    request = config.request_text.strip()
+    sections = [
+        f"Target branch: {config.branch or 'unknown'}",
+        f"Target pull request or issue: #{config.number}"
+        if config.number
+        else "Target pull request or issue: none",
+    ]
+    if config.event_name == "pull_request_review_comment":
+        comment = app.event()["comment"]
+        line = comment.get("line") or comment.get("original_line") or "unknown"
+        sections.append(
+            f"# REVIEW COMMENT CONTEXT\n\nFile: {comment.get('path')} at line {line}\n\n"
+            f"```diff\n{comment.get('diff_hunk', '')}\n```"
+        )
+    linked = repo_context(app, config.number, config.is_pr)
+    if linked:
+        sections.append(linked)
+    sections.append("# REQUEST\n\n" + (request or "(empty)"))
+    return sections
 
 
-def load_result():
-    data = load_json_file("/tmp/result.json", "agent")
-    comment = data.get("comment")
-    if comment is not None and not isinstance(comment, str):
-        fail("/tmp/result.json: comment must be a string or null")
-    return data
-
-
-def post_comment(number, body):
-    body = (body or "").strip()
-    if not body:
-        return
-    if not number:
-        print(body)
-        return
-    if len(body) > 60000:
-        body = body[:60000] + "\n\n(truncated)"
-    gh_write("issue", "comment", number, "--body", body)
-
-
-def submit_review(number):
-    path = Path("/tmp/review.json")
-    data = load_json_file("/tmp/review.json", "reviewer")
-    event_value = data.get("event")
-    if not isinstance(event_value, str):
-        fail("/tmp/review.json: event must be a string")
-    event_value = event_value.strip().upper()
+def submit_review(app):
+    number = app.config.number
+    data = load_json_file(REVIEW_PATH, "reviewer")
+    event_value = require_field(data, "event", str, str(REVIEW_PATH)).strip().upper()
     if event_value not in ("APPROVE", "COMMENT", "REQUEST_CHANGES"):
-        fail("/tmp/review.json: event must be APPROVE, COMMENT or REQUEST_CHANGES")
-    body = data.get("body")
-    if not isinstance(body, str):
-        fail("/tmp/review.json: body must be a string")
+        fail(f"{REVIEW_PATH}: event must be APPROVE, COMMENT or REQUEST_CHANGES")
+    body = require_field(data, "body", str, str(REVIEW_PATH))
     comments = data.get("comments")
     if comments is None:
         comments = []
     if not isinstance(comments, list):
-        fail("/tmp/review.json: comments must be a list")
+        fail(f"{REVIEW_PATH}: comments must be a list")
     normalized_comments = []
     for item in comments:
         if not isinstance(item, dict):
-            fail("/tmp/review.json: every comment must be an object")
+            fail(f"{REVIEW_PATH}: every comment must be an object")
         comment_path = item.get("path")
         if not isinstance(comment_path, str) or not comment_path:
-            fail("/tmp/review.json: comment path must be a non-empty string")
-        line = item.get("line")
-        if isinstance(line, bool) or not isinstance(line, int) or line <= 0:
-            fail("/tmp/review.json: comment line must be a positive integer")
-        comment_body = item.get("body")
-        if not isinstance(comment_body, str):
-            fail("/tmp/review.json: comment body must be a string")
+            fail(f"{REVIEW_PATH}: comment path must be a non-empty string")
+        line = parse_positive_int(item.get("line"))
+        if line is None:
+            fail(f"{REVIEW_PATH}: comment line must be a positive integer")
+        comment_body = require_field(
+            item, "body", str, str(REVIEW_PATH), name="comment body"
+        )
         normalized_comments.append(
             {"path": comment_path, "line": line, "body": comment_body}
         )
-    sha = (os.environ.get("REVIEW_SHA") or os.environ.get("PR_SHA") or "").strip()
+    sha = (app.config.review_sha or app.config.pr_sha or "").strip()
     if not sha:
         fail("REVIEW_SHA is missing; cannot anchor the review")
     normalized = json.dumps(
@@ -618,40 +734,38 @@ def submit_review(number):
             "commit_id": sha,
         }
     )
-    path.write_text(normalized, encoding="utf-8")
-    # gh_write would only log the command; print the normalized payload so a
-    # dry run shows the review body and comments.
-    if DRY_RUN:
-        print(f"[dry-run] would submit a review for #{number}")
-        print(normalized)
-        return
-    gh(
-        "api",
-        "--method",
-        "POST",
-        "-H",
-        "Accept: application/vnd.github+json",
-        f"/repos/{repo()}/pulls/{number}/reviews",
-        "--input",
-        str(path),
+    REVIEW_PATH.write_text(normalized, encoding="utf-8")
+    app.run(
+        [
+            "gh",
+            "api",
+            "--method",
+            "POST",
+            "-H",
+            "Accept: application/vnd.github+json",
+            f"/repos/{app.repo()}/pulls/{number}/reviews",
+            "--input",
+            str(REVIEW_PATH),
+        ],
+        mutates=True,
+        payload=normalized,
     )
 
 
-def apply_triage(number):
-    data = load_result()
-    payload = data.get("data")
-    if not isinstance(payload, dict):
-        fail("/tmp/result.json: data must be an object")
+def apply_triage(app):
+    number = app.config.number
+    data = app.load_result()
+    payload = require_field(data, "data", dict, str(RESULT_PATH))
 
     issue_type = payload.get("type")
     if issue_type in ISSUE_TYPES:
-        gh_write("issue", "edit", number, "--type", issue_type)
+        app.gh_write("issue", "edit", number, "--type", issue_type)
     else:
         print(f"No valid issue type ({issue_type!r}); skipping.")
 
     priority = payload.get("priority_label")
     if priority in PRIORITY_LABELS:
-        gh_write("issue", "edit", number, "--add-label", priority)
+        app.gh_write("issue", "edit", number, "--add-label", priority)
     else:
         print(f"No valid priority label ({priority!r}); skipping.")
 
@@ -659,22 +773,27 @@ def apply_triage(number):
     if duplicate is None:
         duplicate = {}
     if not isinstance(duplicate, dict):
-        fail("/tmp/result.json: duplicate must be an object")
+        fail(f"{RESULT_PATH}: duplicate must be an object")
 
     action = str(duplicate.get("action") or "nothing").lower()
     canonical = str(duplicate.get("canonical_issue") or "").lstrip("#")
-    comment = duplicate.get("comment")
-    if comment is not None and not isinstance(comment, str):
-        fail("/tmp/result.json: duplicate comment must be a string or null")
+    comment = require_field(
+        duplicate,
+        "comment",
+        str,
+        str(RESULT_PATH),
+        nullable=True,
+        name="duplicate comment",
+    )
 
     if action in ("close", "warn") and (
-        not canonical.isdigit() or int(canonical) <= 0 or canonical == str(number)
+        parse_positive_int(canonical) is None or canonical == number
     ):
         print(f"::warning::invalid canonical issue for {action}; skipping")
         action = "nothing"
 
     if action == "close":
-        gh_write(
+        app.gh_write(
             "issue",
             "close",
             number,
@@ -686,82 +805,35 @@ def apply_triage(number):
             comment or f"Closing as duplicate of #{canonical}.",
         )
     elif action == "warn":
-        gh_write(
-            "issue",
-            "comment",
-            number,
-            "--body",
-            comment or f"This issue might be a duplicate of #{canonical}.",
+        app.post_comment(
+            number, comment or f"This issue might be a duplicate of #{canonical}."
         )
     else:
         print("No duplicate action required.")
 
 
-def push(branch, force=False):
-    if not branch or branch.startswith("-"):
-        fail(f"invalid branch name for push: {branch!r}")
-    url = git("remote", "get-url", "origin")
-    expected = repo()
-    if not re.fullmatch(
-        rf"(?:https://|ssh://git@|git@)github\.com[:/]{re.escape(expected)}(?:\.git)?/?",
-        url,
-    ):
-        fail(f"unexpected origin URL {url!r}")
-    helper = '!f() { echo "username=x-access-token"; echo "password=$PUSH_TOKEN"; }; f'
-    command = [
-        "git",
-        "-c",
-        "credential.helper=",
-        "-c",
-        f"credential.helper={helper}",
-        "push",
-    ]
-    if force:
-        command.append("--force")
-    command.extend(["--", "origin", branch])
-    if DRY_RUN:
-        print(f"[dry-run] {' '.join(command)}")
-        return
-    run(command)
-
-
-def pr_notice(comment, label, url):
-    notice = f"{label}: {url}"
-    return f"{comment}\n\n{notice}" if comment else notice
-
-
-def apply_do():
-    data = load_result()
-    comment = data.get("comment") or ""
-    create_pr = data.get("create_pr")
-    if not isinstance(create_pr, bool):
-        fail("/tmp/result.json: create_pr must be a boolean")
-    description = data.get("pr_description") or ""
-    number = os.environ.get("NUMBER", "")
-    branch = os.environ.get("BRANCH", "")
-    base_sha = os.environ.get("BASE_SHA", "")
-    is_pr = os.environ.get("IS_PR", "false")
-    fork = os.environ.get("FORK", "false")
-
-    patch_file = os.environ.get("PATCH_FILE", "")
+def apply_verified_patch(app):
+    """Apply the agent patch and commit it; True when a commit was created."""
+    config = app.config
+    patch_file = config.patch_file
     if not patch_file or not Path(patch_file).is_file():
         fail("PATCH_FILE is missing; cannot apply agent changes")
     patch = Path(patch_file).read_bytes()
 
-    head = git("rev-parse", "HEAD")
-    if not base_sha or head != base_sha:
-        fail(f"HEAD {head} does not match BASE_SHA {base_sha}")
+    head = app.git("rev-parse", "HEAD")
+    if not config.base_sha or head != config.base_sha:
+        fail(f"HEAD {head} does not match BASE_SHA {config.base_sha}")
 
-    current = git("rev-parse", "--abbrev-ref", "HEAD")
-    if not branch or current != branch:
-        fail(f"current branch {current!r} does not match BRANCH {branch!r}")
+    current = app.git("rev-parse", "--abbrev-ref", "HEAD")
+    if not config.branch or current != config.branch:
+        fail(f"current branch {current!r} does not match BRANCH {config.branch!r}")
 
     changed = bool(patch)
     if changed:
-        git("apply", "--binary", "--index", patch_file)
+        app.git("apply", "--binary", "--index", patch_file)
         # -z keeps paths raw; without it git C-quotes control and non-ASCII
         # bytes, which can hide a protected prefix.
-        status = git("diff", "--cached", "--raw", "-M", "-z")
+        status = app.git("diff", "--cached", "--raw", "-M", "-z")
         for _old_mode, new_mode, paths in diff_entries(status):
             for path in paths:
                 if protected_path(path):
@@ -771,88 +843,123 @@ def apply_do():
         changed = bool(status)
 
     if not changed:
-        post_comment(number, comment)
-        return
+        return False
 
-    git("commit", "-m", "chore: automated changes")
+    app.git("commit", "-m", "chore: automated changes")
+    return True
 
-    if is_pr == "true" and fork == "true":
-        fork_branch = f"automation/pr-{number}"
-        git("checkout", "-B", fork_branch)
-        push(fork_branch, force=True)
+
+def push_changes(app, comment, create_pr):
+    """Push the commit and post its comment; True when the response is done."""
+    config = app.config
+    if config.is_pr == "true" and config.fork == "true":
+        fork_branch = f"automation/pr-{config.number}"
+        app.git("checkout", "-B", fork_branch)
+        app.push_branch(fork_branch, force=True)
         note = (
-            f"\n\nNote: fork pull request #{number} was not updated directly. "
+            f"\n\nNote: fork pull request #{config.number} was not updated directly. "
             f"The changes are in branch `{fork_branch}`."
         )
-        post_comment(number, comment + note)
-        return
+        app.post_comment(config.number, comment + note)
+        return True
+    app.push_branch(config.branch)
+    if config.is_pr == "true" or not create_pr:
+        app.post_comment(
+            config.number, comment or f"Changes pushed to branch `{config.branch}`."
+        )
+        return True
+    return False
 
-    push(branch)
 
-    if is_pr == "true" or not create_pr:
-        post_comment(number, comment or f"Changes pushed to branch `{branch}`.")
-        return
-
+def create_or_update_pr(app, comment, description):
+    config = app.config
+    number = config.number
     if not number:
-        print(f"Pushed branch {branch} with no linked issue.")
+        print(f"Pushed branch {config.branch} with no linked issue.")
         return
-
-    existing = gh_json("pr", "list", "--head", branch, "--json", "url") or []
+    existing = app.gh_json("pr", "list", "--head", config.branch, "--json", "url") or []
     if existing:
-        post_comment(
+        app.post_comment(
             number,
             pr_notice(comment, "Updated existing pull request", existing[0]["url"]),
         )
         return
-
     default_branch = (
-        (gh_json("repo", "view", "--json", "defaultBranchRef") or {}).get(
+        (app.gh_json("repo", "view", "--json", "defaultBranchRef") or {}).get(
             "defaultBranchRef"
         )
         or {}
     ).get("name", "main")
-    url = gh_write(
+    url = app.gh_write(
         "pr",
         "create",
         "--head",
-        branch,
+        config.branch,
         "--base",
         default_branch,
         "--title",
         f"Fix for issue #{number}",
         "--body",
         description or f"Closes #{number}.",
+        dry_run_result="<dry-run-url>",
     )
-    post_comment(number, pr_notice(comment, "Created pull request", url))
+    app.post_comment(number, pr_notice(comment, "Created pull request", url))
 
 
-def sync(_args):
-    agent = os.environ["AGENT"]
-    number = os.environ.get("NUMBER", "")
+def apply_do(app):
+    data = app.load_result()
+    comment = data.get("comment") or ""
+    create_pr = require_field(data, "create_pr", bool, str(RESULT_PATH))
+    description = data.get("pr_description") or ""
+    if not apply_verified_patch(app):
+        app.post_comment(app.config.number, comment)
+        return
+    if push_changes(app, comment, create_pr):
+        return
+    create_or_update_pr(app, comment, description)
 
-    if agent == "review":
-        submit_review(number)
-    elif agent == "triage":
-        apply_triage(number)
-    elif agent == "investigate":
-        post_comment(number, load_result().get("comment") or "")
-    elif agent == "ask":
-        output = Path("/tmp/opencode_output.txt")
-        body = output.read_text(encoding="utf-8").strip() if output.exists() else ""
-        if not body:
-            fail("the agent produced no output")
-        post_comment(number, body)
-    elif agent == "do":
-        apply_do()
-    else:
-        fail(f"unknown agent {agent!r}")
+
+def sync_ask(app):
+    body = (app.load_result().get("comment") or "").strip()
+    if not body:
+        fail("the agent produced no output")
+    app.post_comment(app.config.number, body)
+
+
+def post_result_comment(app):
+    app.post_comment(app.config.number, app.load_result().get("comment") or "")
+
+
+AGENTS = {
+    "ask": AgentSpec(general_sections, sync_ask),
+    "do": AgentSpec(general_sections, apply_do),
+    "review": AgentSpec(review_sections, submit_review),
+    "triage": AgentSpec(issue_sections, apply_triage),
+    "investigate": AgentSpec(issue_sections, post_result_comment),
+}
+
+
+def context(app):
+    sections = AGENTS[app.config.agent].build_context(app)
+    if sections is None:
+        return
+    prompt = "\n\n".join(sections + [SECURITY]) + "\n"
+    PROMPT_PATH.write_text(prompt, encoding="utf-8")
+    print(prompt)
+
+
+def sync(app):
+    spec = AGENTS.get(app.config.agent)
+    if spec is None:
+        fail(f"unknown agent {app.config.agent!r}")
+    spec.sync(app)
 
 
 def main():
     handlers = {"route": route, "context": context, "sync": sync}
     if len(sys.argv) < 2 or sys.argv[1] not in handlers:
         fail("usage: oc.py <route|context|sync>")
-    handlers[sys.argv[1]](sys.argv[1:])
+    handlers[sys.argv[1]](App(Config.from_environ()))
 
 
 if __name__ == "__main__":

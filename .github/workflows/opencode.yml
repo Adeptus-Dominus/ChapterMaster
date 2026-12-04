@@ -229,13 +229,13 @@ jobs:
           if [ -n "${OPENCODE_VARIANT:-}" ]; then
             MODEL="${MODEL%%#*}#$OPENCODE_VARIANT"
           fi
-          timeout 20m opencode run -m "$MODEL" --agent "${{ needs.route.outputs.agent }}" < /tmp/prompt.txt > /tmp/opencode_output.txt
+          timeout 20m opencode run -m "$MODEL" --agent "${{ needs.route.outputs.agent }}" < /tmp/prompt.txt
 
       - name: Prepare artifact
         if: steps.context.outputs.skip != 'true' && steps.opencode.outcome == 'success'
         run: |
           mkdir -p "$RUNNER_TEMP/artifact"
-          for f in /tmp/result.json /tmp/review.json /tmp/opencode_output.txt; do
+          for f in /tmp/result.json /tmp/review.json; do
             if [ -f "$f" ]; then
               cp "$f" "$RUNNER_TEMP/artifact/"
             fi
@@ -335,7 +335,7 @@ jobs:
           PATCH_FILE: ${{ runner.temp }}/artifact/changes.patch
           DRY_RUN: ${{ inputs.dry_run || 'false' }}
         run: |
-          for f in result.json review.json opencode_output.txt; do
+          for f in result.json review.json; do
             if [ -f "${{ runner.temp }}/artifact/$f" ]; then
               cp "${{ runner.temp }}/artifact/$f" "/tmp/$f"
             fi
