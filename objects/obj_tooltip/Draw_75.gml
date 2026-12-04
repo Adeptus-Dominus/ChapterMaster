@@ -12,7 +12,7 @@ if (_tooltip_count > 0) {
     for (var i = 0; i < _tooltip_count; i++) {
         var _tooltip = tooltip_data[i].tooltip;
         if (is_callable(_tooltip)){
-            tooltip = method_call(_tooltip);
+            _tooltip = method_call(_tooltip);
         }
         var _tooltip = string_hash_to_newline(_tooltip);
         var _width = tooltip_data[i].width;

@@ -7,15 +7,6 @@ function scr_ui_tooltip() {
 
     var tooltip = "";
 
-    // Requisition income tooltip
-    if (scr_hit(5, 10, 137, 38)) {
-        tooltip = income_handler.income_tooltip();
-
-        if (tooltip != "") {
-            tooltip_draw(tooltip);
-        }
-    }
-
     // Current Loyalty tooltip
     if (scr_hit(247, 10, 328, 38)) {
         for (var i = 1; i <= 20; i++) {

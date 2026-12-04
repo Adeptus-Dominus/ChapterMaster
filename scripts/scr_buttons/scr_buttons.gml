@@ -402,7 +402,9 @@ function LabeledIcon(icon_param, text_param, x1_param = 0, y1_param = 0, data = 
     static update = function(data = {}) {
         move_data_to_current_scope(data);
         text = localize_button_text(text);
-        tooltip = localize_button_text(tooltip);
+        if (is_string()){
+            tooltip = localize_button_text(tooltip);
+        }
         font_cjk = cjk_font(font);
         if (text_position == "right") {
             measure_with_font(font_cjk, function() {
