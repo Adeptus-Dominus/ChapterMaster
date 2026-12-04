@@ -684,18 +684,6 @@ if (instance_exists(obj_ini)) {
 chapter_master = new ChapterMaster();
 
 trade_attempt = false;
-// ** Sets income **
-income = 0;
-income_last = 0;
-income_base = 0;
-income_home = 0;
-income_forge = 0;
-income_agri = 0;
-income_training = 0;
-income_fleet = 0;
-income_trade = 0;
-income_leader = 0;
-income_tribute = 0;
 // ** Extra variables **
 info_chips = 0;
 inspection_passes = 0;
@@ -1038,6 +1026,7 @@ serialize = function() {
         "location_viewer",
         "production_research_pathways",
         "specialist_point_handler",
+        "income_handler",
         "spec_train_data",
         "tooltips",
         "last_unit",
@@ -1259,6 +1248,8 @@ system_fleet_strength = 0;
 // **sets up starting forge_points
 LOGGER.info("set up the specialist points");
 specialist_point_handler = new SpecialistPointHandler();
+LOGGER.info("set up the income handler");
+income_handler = new IncomeHandler();
 specialist_point_handler.calculate_research_points(true);
 
 //** sets up marine_by_location views

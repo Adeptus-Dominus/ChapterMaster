@@ -110,13 +110,15 @@ get_sabatours = function(planet) {
 };
 
 /// @returns {Struct.PlanetData}
-get_planet_data = function(planet) {
+get_planet_data = function(planet, refresh = true) {
     var _gar = system_datas[planet];
     if (is_undefined(_gar)) {
         system_datas[planet] = new PlanetData(planet, id);
         _gar = system_datas[planet];
     } else {
-        _gar.refresh_data();
+        if (refresh){
+            _gar.refresh_data();
+        }
     }
     return _gar;
 };

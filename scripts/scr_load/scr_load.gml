@@ -56,6 +56,7 @@ function scr_load(save_part, save_id) {
         with (obj_controller) {
             var exclusions = [
                 "specialist_point_handler",
+                "income_handler",
                 "location_viewer",
                 "id",
                 "techs",
@@ -83,6 +84,7 @@ function scr_load(save_part, save_id) {
                 }
             }
             specialist_point_handler = new SpecialistPointHandler();
+            income_handler = new IncomeHandler();
             // Transfer properties from save data to handler with null-checking
             var properties = ["forge_queue"];
             for (var i = 0; i < array_length(properties); i++) {
@@ -159,6 +161,7 @@ function scr_load(save_part, save_id) {
             post_load();
         }
         obj_ini.sector_handler.post_load();
+        obj_controller.income_handler.recalculate_income();
     }
 
     var t2 = get_timer();
