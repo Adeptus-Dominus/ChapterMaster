@@ -147,7 +147,8 @@ function IncomeHandler() constructor {
             income += income_leader;
         }
 
-        income_last = round(income);
+        income = floor(income);
+        income_last = income;
     };
 
     static compile_income = function() {

@@ -160,7 +160,7 @@ if (!zoomed && !zui) {
     draw_text(1520 + new_banner_x, 228, obj_ini.sector_handler.date());
     // Shows the income on the menu
 
-    income_handler.draw_requisition_gui()
+    income_handler.draw_requisition_gui();
     // Draws forge points
     draw_set_font(cjk_font(fnt_40k_14));
     draw_set_halign(fa_left);
