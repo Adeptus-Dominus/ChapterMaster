@@ -273,6 +273,91 @@ function add_weapon_to_ship(_weapon_name, _override_data = {}) {
     return _weapon;
 }
 
+/// @desc Spare weapons available to the chapter. These are used when re-equipping docked ships.
+/// @returns {Struct}
+function default_ship_weapon_inventory() {
+    return {
+        "Macro Cannon": 12,
+        "Weapons Battery": 4,
+        "Light Weapons Battery": 4,
+        "Torpedoes": 4,
+        "Bombardment Cannons": 2,
+        "Macro Bombardment Cannons": 1,
+        "Lance Battery": 2,
+        "Plasma Cannon": 1,
+        "Nova Cannon": 1,
+        "Thunderhawk Launch Bays": 1,
+    };
+}
+
+function initialise_ship_weapon_inventory() {
+    obj_ini.ship_weapon_inventory = default_ship_weapon_inventory();
+}
+
+/// @param {String} weapon_name
+/// @returns {Real}
+function ship_weapon_inventory_count(weapon_name) {
+    if (!struct_exists(obj_ini.ship_weapon_inventory, weapon_name)) {
+        return 0;
+    }
+    return obj_ini.ship_weapon_inventory[$ weapon_name];
+}
+
+/// @param {String} weapon_name
+/// @param {Real} count
+function ship_weapon_inventory_add(weapon_name, count = 1) {
+    obj_ini.ship_weapon_inventory[$ weapon_name] = ship_weapon_inventory_count(weapon_name) + count;
+}
+
+/// @param {String} weapon_name
+/// @param {Real} count
+/// @returns {Bool}
+function ship_weapon_inventory_has(weapon_name, count = 1) {
+    return ship_weapon_inventory_count(weapon_name) >= count;
+}
+
+/// @param {String} weapon_name
+/// @param {Real} count
+/// @returns {Bool}
+function ship_weapon_inventory_remove(weapon_name, count = 1) {
+    var _current = ship_weapon_inventory_count(weapon_name);
+    if (_current < count) {
+        return false;
+    }
+    obj_ini.ship_weapon_inventory[$ weapon_name] = _current - count;
+    return true;
+}
+
+/// @param {String} weapon_name
+/// @returns {Real}
+function ship_weapon_inventory_weapon_size(weapon_name) {
+    if (struct_exists(global.ship_weapons_stats, weapon_name)) {
+        var _weapon_data = global.ship_weapons_stats[$ weapon_name];
+        if (struct_exists(_weapon_data, "size")) {
+            return _weapon_data.size;
+        }
+    }
+    return global.ship_weapon_defaults.size;
+}
+
+/// @param {Real} slot_size
+/// @returns {Array<String>}
+function ship_weapon_inventory_list(slot_size = 99) {
+    var _weapon_names = struct_get_names(obj_ini.ship_weapon_inventory);
+    var _available = [];
+    for (var i = 0; i < array_length(_weapon_names); i++) {
+        var _weapon_name = _weapon_names[i];
+        if (ship_weapon_inventory_count(_weapon_name) <= 0) {
+            continue;
+        }
+        if (ship_weapon_inventory_weapon_size(_weapon_name) > slot_size) {
+            continue;
+        }
+        array_push(_available, _weapon_name);
+    }
+    return _available;
+}
+
 /// @desc Applies damage from a projectile or melee weapon to a ship instance.
 function ship_take_damage(_ship, _damage, _source_x, _source_y, _explosion_sprite = spr_explosion, _scale = 1) {
     if (!instance_exists(_ship)) {

@@ -117,6 +117,7 @@ function TTRPG_stats(faction, comp, mar, class = "marine", other_spawn_data = {}
     planet_location = 0;
     location_string = "";
     ship_location = -1;
+    captain = "";
     last_ship = {
         uid: "",
         name: "",
@@ -1874,6 +1875,14 @@ function TTRPG_stats(faction, comp, mar, class = "marine", other_spawn_data = {}
         squad = new_squad;
         var _squad = get_squad();
         _squad.add_member(self);
+    };
+
+    /// @returns {Struct.ShipStruct|Undefined} The ship occupied by this unit, if any.
+    static ship = function() {
+        if (ship_location < 0 || ship_location >= array_length(obj_ini.ship_data)) {
+            return undefined;
+        }
+        return fetch_ship(ship_location);
     };
 
     static marine_location = function() {

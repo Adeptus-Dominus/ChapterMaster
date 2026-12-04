@@ -33,3 +33,28 @@ function draw_ship_status_overlay(_ship, _hp_color, _shield_color) {
 
     draw_text_transformed_outline(_ship.x, _ship.y - _ship.sprite_height, _text, _scale, _scale, 0,, _color);
 }
+
+/// @desc Draws the ship's shield sprite when active, otherwise its hull percentage.
+/// @self Asset.GMObject.obj_p_ship|Asset.GMObject.obj_en_ship|Asset.GMObject.obj_al_ship
+function draw_ship_heathshields() {
+    var _shield_generator = shields;
+    var _has_shield_generator = is_struct(_shield_generator);
+
+    if (_has_shield_generator) {
+        _shield_generator.draw();
+    }
+
+    if (maxhp <= 0) {
+        return;
+    }
+
+    var _shield_active = _has_shield_generator ? _shield_generator.active() : (is_numeric(shields) && shields > 0);
+    if (_shield_active) {
+        return;
+    }
+
+    var _zoom = obj_controller.zoomed ? 2 : 1;
+    draw_set_color(c_white);
+    draw_set_halign(fa_center);
+    draw_text_transformed(x, y - (sprite_height / 2), $"{floor((hp / maxhp) * 100)}%", _zoom, _zoom, 0);
+}

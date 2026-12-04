@@ -52,7 +52,7 @@ if (name != "") {
         draw_text_outline(x - 16, y + 12, boarders,, c_white);
     }
 
-    draw_ship_status_overlay(self, CM_GREEN_COLOR, COL_REQUISITION);
+    draw_ship_heathshields();
 
     if (master_present != 0) {
         draw_sprite_ext(spr_popup_select, 0, x, y, 2, 2, 0, c_white, 1);

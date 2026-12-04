@@ -32,6 +32,9 @@ function scr_kill_ship(index) {
                 }
             }
             var _ship = fetch_ship(index);
+            if (is_struct(_ship.captain_data)) {
+                _ship.captain_data.captain = "";
+            }
             if (_ship.docked != false) {
                 var _dock = _ship.get_dock();
                 if (_dock != false) {

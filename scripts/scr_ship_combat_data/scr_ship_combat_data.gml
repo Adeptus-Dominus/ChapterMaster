@@ -1,5 +1,6 @@
 global.ship_weapons_stats = {
     "Lance Battery": {
+        size: 3,
         range: 1200,
         dam: 18,
         cooldown: 60,
@@ -11,6 +12,7 @@ global.ship_weapons_stats = {
         explosion_sprite: spr_explosion3,
     },
     "Plasma Cannon": {
+        size: 3,
         img: spr_ground_plasma,
         draw_scale: 3,
         bullet_speed: 15,
@@ -20,6 +22,7 @@ global.ship_weapons_stats = {
         explosion_sprite: spr_explosion_plas,
     },
     "Nova Cannon": {
+        size: 4,
         range: 1500,
         dam: 34,
         facing: "front",
@@ -65,6 +68,7 @@ global.ship_weapons_stats = {
         cooldown: 40,
     },
     "Bombardment Cannon": {
+        size: 3,
         facing: "front",
         dam: 12,
         range: 2000,
@@ -73,6 +77,7 @@ global.ship_weapons_stats = {
         bombard_value: 1,
     },
     "Bombardment Cannons": {
+        size: 3,
         facing: "front",
         dam: 12,
         range: 2000,
@@ -81,6 +86,7 @@ global.ship_weapons_stats = {
         bombard_value: 1,
     },
     "Macro Bombardment Cannons": {
+        size: 4,
         facing: "front",
         dam: 50,
         range: 600,
@@ -89,6 +95,7 @@ global.ship_weapons_stats = {
         bombard_value: 2,
     },
     "Torpedoes": {
+        size: 3,
         dam: 12,
         range: 2000,
         cooldown: 90,
@@ -100,6 +107,7 @@ global.ship_weapons_stats = {
         bombard_value: 1,
     },
     "Torpedo Tubes": {
+        size: 3,
         dam: 12,
         range: 2000,
         cooldown: 90,

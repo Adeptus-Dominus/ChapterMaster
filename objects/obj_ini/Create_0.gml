@@ -55,6 +55,8 @@ squads = {};
 
 /// @type {Array<Struct.ShipStruct>}
 ship_data = [];
+/// @type {Struct}
+ship_weapon_inventory = {};
 flagship = 0;
 
 // Vehicle Init
@@ -103,6 +105,7 @@ if (instance_exists(obj_creation)) {
 
 if (global.load == -1) {
     scr_initialize_custom();
+    initialise_ship_weapon_inventory();
 }
 
 #region save/load serialization
@@ -143,6 +146,7 @@ serialize = function() {
     for (var i = 0; i < array_length(ship_data); i++) {
         array_push(_ship_data, ship_data[i].to_data());
     }
+    var _ship_weapon_inventory = variable_clone(ship_weapon_inventory);
 
     var save_data = {
         obj: object_get_name(object_index),
@@ -162,6 +166,7 @@ serialize = function() {
         chapter_squad_arrangement,
         player_role_data,
         ship_data: _ship_data,
+        ship_weapon_inventory: _ship_weapon_inventory,
         sector_handler: sector_handler.save(),
     };
 
@@ -185,6 +190,7 @@ serialize = function() {
         "artifact_map",
         "sector_handler",
         "ship_data",
+        "ship_weapon_inventory",
         "ship",
         "ship_id",
         "ship_uid",
@@ -245,6 +251,7 @@ deserialize = function(save_data) {
         "company_lengths",
         "player_role_data",
         "ship_data",
+        "ship_weapon_inventory",
         "ship_structs",
         "ship",
         "ship_id",
@@ -387,6 +394,12 @@ deserialize = function(save_data) {
             }
             array_push(ship_data, _ship);
         }
+    }
+
+    if (struct_exists(save_data, "ship_weapon_inventory")) {
+        ship_weapon_inventory = variable_clone(save_data.ship_weapon_inventory);
+    } else {
+        initialise_ship_weapon_inventory();
     }
 
     var _marine_structs = save_data[$ "marine_structs"];

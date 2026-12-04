@@ -34,20 +34,31 @@ function fps_to_secs(val) {
     return val / 60;
 }
 
-/// @returns {Real} Highest ranked member of the supplied unit group, or undefined
+/// @returns {Struct.TTRPG_stats} Highest ranked member of the supplied unit group, or undefined
 function determine_highest_ranking(_units) {
     var _roles = role_hierarchy();
-    for (var r = 0; r < array_length(_roles); r++) {
-        var _role = _roles[r];
-        if (_role == "") {
+    var _best_unit = undefined;
+    var _best_rank = array_length(_roles);
+
+    for (var i = 0; i < array_length(_units); i++) {
+        var _unit = _units[i];
+        if (!is_struct(_unit)) {
             continue;
         }
-        for (var i = 0; i < array_length(_units); i++) {
-            var _unit = _units[i];
-            if (is_struct(_unit) && _unit.role() == _role) {
-                return _unit;
+        for (var r = 0; r < array_length(_roles); r++) {
+            if (_roles[r] != _unit.role()) {
+                continue;
             }
+            if (r < _best_rank || (r == _best_rank && _unit.experience > _best_unit.experience)) {
+                _best_unit = _unit;
+                _best_rank = r;
+            }
+            break;
         }
+    }
+
+    if (is_struct(_best_unit)) {
+        return _best_unit;
     }
     return array_length(_units) ? _units[0] : undefined;
 }
@@ -135,6 +146,7 @@ function ShipStruct(_class = "") constructor {
             var _cap = fetch_unit_uid(captain);
             if (is_struct(_cap)) {
                 captain_data = _cap;
+                captain_data.captain = uid;
                 return;
             }
         }
@@ -144,9 +156,13 @@ function ShipStruct(_class = "") constructor {
     static determine_new_captain = function(fetch_new_occupants = true) {
         var _candidates = fetch_new_occupants ? get_occupants() : occupants;
         var _new_cap = determine_highest_ranking(_candidates);
+        if (is_struct(captain_data) && captain_data != _new_cap) {
+            captain_data.captain = "";
+        }
         if (is_struct(_new_cap)) {
             captain = _new_cap.uid;
             captain_data = _new_cap;
+            captain_data.captain = uid;
         } else {
             captain = "";
             captain_data = false;
@@ -275,6 +291,12 @@ function ShipStruct(_class = "") constructor {
         }
     };
 
+    static progress_refit = function() {
+        if (refittment_time > 0) {
+            refittment_time--;
+        }
+    };
+
     static free_space = function() {
         return capacity - carrying;
     };
@@ -309,15 +331,32 @@ function ShipStruct(_class = "") constructor {
         return _weapon;
     };
 
-    /// @desc Replaces the weapon in a slot. Used by the docked weapon-equip UI.
+    /// @desc Replaces the weapon in a slot using the chapter's spare weapon inventory.
+    /// @returns {Bool}
     static equip_weapon = function(slot, weapon_name, override_data = {}) {
-        for (var i = array_length(weapons) - 1; i >= 0; i--) {
-            if (weapons[i] == slot.weapon) {
-                array_delete(weapons, i, 1);
-                break;
-            }
+        if (!ship_weapon_inventory_has(weapon_name)) {
+            return false;
         }
-        return add_weapon_to_slot(weapon_name, override_data, slot);
+        if (ship_weapon_inventory_weapon_size(weapon_name) > slot.slot_size) {
+            return false;
+        }
+
+        var _old_weapon = slot.weapon;
+        if (_old_weapon != false) {
+            for (var i = array_length(weapons) - 1; i >= 0; i--) {
+                if (weapons[i] == _old_weapon) {
+                    array_delete(weapons, i, 1);
+                    break;
+                }
+            }
+            ship_weapon_inventory_add(_old_weapon.name);
+            slot.weapon = false;
+        }
+
+        var _new_weapon = add_weapon_to_slot(weapon_name, override_data, slot);
+        ship_weapon_inventory_remove(weapon_name);
+        refittment_time = max(refittment_time, max(1, _new_weapon.size));
+        return true;
     };
 
     static weapon_slots = function() {

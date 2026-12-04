@@ -310,17 +310,19 @@ try {
             }
         }
     }
+    for (var v = 0; v < array_length(obj_ini.ship_data); v++) {
+        fetch_ship(v).progress_refit();
+    }
+
     // STC Bonuses
     if (stc_ships >= 6) {
         //self healing ships logic
         for (var v = 0; v < array_length(obj_ini.ship_data); v++) {
-            if (fetch_ship(v).name == "" || fetch_ship(v).hp < 0) {
+            var _ship = fetch_ship(v);
+            if (_ship.name == "" || _ship.hp < 0) {
                 continue;
             }
-            if (fetch_ship(v).hp < fetch_ship(v).max_hp) {
-                var _max = fetch_ship(v).max_hp;
-                fetch_ship(v).hp = min(_max, fetch_ship(v).hp + round(_max * 0.06));
-            }
+            _ship.ship_self_heal();
         }
     }
 

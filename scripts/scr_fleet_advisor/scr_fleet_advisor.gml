@@ -249,18 +249,7 @@ function fleet_select_surface() {
 
 function setup_weapon_selection_equip() {
     var _slot = obj_controller.fleet_temps.wep_change_slot;
-    var _options = [];
-    var _weapon_names = struct_get_names(global.ship_weapons_stats);
-    for (var i = 0; i < array_length(_weapon_names); i++) {
-        var _weapon_name = _weapon_names[i];
-        var _weapon_data = global.ship_weapons_stats[$ _weapon_name];
-        var _weapon_size = struct_exists(_weapon_data, "size") ? _weapon_data.size : 2;
-        if (_weapon_size > _slot.slot_size) {
-            continue;
-        }
-        array_push(_options, _weapon_name);
-    }
-    obj_controller.fleet_temps.weapon_options = _options;
+    obj_controller.fleet_temps.weapon_options = ship_weapon_inventory_list(_slot.slot_size);
 }
 
 /// @self Asset.GMObject.obj_controller
@@ -345,14 +334,20 @@ function scr_fleet_advisor() {
             draw_text(_xx + 20, _yy + 60, $"Emplacement: {_slot.facing}, size {_slot.slot_size}");
 
             var _options = obj_controller.fleet_temps.weapon_options;
+            if (array_length(_options) == 0) {
+                draw_text(_xx + 20, _yy + 95, "No spare weapons of a suitable size are in storage.");
+            }
             for (var i = 0; i < array_length(_options); i++) {
                 var _option_y = _yy + 95 + (i * 34);
-                var _option_rect = draw_unit_buttons([_xx + 20, _option_y, _xx + 300, _option_y + 28], _options[i], [1, 1], c_gray, fa_left);
+                var _option_label = $"{_options[i]} ({ship_weapon_inventory_count(_options[i])})";
+                var _option_rect = draw_unit_buttons([_xx + 20, _option_y, _xx + 300, _option_y + 28], _option_label, [1, 1], c_gray, fa_left);
                 if (point_and_click(_option_rect) && obj_controller.fleet_temps.view_ship > -1) {
                     var _ship = fetch_ship(obj_controller.fleet_temps.view_ship);
-                    _ship.equip_weapon(_slot, _options[i]);
-                    obj_controller.fleet_temps.weapon_equip = false;
-                    weapon_slate.weapon = _slot.weapon;
+                    if (_ship.equip_weapon(_slot, _options[i])) {
+                        obj_controller.fleet_temps.weapon_equip = false;
+                        obj_controller.fleet_temps.weapon_options = [];
+                        weapon_slate.weapon = _slot.weapon;
+                    }
                 }
             }
 

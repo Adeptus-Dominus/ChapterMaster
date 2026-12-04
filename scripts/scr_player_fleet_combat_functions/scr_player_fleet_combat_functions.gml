@@ -5,7 +5,7 @@ function add_fleet_ships_to_combat(fleet, combat) {
     for (var i = 0; i < array_length(_ships); i++) {
         var _ship_id = _ships[i];
         var _ship = fetch_ship(_ship_id);
-        if (_ship.hp <= 0 || _ship.name == "") {
+        if (_ship.hp <= 0 || _ship.name == "" || _ship.refittment_time > 0) {
             continue;
         }
         if (_ship.size >= 3) {

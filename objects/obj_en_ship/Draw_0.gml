@@ -29,4 +29,4 @@ if (class == "Battlekroozer") {
     draw_self();
 }
 
-draw_ship_status_overlay(self, CM_GREEN_COLOR, COL_REQUISITION);
+draw_ship_heathshields();

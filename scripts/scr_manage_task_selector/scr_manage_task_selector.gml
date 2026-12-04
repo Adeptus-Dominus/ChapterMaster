@@ -142,6 +142,9 @@ function task_selector_man_manage() {
                     exit;
                 case "ship_captain":
                     var _ship = fetch_ship(selection_data.ship);
+                    if (is_struct(_ship.captain_data) && _ship.captain_data != _unit) {
+                        _ship.captain_data.captain = "";
+                    }
                     _ship.captain = _unit.uid;
                     _ship.captain_data = _unit;
                     _unit.captain = _ship.uid;
