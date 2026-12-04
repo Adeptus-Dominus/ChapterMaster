@@ -435,7 +435,10 @@ function LabeledIcon(icon_param, text_param, x1_param = 0, y1_param = 0, data = 
         draw_sprite_stretched(icon, 0, x1, y1, icon_width, icon_height);
         if (text_position == "right") {
             var _string_x = x1 + icon_width + 2;
-            draw_text_outline(_string_x, y1 + 4, text);
+            var _string_height = string_height(text);
+            var _height_diff = icon_height - _string_height;
+            var _string_y = y1 + (_height_diff / 2);
+            draw_text_outline(_string_x, _string_y , text);
             if (tooltip != "") {
                 if (hit()) {
                     tooltip_draw(tooltip);
