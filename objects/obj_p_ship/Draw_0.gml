@@ -1,5 +1,6 @@
 if (name != "") {
-    if (selected == 1) {
+    var _hovered = point_distance(x, y, mouse_x, mouse_y) < 50;
+    if (selected == 1 || _hovered) {
         draw_set_color(CM_GREEN_COLOR);
         draw_circle(x, y, (sprite_width / 2), 1);
         draw_circle(x, y, (sprite_width / 2) - 1, 1);
@@ -26,6 +27,13 @@ if (name != "") {
         }
 
         draw_set_alpha(1);
+
+        for (var i = 0; i < array_length(weapons); i++) {
+            var _weapon = weapons[i];
+            if (is_struct(_weapon)) {
+                _weapon.draw_weapon_firing_arc();
+            }
+        }
     }
 
     shader_set(Ship_shader);
