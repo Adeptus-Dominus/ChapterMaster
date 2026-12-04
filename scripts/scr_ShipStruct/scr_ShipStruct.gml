@@ -478,19 +478,23 @@ function ShipStruct(_class = "") constructor {
     static slot_array_to_data = function(_slots) {
         var _data = [];
         for (var i = 0; i < array_length(_slots); i++) {
-            var _slot = variable_clone(_slots[i]);
+            var _source_slot = _slots[i];
             var _weapon_index = -1;
-            if (_slot.weapon != false) {
+            if (_source_slot.weapon != false) {
                 for (var w = 0; w < array_length(weapons); w++) {
-                    if (weapons[w] == _slot.weapon) {
+                    if (weapons[w] == _source_slot.weapon) {
                         _weapon_index = w;
                         break;
                     }
                 }
             }
-            _slot.weapon_index = _weapon_index;
-            _slot.weapon = false;
-            array_push(_data, _slot);
+            array_push(_data, {
+                ship_position: variable_clone(_source_slot.ship_position),
+                slot_size: _source_slot.slot_size,
+                facing: _source_slot.facing,
+                weapon_index: _weapon_index,
+                weapon: false,
+            });
         }
         return _data;
     };
@@ -513,7 +517,7 @@ function ShipStruct(_class = "") constructor {
         var _names = struct_get_names(_data);
         for (var i = 0; i < array_length(_names); i++) {
             var _name = _names[i];
-            if (_name == "weapons" || _name == "captain_data" || _name == "occupants") {
+            if (array_contains(["weapons", "captain_data", "occupants", "tech_suppliers", "features", "possible_dock"], _name)) {
                 continue;
             }
             if (_name == "left_broad_positions" || _name == "right_broad_positions" || _name == "forward_positions") {
