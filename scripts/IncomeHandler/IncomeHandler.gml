@@ -31,7 +31,8 @@ function IncomeHandler() constructor {
             if (id == _player_base) {
                 continue;
             }
-
+            var _distance_to_player_home = object_distance(self, _player_base);
+            var _connected = determine_warp_join(_player_base, id);
             var _states = obj_controller.faction_status;
             // Nearby star system
 
@@ -40,13 +41,12 @@ function IncomeHandler() constructor {
                 if (_planet.current_owner >= eFACTION.ELDAR || _states[_planet.current_owner] == "War"){
                 	continue;
                 }
-                var connected = determine_warp_join(_player_base, id);
-                if ((_distance_to_player_home > 10) && (_distance_to_player_home <= 180)) {
+                if (_distance_to_player_home <= 180) {
                     var _income = _planet.type_data("income_home");
                     if (_income > 0) {
                         _controlled_planet.add(_planet.planet_type, _income);
                     }
-                } else if ((_player_base.owner == eFACTION.PLAYER) && (_distance_to_player_home > 180) && connected){
+                } else if ((_player_base.owner == eFACTION.PLAYER) && (_distance_to_player_home > 180) && _connected){
                     var _income = _planet.type_data("income_trade_network");
                     if (_income > 0) {
                         _local_trade.add(_planet.planet_type, _income);

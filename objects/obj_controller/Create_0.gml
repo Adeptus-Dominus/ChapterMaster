@@ -685,17 +685,6 @@ chapter_master = new ChapterMaster();
 
 trade_attempt = false;
 // ** Sets income **
-income = 0;
-income_last = 0;
-income_base = 0;
-income_home = 0;
-income_forge = 0;
-income_agri = 0;
-income_training = 0;
-income_fleet = 0;
-income_trade = 0;
-income_leader = 0;
-income_tribute = 0;
 // ** Extra variables **
 info_chips = 0;
 inspection_passes = 0;
