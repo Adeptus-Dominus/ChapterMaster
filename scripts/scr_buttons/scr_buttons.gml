@@ -81,6 +81,7 @@ function localize_button_text(_value) {
     return localize(_value);
 }
 
+
 /// @function draw_unit_buttons(position, text, size_mod, colour, halign, font, alpha_mult, bg, bg_color)
 /// @category Draw Helpers
 /// @description Draws a styled button with text, optional background and hover effects.

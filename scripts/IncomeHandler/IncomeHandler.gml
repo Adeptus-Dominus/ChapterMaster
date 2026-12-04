@@ -16,6 +16,7 @@ function IncomeHandler() constructor {
         specialist_training = 0;
         income_leader = 0;
         fleet_upkeep = new CountingMap();
+        income_last = 0;
     };
 
     set_to_default();
@@ -58,7 +59,7 @@ function IncomeHandler() constructor {
 
     static income_logic = function() {
         set_to_default();
-
+        obj_controller.tau_stars = 0;
         var _player_base = obj_ini.sector_handler.player_base_location(false);
         var _tribute = tribute;
         with (obj_star) {
@@ -84,9 +85,9 @@ function IncomeHandler() constructor {
 
         var _fleet_upkeep = fleet_upkeep;
         with (obj_p_fleet) {
-            _fleet_upkeep.add(INCOME_CAPITAL_SHIPS, capital_number);
-            _fleet_upkeep.add(INCOME_FRIGATES, frigate_number / 2);
-            _fleet_upkeep.add(INCOME_ESCORTS, escort_number / 10);
+            _fleet_upkeep.add("Capital Ships", capital_number);
+            _fleet_upkeep.add("Frigates", frigate_number / 2);
+            _fleet_upkeep.add("Escorts", escort_number / 10);
         }
 
         if (obj_controller.faction_status[eFACTION.MECHANICUS] != "War") {
@@ -113,7 +114,6 @@ function IncomeHandler() constructor {
             specialist_training -= global.techmarine_training_costs[obj_controller.training_techmarine];
         }
 
-        obj_controller.tau_stars = 0;
         if (instance_exists(obj_turn_end)) {
             obj_controller.tau_messenger += 1;
         }
@@ -134,8 +134,8 @@ function IncomeHandler() constructor {
                     if (_income > 0) {
                         // Fleet trade is paid per ship, so each type contributes its count
                         _fleet_trade.add("Capital Ships", _income * capital_number);
-                        _fleet_trade.add("Frigates", _income * frigate_number);
-                        _fleet_trade.add("Escorts", _income * escort_number);
+                        _fleet_trade.add("Frigates", _income * (frigate_number / 4));
+                        //_fleet_trade.add("Escorts", _income * escort_number);
                     }
                 }
             }
@@ -147,7 +147,7 @@ function IncomeHandler() constructor {
             income += income_leader;
         }
 
-        obj_controller.income_last = income;
+        income_last = round(income);
     };
 
     static compile_income = function() {
@@ -216,6 +216,14 @@ function IncomeHandler() constructor {
         _tooltip += $"#Total Income: {income_value_string(income)}";
         return _tooltip;
     };
+    method_bound_tooltip = method(self, self.income_tooltip);
+    static requisition_gui_icon = new LabeledIcon(spr_new_resource,"",14, 16);
+    requisition_gui_icon.update({colour : COL_REQUISITION, tooltip : method_bound_tooltip});
+
+    static draw_requisition_gui = function(){
+    	requisition_gui_icon.update({"text" : $"{obj_controller.requisition} {string_plus_minus(income_last)}{string(income_last)}"});
+    	requisition_gui_icon.draw();
+    }
 
     static recalculate_income = function() {
         try {

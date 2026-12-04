@@ -20,7 +20,9 @@ function SectorHandler() constructor {
         "income_home" : 0,
         "income_trade_network" : 0,
         "income_tribute" : 0,
-        "income_fleet_trade" : 0
+        "income_fleet_trade" : 0,
+        nearness_to_star : 2.5
+
     }
     var _defaults = planet_data_defaults;
     for (var i = 0; i < array_length(planet_type_names); i++){

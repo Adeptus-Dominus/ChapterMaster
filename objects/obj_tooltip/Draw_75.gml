@@ -10,7 +10,11 @@ if (_tooltip_count > 0) {
     var _text_padding_x = 12;
     var _text_padding_y = 12;
     for (var i = 0; i < _tooltip_count; i++) {
-        var _tooltip = string_hash_to_newline(tooltip_data[i].tooltip);
+        var _tooltip = tooltip_data[i].tooltip;
+        if (is_callable(_tooltip)){
+            tooltip = method_call(_tooltip);
+        }
+        var _tooltip = string_hash_to_newline(_tooltip);
         var _width = tooltip_data[i].width;
         var _coords = tooltip_data[i].coords;
         var _text_color = tooltip_data[i].text_color;

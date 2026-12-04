@@ -684,7 +684,6 @@ if (instance_exists(obj_ini)) {
 chapter_master = new ChapterMaster();
 
 trade_attempt = false;
-// ** Sets income **
 // ** Extra variables **
 info_chips = 0;
 inspection_passes = 0;

@@ -159,21 +159,11 @@ if (!zoomed && !zui) {
     // Shows the date to be displayed
     draw_text(1520 + new_banner_x, 228, obj_ini.sector_handler.date());
     // Shows the income on the menu
-    var inc = "";
-    if (income_last > 0) {
-        inc = "+" + string(round(income_last));
-    }
-    if (income_last < 0) {
-        inc = string(round(income_last));
-    }
+
+    income_handler.draw_requisition_gui()
+    // Draws forge points
     draw_set_font(cjk_font(fnt_40k_14));
     draw_set_halign(fa_left);
-    // Draws the requisition amount
-    draw_sprite(spr_new_resource, 0, 14, 16);
-    draw_set_color(COL_REQUISITION);
-    draw_text(36, 16, string(floor(requisition)) + string(inc));
-    draw_text(36.5, 16.5, string(floor(requisition)) + string(inc));
-    // Draws forge points
     draw_sprite_ext(spr_forge_points_icon, 0, 160, 15, 0.3, 0.3, 0, c_white, 1);
     draw_set_color(COL_FORGE_POINTS);
     draw_text(180, 16, string(forge_points));
