@@ -14,7 +14,7 @@ if (_tooltip_count > 0) {
         if (is_callable(_tooltip)){
             _tooltip = method_call(_tooltip);
         }
-        var _tooltip = string_hash_to_newline(_tooltip);
+        _tooltip = string_hash_to_newline(_tooltip);
         var _width = tooltip_data[i].width;
         var _coords = tooltip_data[i].coords;
         var _text_color = tooltip_data[i].text_color;
