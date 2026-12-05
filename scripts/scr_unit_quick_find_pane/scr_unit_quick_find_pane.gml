@@ -26,7 +26,6 @@ function UnitQuickFindPanel() constructor {
     travel_target = [];
     travel_time = 0;
     travel_increments = [];
-    is_entered = false;
     start_fleet = 0;
     start_system = 0;
     garrison_log = {};
@@ -50,6 +49,10 @@ function UnitQuickFindPanel() constructor {
         localize_headings: true,
     });
     fleet_table.last_drawn_sequence = -1;
+
+    static entered = function(){
+        return main_panel.entered();
+    }
 
     static has_troops = function(name) {
         return struct_exists(garrison_log, name);
@@ -333,7 +336,6 @@ function UnitQuickFindPanel() constructor {
     static main_panel_content = function() {
         var _xx = main_panel.XX;
         var _yy = main_panel.YY;
-        is_entered = scr_hit(_xx, _yy, _xx + main_panel.width, _yy + main_panel.height);
         // ── DRAW ─────────────────────────────────────────────────────────────────────
         if (view_area == "fleets") {
             draw_fleet_area();
@@ -444,6 +446,10 @@ function UnitQuickFindPanel() constructor {
     static pane_hidden = 15;
     static pane_revealed = 0;
     static sequence_complete = 30;
+
+    static hidden = function(){
+        return hide_sequence == sequence_complete
+    }
 
     static pane_moving = function() {
         return hide_sequence != pane_hidden && hide_sequence != pane_revealed;

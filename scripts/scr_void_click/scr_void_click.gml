@@ -12,7 +12,7 @@ function scr_void_click() {
         return false;
     }
     if (!obj_controller.zoomed) {
-        if (mouse_y < xx + (62 * scale)) {
+        if (mouse_y < yy + (62 * scale)) {
             return false;
         }
         if (mouse_y > yy + (830 * scale)) {
@@ -20,7 +20,8 @@ function scr_void_click() {
         }
     }
 
-    if (obj_controller.location_viewer.is_entered) {
+    var _viewer = obj_controller.location_viewer;
+    if (_viewer.hidden() && _viewer.entered()) {
         exit;
     }
     
@@ -40,7 +41,7 @@ function scr_void_click() {
     } 
 
     var _sec_handler = obj_ini.sector_handler;
-    if (good && _sec_handler.helpful_places_drawable()){
+    if (_sec_handler.helpful_places_drawable()){
         if (_sec_handler.helpful_places.entered()){
             return false;
         }
