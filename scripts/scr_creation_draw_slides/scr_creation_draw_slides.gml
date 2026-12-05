@@ -723,7 +723,7 @@ function draw_chapter_homeworld_select() {
 
             var current_trial = trial_data[aspirant_trial];
 
-            draw_text_transformed(160, 110, current_trial.name, 0.5, 0.5, 0);
+            draw_text_transformed(160, 110, localize(current_trial.name), 0.5, 0.5, 0);
 
             var asp_info = scr_compile_trial_bonus_string(current_trial);
 
