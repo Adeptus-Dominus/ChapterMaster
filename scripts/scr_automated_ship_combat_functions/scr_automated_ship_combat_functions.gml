@@ -49,24 +49,6 @@ function ship_combat_turn_towards(_target_x, _target_y) {
     direction = turn_towards_point(direction, x, y, _target_x, _target_y, ship_combat_turn_rate());
 }
 
-/// @desc Returns the shortest maximum range among the broadside guns able to fire on a side.
-/// @param {String} _side "left" or "right"
-/// @returns {Real} Range in pixels, or 0 when the ship has no broadside guns on that side.
-function ship_broadside_range(_side) {
-    var _range = infinity;
-    for (var i = 0; i < array_length(weapons); i++) {
-        var _weapon = weapons[i];
-        if (!is_struct(_weapon) || _weapon.melee || _weapon.bombard_value > 0) {
-            continue;
-        }
-        if (_weapon.facing != _side && _weapon.facing != "most") {
-            continue;
-        }
-        _range = min(_range, _weapon.range);
-    }
-    return (_range == infinity) ? 0 : _range;
-}
-
 /// @desc Finds the nearest hostile ship on the opposite side of the primary target.
 /// @param {Id.Instance} _primary
 /// @returns {Id.Instance} The secondary ship, or noone.
@@ -204,10 +186,11 @@ function ship_combat_movement_update() {
         return;
     }
 
+    update_ideal_range(target);
     is_targeted();
     target_distance = point_distance(x, y, target.x, target.y) - max(sprite_get_width(sprite_index), sprite_get_height(sprite_index));
     draw_targets = false;
-    closing_distance = o_dist;
+    closing_distance = current_ideal_range();
 
     var _cruise_speed = ship_combat_cruise_speed();
 
@@ -222,7 +205,7 @@ function ship_combat_movement_update() {
             break;
         case "swoop":
             ship_combat_turn_towards(target.x, target.y);
-            if (target_distance <= o_dist && collision_line(x, y, x + lengthdir_x(o_dist, direction), y + lengthdir_y(o_dist, direction), target.object_index, 0, 1)) {
+            if (target_distance <= closing_distance && collision_line(x, y, x + lengthdir_x(closing_distance, direction), y + lengthdir_y(closing_distance, direction), target.object_index, 0, 1)) {
                 action = "attack";
             }
             if (target_distance < 300) {
@@ -246,6 +229,10 @@ function ship_combat_movement_update() {
 
 /// @desc Handles player-issued turn and move orders using the same physics as AI movement.
 function ship_combat_manual_movement() {
+    if (instance_exists(target)) {
+        update_ideal_range(target);
+    }
+
     var _cruise_speed = ship_combat_cruise_speed();
 
     if (paction == "turn" || paction == "attack_turn") {
@@ -272,7 +259,7 @@ function ship_combat_manual_movement() {
 
         if (paction == "attack_move" && instance_exists(target)) {
             target_distance = point_distance(x, y, target.x, target.y);
-            if (target_distance <= o_dist) {
+            if (target_distance <= current_ideal_range()) {
                 paction = "";
                 action = "attack";
             }
@@ -307,8 +294,8 @@ function ideal_broadside() {
 
     var _primary_side = (broadside_orbit_side > 0) ? "right" : "left";
     var _secondary_side = (broadside_orbit_side > 0) ? "left" : "right";
-    var _primary_range = ship_broadside_range(_primary_side);
-    var _secondary_range = ship_broadside_range(_secondary_side);
+    var _primary_range = (broadside_orbit_side > 0) ? ideal_range.right : ideal_range.left;
+    var _secondary_range = (broadside_orbit_side > 0) ? ideal_range.left : ideal_range.right;
 
     // If only one side is armed, put the target on that side.
     if (_primary_range == 0 && _secondary_range > 0) {
@@ -324,8 +311,8 @@ function ideal_broadside() {
     if (_primary_range > 0 && _secondary_range > 0) {
         var _other_ship = find_opposite_broadside_ship(target);
         if (_other_ship != noone) {
-            var _left_range = (_primary_side == "left") ? _primary_range : _secondary_range;
-            var _right_range = (_primary_side == "right") ? _primary_range : _secondary_range;
+            var _left_range = weapon_range_for("left").shortest;
+            var _right_range = weapon_range_for("right").shortest;
             var _needle = broadside_needle_waypoint(target, _other_ship, _left_range, _right_range);
             if (_needle != false) {
                 draw_targets = _needle;
@@ -338,8 +325,8 @@ function ideal_broadside() {
         }
     }
 
-    // Orbit the target at the shortest broadside range so every gun on the engaged side can bear.
-    var _orbit_radius = max(160, _primary_range * 0.9);
+    // Orbit the target at the ideal range for the engaged broadside.
+    var _orbit_radius = max(160, _primary_range);
     var _angle_from_target = point_direction(target.x, target.y, x, y);
     var _move_angle = _angle_from_target + (25 * broadside_orbit_side);
 
@@ -395,7 +382,7 @@ function ship_rear_approach(relative_direction) {
         _side = 1;
     }
     var _attack_angle = target.direction + _side * clamp(abs(relative_direction), 120, 180);
-    var _rear_distance = max(o_dist + 64, 160);
+    var _rear_distance = max(current_ideal_range() + 64, 160);
     var _target_lock = [
         target.x + lengthdir_x(_rear_distance, _attack_angle),
         target.y + lengthdir_y(_rear_distance, _attack_angle),

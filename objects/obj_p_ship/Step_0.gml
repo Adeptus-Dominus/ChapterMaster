@@ -104,23 +104,12 @@ if ((hp <= 0) && (x > -5000)) {
     y = room_height / 2;
 }
 if ((hp > 0) && instance_exists(target)) {
-    if ((class == "Apocalypse Class Battleship") || (class == "Gloriana")) {
-        o_dist = 500;
-        action = "attack";
-    } else if (class == "Nemesis Class Fleet Carrier") {
-        o_dist = 1000;
-        action = "attack";
-    } else if (class == "Avenger Class Grand Cruiser") {
-        o_dist = 64;
+    action = "attack";
+    if (class == "Avenger Class Grand Cruiser") {
         action = "broadside";
-    } else if ((class == "Battle Barge") || (class == "Strike Cruiser")) {
-        o_dist = 300;
-        action = "attack";
     } else if ((class == "Hunter") || (class == "Gladius")) {
-        o_dist = 64;
         action = "flank";
     }
-    // if (class!="big") then flank!!!!
 
     if (paction == "move" || paction == "attack_move" || paction == "turn" || paction == "attack_turn") {
         ship_combat_manual_movement();

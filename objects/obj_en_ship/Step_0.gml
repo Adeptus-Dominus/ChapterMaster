@@ -78,89 +78,10 @@ if (owner != eFACTION.ELDAR) {
     }
 
     if ((hp > 0) && instance_exists(obj_p_ship)) {
-        o_dist = 0;
-        if (class == "Apocalypse Class Battleship") {
-            o_dist = 500;
-            action = "attack";
-        }
-        if (class == "Nemesis Class Fleet Carrier") {
-            o_dist = 1000;
-            action = "attack";
-        }
-        if (class == "Leviathan") {
-            o_dist = 160;
-            action = "attack";
-        }
-        if ((class == "Battle Barge") || (class == "Custodian")) {
-            o_dist = 300;
-            action = "attack";
-        }
-        if (class == "Desecrator") {
-            o_dist = 300;
-            action = "attack";
-        }
-        if (class == "Razorfiend") {
-            o_dist = 100;
-            action = "attack";
-        }
-        if ((class == "Cairn Class") || (class == "Reaper Class")) {
-            o_dist = 199;
-            action = "attack";
-            if (class == "Reaper Class") {
-            }
-        }
-
-        if ((class == "Dethdeala") || (class == "Protector") || (class == "Emissary")) {
-            o_dist = 200;
-            action = "attack";
-        }
-        if (class == "Gorbag's Revenge") {
-            o_dist = 200;
-            action = "attack";
-        }
-        if ((class == "Kroolboy") || (class == "Slamblasta")) {
-            o_dist = 200;
-            action = "attack";
-        }
-        if (class == "Battlekroozer") {
-            o_dist = 200;
-            action = "attack";
-        }
-        if ((class == "Avenger") || (class == "Carnage") || (class == "Daemon")) {
-            o_dist = 200;
-            action = "attack";
-        }
-
-        if ((class == "Ravager") || (class == "Iconoclast") || (class == "Castellan") || (class == "Warden")) {
-            o_dist = 300;
-            action = "attack";
-        }
-        if (class == "Shroud Class") {
-            o_dist = 250;
-            action = "attack";
-        }
-
-        if ((class == "Stalker") || (class == "Sword Class Frigate")) {
-            o_dist = 100;
-            action = "attack";
-        }
-        if (class == "Prowler") {
-            o_dist = 100;
-            action = "attack";
-        }
+        action = "attack";
         if (class == "Avenger Class Grand Cruiser") {
-            o_dist = 48;
             action = "broadside";
         }
-        if (class == "Jackal Class") {
-            o_dist = 200;
-            action = "attack";
-        }
-        if (class == "Dirge Class") {
-            o_dist = 200;
-            action = "attack";
-        }
-
         if (size == 1) {
             action = "flank";
         }
@@ -269,19 +190,7 @@ if (owner == 6) {
     }
 
     if ((hp > 0) && instance_exists(obj_p_ship)) {
-        o_dist = 0;
-        if (class == "Void Stalker") {
-            o_dist = 300;
-            action = "swoop";
-        }
-        if (class == "Shadow Class") {
-            o_dist = 200;
-            action = "swoop";
-        }
-        if ((class == "Hellebore") || (class == "Aconite")) {
-            o_dist = 200;
-            action = "swoop";
-        }
+        action = "swoop";
 
         ship_combat_movement_update();
 

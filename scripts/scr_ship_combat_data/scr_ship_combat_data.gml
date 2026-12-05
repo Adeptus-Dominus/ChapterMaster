@@ -343,7 +343,13 @@ function setup_common_ship_combat() {
     under_fire = false;
     target_distance = 9999;
     closing_distance = 0;
-    o_dist = 0;
+    ideal_range = {
+        front: 0,
+        left: 0,
+        right: 0,
+    };
+    // Captain integration placeholder: -1 keeps distance, +1 closes aggressively.
+    captain_range_bias = 0;
 
     turret_cool = 0;
     shield_size = 0;
@@ -376,18 +382,7 @@ function setup_common_ship_combat() {
     /// @param {String} _side "left" or "right"
     /// @returns {Real}
     broadside_range_for = method(self, function(_side) {
-        var _range = 0;
-        for (var i = 0; i < array_length(weapons); i++) {
-            var _weapon = weapons[i];
-            if (!is_struct(_weapon) || _weapon.melee || _weapon.bombard_value > 0) {
-                continue;
-            }
-            if (_weapon.facing != _side && _weapon.facing != "most") {
-                continue;
-            }
-            _range = max(_range, _weapon.range);
-        }
-        return _range;
+        return weapon_range_for(_side).longest;
     });
 
     /// @desc Counts the guns on this ship that can fire at a point.
@@ -423,6 +418,110 @@ function setup_common_ship_combat() {
             }
         }
         return _threat;
+    });
+
+    /// @desc Returns the shortest, longest and minimum ranges of the guns able to fire on a facing.
+    /// @param {String} _facing "front", "left" or "right"
+    /// @returns {Struct}
+    weapon_range_for = method(self, function(_facing) {
+        var _shortest = infinity;
+        var _longest = 0;
+        var _min_range = 0;
+
+        for (var i = 0; i < array_length(weapons); i++) {
+            var _weapon = weapons[i];
+            if (!is_struct(_weapon) || _weapon.melee || _weapon.bombard_value > 0) {
+                continue;
+            }
+            if (_weapon.facing == "special" || _weapon.facing == "rear") {
+                continue;
+            }
+            if (_weapon.facing != _facing && _weapon.facing != "most") {
+                continue;
+            }
+
+            _shortest = min(_shortest, _weapon.range);
+            _longest = max(_longest, _weapon.range);
+            _min_range = max(_min_range, _weapon.minrange);
+        }
+
+        return {
+            shortest: (_shortest == infinity) ? 0 : _shortest,
+            longest: _longest,
+            min_range: _min_range,
+        };
+    });
+
+    /// @desc Longest direct-fire range this ship can bring to bear.
+    /// @returns {Real}
+    max_weapon_range = method(self, function() {
+        var _range = 0;
+        for (var i = 0; i < array_length(weapons); i++) {
+            var _weapon = weapons[i];
+            if (!is_struct(_weapon) || _weapon.melee || _weapon.bombard_value > 0) {
+                continue;
+            }
+            if (_weapon.facing == "special") {
+                continue;
+            }
+            _range = max(_range, _weapon.range);
+        }
+        return _range;
+    });
+
+    /// @desc Preferred distance for a facing, accounting for the target's range.
+    /// @param {String} _facing
+    /// @param {Real} _target_range
+    /// @returns {Real}
+    ideal_range_for = method(self, function(_facing, _target_range) {
+        var _bounds = weapon_range_for(_facing);
+        if (_bounds.longest <= 0) {
+            return 0;
+        }
+
+        var _range_advantage = _bounds.longest / max(1, _target_range);
+        var _range;
+        if (_target_range > _bounds.longest) {
+            _range = _bounds.shortest * 0.8;
+        } else if (_range_advantage >= 1.2) {
+            _range = _bounds.longest * 0.9;
+        } else {
+            _range = _bounds.shortest * 0.9;
+        }
+
+        // Placeholder for captain behaviour: positive closes, negative keeps distance.
+        _range *= 1 - (captain_range_bias * 0.15);
+
+        var _minimum = max(64, _bounds.min_range + 32);
+        var _maximum = _bounds.longest * 0.98;
+        return clamp(_range, _minimum, _maximum);
+    });
+
+    /// @desc Recalculates ideal range points for the current target.
+    /// @param {Id.Instance} _target
+    update_ideal_range = method(self, function(_target) {
+        var _target_range = 0;
+        if (instance_exists(_target)) {
+            _target_range = _target.max_weapon_range();
+        }
+
+        ideal_range.front = ideal_range_for("front", _target_range);
+        ideal_range.left = ideal_range_for("left", _target_range);
+        ideal_range.right = ideal_range_for("right", _target_range);
+    });
+
+    /// @desc Returns the ideal range for the current firing direction. Rear is never used.
+    /// @returns {Real}
+    current_ideal_range = method(self, function() {
+        var _range = ideal_range.front;
+        if (action == "broadside") {
+            _range = (broadside_orbit_side > 0) ? ideal_range.right : ideal_range.left;
+        }
+
+        if (_range <= 0) {
+            _range = max(ideal_range.front, ideal_range.left, ideal_range.right);
+        }
+        return _range;
     });
 }
 
