@@ -298,7 +298,7 @@ function gift_stc_fragment() {
         obj_controller.disposition[giveto] += 15;
     } // 137 ; chance for mechanicus to get very pissed
     // End disposition
-    obj_controller.cooldown = 7000;
+    obj_controller.cooldown = 10;
     scr_toggle_diplomacy();
     obj_controller.diplomacy = giveto;
     obj_controller.force_goodbye = -1;

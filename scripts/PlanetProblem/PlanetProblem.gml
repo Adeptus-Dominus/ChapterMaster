@@ -469,8 +469,6 @@ function PlanetProblem(_name, _timer, _data, _planet_data) : Problem(_name, _tim
         //pip.image="event_march"
         _gar_pop.add_option($"Good luck {_trainer.name()}");
         _gar_pop.image = "";
-        _gar_pop.cooldown = 500;
-        obj_controller.cooldown = 500;
         scr_event_log("", $"{_trainer.name_role()} deployed to {_numeral_name} for {_mission_length} months.", p_data.system.name);
         obj_controller.close_popups = false;
         scr_toggle_manage();
@@ -2042,7 +2040,6 @@ function PlanetProblem(_name, _timer, _data, _planet_data) : Problem(_name, _tim
             obj_popup.text += $" are several dozen Chaos Terminators, a Greater Daemon of Tzeentch and Slaanesh, and Chaos Lord {obj_controller.faction_leader[eFACTION.CHAOS]}.";
             scr_toggle_diplomacy();
             obj_controller.diplomacy = 10;
-            obj_controller.cooldown = 5000;
             with (obj_controller) {
                 scr_dialogue("cs_meeting1");
             }
@@ -2115,7 +2112,6 @@ function PlanetProblem(_name, _timer, _data, _planet_data) : Problem(_name, _tim
         obj_controller.diplomacy = 0;
         obj_controller.menu = 0;
         obj_controller.force_goodbye = 0;
-        obj_controller.cooldown = 20;
         obj_controller.current_eventing = "chaos_meeting_end";
         if (instance_exists(obj_turn_end)) {
             obj_turn_end.combating = 0;
