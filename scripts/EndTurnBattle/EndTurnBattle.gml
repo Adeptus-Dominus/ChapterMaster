@@ -41,7 +41,7 @@ function EndTurnBattle(_data) constructor{
             exit;
         }
 
-        obj_controller.cooldown = 8000;
+        obj_controller.cooldown = 20;
         instance_activate_all();
 
         // Start battle here

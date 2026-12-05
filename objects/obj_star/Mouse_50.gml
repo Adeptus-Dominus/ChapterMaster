@@ -6,9 +6,6 @@ if (instances_exist_any([obj_drop_select, obj_saveload, obj_bomb_select])) {
     exit;
 }
 if (!global.ui_click_lock) {
-    if (obj_controller.location_viewer.is_entered) {
-        exit;
-    }
     if ((p_type[1] == "Craftworld") && (obj_controller.known[eFACTION.ELDAR] == 0)) {
         exit;
     }

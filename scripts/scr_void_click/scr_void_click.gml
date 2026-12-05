@@ -1,10 +1,10 @@
 function scr_void_click() {
-    var good = true;
+    var _good = true;
 
-    var xx = camera_get_view_x(view_camera[0]);
-    var yy = camera_get_view_y(view_camera[0]);
+    var _xx = camera_get_view_x(view_camera[0]);
+    var _yy = camera_get_view_y(view_camera[0]);
 
-    var scale = obj_controller.scale_mod;
+    var _scale = obj_controller.scale_mod;
     if (obj_controller.cooldown > 0) {
         return false;
     }
@@ -12,50 +12,56 @@ function scr_void_click() {
         return false;
     }
     if (!obj_controller.zoomed) {
-        if (mouse_y < xx + (62 * scale)) {
+        if (mouse_y < _yy + (62 * _scale)) {
             return false;
         }
-        if (mouse_y > yy + (830 * scale)) {
+        if (mouse_y > _yy + (830 * _scale)) {
             return false;
         }
     }
 
+    var _viewer = obj_controller.location_viewer;
+    if (!_viewer.hidden() && _viewer.entered()) {
+        return false;
+    }
+    
     if (instance_exists(obj_fleet_select)) {
         if (obj_fleet_select.currently_entered) {
-            good = false;
+            return false;
         }
     } else if (instance_exists(obj_star_select)) {
         if (obj_controller.selecting_planet > 0) {
             var _shutters = obj_star_select.shutters;
             for (var i = 0; i < array_length(_shutters); i++) {
                 if (_shutters[i].hit()) {
-                    good = false;
-                    break;
+                    return false;
                 }
             }
         }
-    } else {
-        var _sec_handler = obj_ini.sector_handler;
-        if (_sec_handler.helpful_places_drawable()){
-            good = !_sec_handler.helpful_places.entered();
+    } 
+
+    var _sec_handler = obj_ini.sector_handler;
+    if (_sec_handler.helpful_places_drawable()){
+        if (_sec_handler.helpful_places.entered()){
+            return false;
         }
     }
 
     if (obj_controller.popup == 3) {
         // Prevent hitting through the planet select
-        if (scr_hit(xx + (27 * scale), yy + (165 * scale), xx + (347 * scale), yy + (459 * scale)) == true) {
-            good = false;
+        if (scr_hit(_xx + (27 * _scale), _yy + (165 * _scale), _xx + (347 * _scale), _yy + (459 * _scale)) == true) {
+            _good = false;
         }
         if (obj_controller.selecting_planet > 0) {
-            if (scr_hit(xx + (27 * scale), yy + (165 * scale), xx + (728 * scale), yy + (459 * scale)) == true) {
-                good = false;
+            if (scr_hit(_xx + (27 * _scale), _yy + (165 * _scale), _xx + (728 * _scale), _yy + (459 * _scale)) == true) {
+                _good = false;
             } // The area with the planetary info
         }
     }
 
-    if ((obj_controller.menu == 60) && scr_hit(xx + (27 * scale), yy + (165 * scale), xx + (651 * scale), yy + (597 * scale))) {
-        good = false;
+    if ((obj_controller.menu == 60) && scr_hit(_xx + (27 * _scale), _yy + (165 * _scale), _xx + (651 * _scale), _yy + (597 * _scale))) {
+        _good = false;
     } // Build menu
 
-    return good;
+    return _good;
 }

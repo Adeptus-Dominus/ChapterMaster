@@ -71,7 +71,7 @@ all_good = 0;
 prev_selected = 0;
 
 if (instance_exists(obj_controller)) {
-    obj_controller.cooldown = 8000;
+    obj_controller.cooldown = 10;
 }
 number = 0;
 company_promote_data = [
