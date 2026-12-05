@@ -81,9 +81,10 @@ function gc_struct(vari) {
     delete vari;
 }
 
-function CountingMap(_initial_array = undefined) constructor {
+function CountingMap(_initial_array = undefined, _keep_all_keys = false) constructor {
     map = {};
     total = 0;
+    keep_all_keys = _keep_all_keys;
 
     if (_initial_array != undefined) {
         add_all(_initial_array);
@@ -105,9 +106,16 @@ function CountingMap(_initial_array = undefined) constructor {
         }
         total += number;
 
-        if (map[$ _key] == 0) {
+        if (!keep_all_keys && map[$ _key] == 0) {
             struct_remove(map, _key);
         }
+    };
+
+    /// @param {String} _key
+    /// @param {Real} _count
+    /// @returns {Bool}
+    static has = function(_key, _count = 1) {
+        return get(_key) >= _count;
     };
 
     static add_all = function(_array) {

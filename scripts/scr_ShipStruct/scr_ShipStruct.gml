@@ -359,7 +359,7 @@ function ShipStruct(_class = "") constructor {
         }
 
         var _new_weapon = add_weapon_to_slot(weapon_name, override_data, slot);
-        _inventory.take(weapon_name);
+        _inventory.add(weapon_name, -1);
         refittment_time = max(refittment_time, max(1, _new_weapon.size));
         return true;
     };

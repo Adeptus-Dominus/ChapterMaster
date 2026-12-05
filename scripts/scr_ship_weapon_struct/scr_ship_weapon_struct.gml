@@ -275,7 +275,7 @@ function add_weapon_to_ship(_weapon_name, _override_data = {}) {
 
 /// @desc Spare weapons available to the chapter. These are used when re-equipping docked ships.
 /// @param {Struct|Array|Undefined} _data Saved counts, an initial key array, or undefined for the default stock.
-function ShipWeaponInventory(_data = undefined) : CountingMap() constructor {
+function ShipWeaponInventory(_data = undefined) : CountingMap(undefined, true) constructor {
     if (is_undefined(_data)) {
         add("Macro Cannon", 12);
         add("Weapons Battery", 4);
@@ -293,31 +293,9 @@ function ShipWeaponInventory(_data = undefined) : CountingMap() constructor {
         var _names = struct_get_names(_data);
         for (var i = 0; i < array_length(_names); i++) {
             var _weapon_name = _names[i];
-            var _count = _data[$ _weapon_name];
-            if (_count > 0) {
-                add(_weapon_name, _count);
-            }
+            add(_weapon_name, _data[$ _weapon_name]);
         }
     }
-
-    /// @param {String} _key
-    /// @param {Real} _count
-    /// @returns {Bool}
-    static has = function(_key, _count = 1) {
-        return get(_key) >= _count;
-    };
-
-    /// @desc Removes a number of weapons without deleting the whole entry.
-    /// @param {String} _key
-    /// @param {Real} _count
-    /// @returns {Bool}
-    static take = function(_key, _count = 1) {
-        if (!has(_key, _count)) {
-            return false;
-        }
-        add(_key, -_count);
-        return true;
-    };
 
     /// @param {String} _key
     /// @returns {Real}
