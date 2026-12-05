@@ -29,8 +29,7 @@ var facing = "";
 var ammo = 0;
 var range = 0;
 var dam = 0;
-var o_dist = 0;
-var spid = 0;
+o_dist = 0;
 var gud = 0;
 
 if (owner != eFACTION.ELDAR) {
@@ -89,125 +88,70 @@ if (owner != eFACTION.ELDAR) {
         if (class == "Apocalypse Class Battleship") {
             o_dist = 500;
             action = "attack";
-            spid = 20;
         }
         if (class == "Nemesis Class Fleet Carrier") {
             o_dist = 1000;
             action = "attack";
-            spid = 20;
         }
         if (class == "Leviathan") {
             o_dist = 160;
             action = "attack";
-            spid = 20;
         }
         if ((class == "Battle Barge") || (class == "Custodian")) {
             o_dist = 300;
             action = "attack";
-            spid = 20;
         }
         if (class == "Desecrator") {
             o_dist = 300;
             action = "attack";
-            spid = 20;
         }
         if (class == "Razorfiend") {
             o_dist = 100;
             action = "attack";
-            spid = 25;
         }
         if ((class == "Dethdeala") || (class == "Protector") || (class == "Emissary")) {
             o_dist = 200;
             action = "attack";
-            spid = 20;
         }
         if (class == "Gorbag's Revenge") {
             o_dist = 200;
             action = "attack";
-            spid = 20;
         }
         if ((class == "Kroolboy") || (class == "Slamblasta")) {
             o_dist = 200;
             action = "attack";
-            spid = 25;
         }
         if (class == "Battlekroozer") {
             o_dist = 200;
             action = "attack";
-            spid = 30;
         }
         if ((class == "Avenger") || (class == "Carnage") || (class == "Daemon")) {
             o_dist = 200;
             action = "attack";
-            spid = 20;
         }
         if ((class == "Ravager") || (class == "Iconoclast") || (class == "Castellan") || (class == "Warden")) {
             o_dist = 300;
             action = "attack";
-            spid = 35;
         }
         if ((class == "Stalker") || (class == "Sword Class Frigate")) {
             o_dist = 100;
             action = "attack";
-            spid = 20;
         }
         if (class == "Prowler") {
             o_dist = 100;
             action = "attack";
-            spid = 35;
         }
         if (class == "Avenger Class Grand Cruiser") {
             o_dist = 48;
             action = "broadside";
-            spid = 20;
+        }
+        if (size == 1) {
+            action = "flank";
         }
         // if (class!="big") then flank!!!!
-        spid = spid * speed_bonus;
 
-        dist = point_distance(x, y, target.x, target.y) - max(sprite_get_width(sprite_index), sprite_get_height(sprite_index));
-        // For example here we could improve the options and how ships beheave...
-        if ((target != noone) && (action == "attack")) {
-            direction = turn_towards_point(direction, x, y, target.x, target.y, 0.1);
-        }
-        if ((target != noone) && (action == "broadside") && (dist > o_dist)) {
-            if (y >= target.y) {
-                dist = point_distance(x, y, target.x + lengthdir_x(64, target.direction - 180), target.y + lengthdir_y(128, target.direction - 90)) - max(sprite_get_width(sprite_index), sprite_get_height(sprite_index));
-            }
-            if (y < target.y) {
-                dist = point_distance(x, y, target.x + lengthdir_x(64, target.direction - 180), target.y + lengthdir_y(128, target.direction + 90)) - max(sprite_get_width(sprite_index), sprite_get_height(sprite_index));
-            }
-            if ((y > target.y) && (dist > o_dist)) {
-                direction = turn_towards_point(direction, x + lengthdir_x(64, target.direction - 180), y, target.x, target.y + lengthdir_y(128, target.direction - 90), 0.2);
-            }
-            if ((y < target.y) && (dist > o_dist)) {
-                direction = turn_towards_point(direction, x + lengthdir_x(64, target.direction - 180), y, target.x, target.y + lengthdir_y(128, target.direction + 90), 0.2);
-            }
-            if (turn_bonus > 1) {
-                if ((y < target.y) && (dist > o_dist)) {
-                    direction = turn_towards_point(direction, x + lengthdir_x(64, target.direction - 180), y, target.x, target.y + lengthdir_y(128, target.direction + 90), 0.2);
-                }
-            }
-        }
-        // Controls speed based on action
-        if (action == "attack") {
-            if ((dist > o_dist) && (speed < (spid / 10))) {
-                speed += 0.005;
-            }
-            if ((dist < o_dist) && (speed > 0)) {
-                speed -= 0.025;
-            }
-        }
-        if (action == "broadside") {
-            if ((dist > o_dist) && (speed < (spid / 10))) {
-                speed += 0.005;
-            }
-            if ((dist < o_dist) && (speed > 0)) {
-                speed -= 0.025;
-            }
-        }
-        if (speed < 0) {
-            speed = speed * 0.9;
-        }
+        ship_combat_movement_update();
+
         // Weapon reloads
         if (turret_cool > 0) {
             turret_cool -= 1;
@@ -293,45 +237,17 @@ if (owner == eFACTION.ELDAR) {
         if (class == "Void Stalker") {
             o_dist = 300;
             action = "swoop";
-            spid = 60;
         }
         if (class == "Shadow Class") {
             o_dist = 200;
             action = "swoop";
-            spid = 80;
         }
         if ((class == "Hellebore") || (class == "Aconite")) {
             o_dist = 200;
             action = "swoop";
-            spid = 100;
         }
 
-        dist = point_distance(x, y, target.x, target.y) - max(sprite_get_width(target.sprite_index), sprite_get_height(sprite_index));
-
-        if (target != 0) {
-            if (speed < (spid / 10)) {
-                speed += 0.02;
-            }
-            if (instance_exists(target)) {
-                dist = point_distance(x, y, target.x, target.y);
-
-                if (action == "swoop") {
-                    direction = turn_towards_point(direction, x, y, target.x, target.y, 5 - size);
-                }
-                if ((dist <= o_dist) && collision_line(x, y, x + lengthdir_x(o_dist, direction), y + lengthdir_y(o_dist, direction), obj_en_ship, 0, 1)) {
-                    action = "attack";
-                }
-                if ((dist < 300) && (action == "attack")) {
-                    action = "bank";
-                }
-                if (action == "bank") {
-                    direction = turn_towards_point(direction, x, y, room_width, room_height / 2, 5 - size);
-                }
-                if ((action == "bank") && (dist > 700)) {
-                    action = "attack";
-                }
-            }
-        }
+        ship_combat_movement_update();
 
         if ((y < -2000) || (y > room_height + 2000) || (x < -2000) || (x > room_width + 2000)) {
             hp = -50;

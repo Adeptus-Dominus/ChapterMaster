@@ -16,6 +16,7 @@ bullets_for = [];
 under_fire = false;
 target_distance = 9999;
 closing_distance = 0;
+o_dist = 0;
 
 turret_cool = 0;
 shield_size = 0;
@@ -44,5 +45,6 @@ speed_down = 0.004;
 
 turn_bonus = 1;
 speed_bonus = 1;
+broadside_orbit_side = 0;
 
 alarm_set(0, 1);

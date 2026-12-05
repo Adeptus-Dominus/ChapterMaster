@@ -127,7 +127,9 @@ function setup_player_combat_ship() {
     turrets = array_length(ship_data.turrets);
     ship_colour = obj_controller.body_colour_replace;
     max_speed = ship_data.max_speed;
-    turning_speed = ship_data.turning_speed;
+    turning_speed = ship_data.calc_turn_speed();
+    speed_up = ship_data.final_acceleration();
+    speed_down = ship_data.deceleration();
     front_armour = ship_data.front_armour;
     side_armour = ship_data.side_armour;
     rear_armour = ship_data.rear_armour;

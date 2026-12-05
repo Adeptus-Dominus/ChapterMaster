@@ -34,51 +34,171 @@ function find_ship_combat_target(primary_target_type = obj_en_ship, secondary_ta
     target = _best_target;
 }
 
-function combat_acceleration_control() {
-    var _travel_distance = draw_targets == false ? target_distance : point_distance(x, y, draw_targets[0], draw_targets[1]);
-    if (start_slowing_telemetry(_travel_distance, speed_down)) {
-        speed -= speed_down;
-    } else {
-        speed += speed_up;
+/// @returns {Real} Maximum turn per step for the current ship.
+function ship_combat_turn_rate() {
+    return turning_speed * turn_bonus;
+}
+
+/// @returns {Real} Cruise speed for the current ship after difficulty or mutation modifiers.
+function ship_combat_cruise_speed() {
+    return max_speed * speed_bonus;
+}
+
+/// @desc Turns the current ship towards a point without exceeding its turn rate.
+function ship_combat_turn_towards(_target_x, _target_y) {
+    direction = turn_towards_point(direction, x, y, _target_x, _target_y, ship_combat_turn_rate());
+}
+
+/// @desc Accelerates or decelerates towards a desired speed while respecting stopping distance.
+/// @param {Real} _desired_speed
+function combat_acceleration_control(_desired_speed = max_speed) {
+    var _goal_x = target.x;
+    var _goal_y = target.y;
+    if (draw_targets != false) {
+        _goal_x = draw_targets[0];
+        _goal_y = draw_targets[1];
+    }
+
+    var _distance = point_distance(x, y, _goal_x, _goal_y);
+    var _braking_distance = max(0, _distance - closing_distance);
+    var _deceleration = max(speed_down, 0.0001);
+    var _safe_speed = sqrt(2 * _deceleration * _braking_distance);
+    var _target_speed = min(_desired_speed, _safe_speed);
+
+    if (speed < _target_speed) {
+        speed = min(_target_speed, speed + speed_up);
+    } else if (speed > _target_speed) {
+        speed = max(_target_speed, speed - speed_down);
+    }
+}
+
+/// @desc Runs the AI steering and throttle for the current ship.
+function ship_combat_movement_update() {
+    if (!instance_exists(target)) {
+        speed = max(0, speed - speed_down);
+        return;
+    }
+
+    is_targeted();
+    target_distance = point_distance(x, y, target.x, target.y) - max(sprite_get_width(sprite_index), sprite_get_height(sprite_index));
+    draw_targets = false;
+    closing_distance = o_dist;
+
+    var _cruise_speed = ship_combat_cruise_speed();
+
+    switch (action) {
+        case "broadside":
+            broadside_movement();
+            combat_acceleration_control(_cruise_speed * 0.55);
+            break;
+        case "flank":
+            flank_behaviour();
+            combat_acceleration_control(_cruise_speed * 0.85);
+            break;
+        case "swoop":
+            ship_combat_turn_towards(target.x, target.y);
+            if (target_distance <= o_dist && collision_line(x, y, x + lengthdir_x(o_dist, direction), y + lengthdir_y(o_dist, direction), target.object_index, 0, 1)) {
+                action = "attack";
+            }
+            if (target_distance < 300) {
+                action = "bank";
+            }
+            combat_acceleration_control(_cruise_speed * 0.8);
+            break;
+        case "bank":
+            ship_combat_turn_towards(room_width, room_height / 2);
+            if (target_distance > 700) {
+                action = "attack";
+            }
+            combat_acceleration_control(_cruise_speed);
+            break;
+        default:
+            default_target_movement();
+            combat_acceleration_control(_cruise_speed);
+            break;
+    }
+}
+
+/// @desc Handles player-issued turn and move orders using the same physics as AI movement.
+function ship_combat_manual_movement() {
+    var _cruise_speed = ship_combat_cruise_speed();
+
+    if (paction == "turn" || paction == "attack_turn") {
+        ship_combat_turn_towards(target_x, target_y);
+        target_distance = point_distance(x, y, target_x, target_y);
+
+        if (speed > 0) {
+            speed = max(0, speed - speed_down);
+        }
+
+        if (abs(angle_difference(direction, point_direction(x, y, target_x, target_y))) <= 2) {
+            if (paction == "turn") {
+                paction = "move";
+            }
+            if (paction == "attack_turn") {
+                paction = "attack_move";
+            }
+        }
+    }
+
+    if (paction == "move" || paction == "attack_move") {
+        ship_combat_turn_towards(target_x, target_y);
+        target_distance = point_distance(x, y, target_x, target_y);
+
+        if (paction == "attack_move" && instance_exists(target)) {
+            target_distance = point_distance(x, y, target.x, target.y);
+            if (target_distance <= o_dist) {
+                paction = "";
+                action = "attack";
+            }
+        }
+
+        if (target_distance > 20) {
+            var _safe_speed = min(_cruise_speed, sqrt(2 * speed_down * target_distance));
+            if (speed < _safe_speed) {
+                speed = min(_safe_speed, speed + speed_up);
+            } else if (speed > _safe_speed) {
+                speed = max(_safe_speed, speed - speed_down);
+            }
+        } else {
+            if (speed > 0) {
+                speed = max(0, speed - speed_down);
+            }
+            paction = "";
+            action = "attack";
+        }
     }
 }
 
 function ideal_broadside() {
-    if (action == "broadside" && target != noone) {
-        var _enemy_points_left = 0;
-        var _enemy_points_right = 0;
-        var _ship_x = x;
-        var _ship_y = y;
-        with (obj_en_ship) {
-            var _relative_direction = point_direction(_ship_x, _ship_y, x, y);
-            if (_relative_direction > 270) {
-                _enemy_points_right += size;
-            } else if (_relative_direction < 90) {
-                _enemy_points_left += size;
-            }
-        }
-        var _break_direction = (_enemy_points_right > _enemy_points_left) ? 90 : 270;
-        draw_targets = point_on_circle(target.x, target.y, 450, _break_direction);
-        ship_turn_towards_point(draw_targets[0], draw_targets[1]);
+    if (action != "broadside" || target == noone) {
+        return;
     }
+
+    var _orbit_radius = max(160, o_dist + 64);
+    var _rear_angle = target.direction + 180;
+    if (broadside_orbit_side == 0) {
+        var _relative_angle = angle_difference(point_direction(target.x, target.y, x, y), _rear_angle);
+        broadside_orbit_side = (_relative_angle >= 0) ? 1 : -1;
+    }
+    var _orbit_side = broadside_orbit_side;
+
+    var _center_x = target.x + lengthdir_x(_orbit_radius * 0.35, _rear_angle);
+    var _center_y = target.y + lengthdir_y(_orbit_radius * 0.35, _rear_angle);
+    var _angle_from_center = point_direction(_center_x, _center_y, x, y);
+    var _move_angle = _angle_from_center + (25 * _orbit_side);
+
+    var _target_x = _center_x + lengthdir_x(_orbit_radius, _move_angle);
+    var _target_y = _center_y + lengthdir_y(_orbit_radius, _move_angle);
+
+    draw_targets = [_target_x, _target_y];
+    target_distance = point_distance(x, y, _target_x, _target_y) - max(sprite_get_width(sprite_index), sprite_get_height(sprite_index));
+    closing_distance = 0;
+    ship_combat_turn_towards(_target_x, _target_y);
 }
 
 function broadside_movement() {
-    if (target == noone || action != "broadside" || target_distance <= closing_distance) {
-        return;
-    }
-    var _target_x = target.x + lengthdir_x(64, target.direction - 180);
-    if (y >= target.y) {
-        target_distance = point_distance(x, y, _target_x, target.y + lengthdir_y(128, target.direction - 90)) - max(sprite_get_width(sprite_index), sprite_get_height(sprite_index));
-        if (target_distance > closing_distance) {
-            direction = turn_towards_point(direction, x + lengthdir_x(64, target.direction - 180), y, target.x, target.y + lengthdir_y(128, target.direction - 90), 0.2);
-        }
-    } else {
-        target_distance = point_distance(x, y, _target_x, target.y + lengthdir_y(128, target.direction + 90)) - max(sprite_get_width(sprite_index), sprite_get_height(sprite_index));
-        if (target_distance > closing_distance) {
-            direction = turn_towards_point(direction, x + lengthdir_x(64, target.direction - 180), y, target.x, target.y + lengthdir_y(128, target.direction + 90), 0.2);
-        }
-    }
+    ideal_broadside();
 }
 
 function return_longest_range_weapon(_weapons, facing = "none") {
@@ -98,7 +218,7 @@ function return_longest_range_weapon(_weapons, facing = "none") {
 }
 
 function flank_direction_move(main_weapon = false) {
-    var _relative_direction = point_direction(target.x, target.y, x, y) - target.direction;
+    var _relative_direction = angle_difference(point_direction(target.x, target.y, x, y), target.direction);
     if (abs(_relative_direction) < 105) {
         if (main_weapon == false) {
             ship_rear_approach(_relative_direction);
@@ -117,7 +237,7 @@ function avoid_ship_weapon(weapon, relative_direction) {
     var _target_x = x + lengthdir_x(weapon.range, _avoid_angle);
     var _target_y = y + lengthdir_y(weapon.range, _avoid_angle);
     draw_targets = [_target_x, _target_y];
-    ship_turn_towards_point(_target_x, _target_y);
+    ship_combat_turn_towards(_target_x, _target_y);
 }
 
 function ship_rear_approach(relative_direction) {
@@ -133,18 +253,18 @@ function ship_rear_approach(relative_direction) {
         target.y + lengthdir_y(_flank_margin, _attack_angle),
     ];
     draw_targets = _target_lock;
-    ship_turn_towards_point(_target_lock[0], _target_lock[1]);
+    ship_combat_turn_towards(_target_lock[0], _target_lock[1]);
     closing_distance = 0;
 }
 
 function get_out_of_weapon_firing_arc(weapon, weapon_owner) {
-    var _relative_direction = point_direction(weapon_owner.x, weapon_owner.y, x, y) - weapon_owner.direction;
+    var _relative_direction = angle_difference(point_direction(weapon_owner.x, weapon_owner.y, x, y), weapon_owner.direction);
     var _travel_direction = _relative_direction > 0 ? weapon_owner.direction + weapon.firing_arc + 90 : weapon_owner.direction - weapon.firing_arc - 90;
     var _target_lock = [
         x + lengthdir_x(1000, _travel_direction),
         y + lengthdir_y(1000, _travel_direction),
     ];
-    ship_turn_towards_point(_target_lock[0], _target_lock[1]);
+    ship_combat_turn_towards(_target_lock[0], _target_lock[1]);
     draw_targets = _target_lock;
 }
 
@@ -156,7 +276,7 @@ function flank_behaviour() {
             if (!_target_main_weapon) {
                 flank_direction_move();
             } else {
-                var _relative_direction = point_direction(target.x, target.y, x, y) - target.direction;
+                var _relative_direction = angle_difference(point_direction(target.x, target.y, x, y), target.direction);
                 if (abs(_relative_direction) <= _target_main_weapon.firing_arc) {
                     get_out_of_weapon_firing_arc(_target_main_weapon, target);
                 } else {
@@ -176,24 +296,8 @@ function default_target_movement() {
     if (target == noone) {
         return;
     }
-    if (y >= target.y) {
-        target_distance = point_distance(x, y, target.x + lengthdir_x(64, target.direction - 180), target.y + lengthdir_y(128, target.direction - 90)) - max(sprite_get_width(sprite_index), sprite_get_height(sprite_index));
-    } else {
-        target_distance = point_distance(x, y, target.x + lengthdir_x(64, target.direction - 180), target.y + lengthdir_y(128, target.direction + 90)) - max(sprite_get_width(sprite_index), sprite_get_height(sprite_index));
-    }
-
-    if (target_distance > closing_distance) {
-        direction = turn_towards_point(direction, x, y, target.x, target.y, turning_speed);
-    }
-}
-
-function start_slowing_telemetry(distance_to_target, deceleration) {
-    if (speed <= 0) {
-        return false;
-    }
-    var _time_to_stop = speed / deceleration;
-    var _distance_travelled_while_slowing = (speed * _time_to_stop) + (0.5 * deceleration * sqr(_time_to_stop));
-    return (distance_to_target - _distance_travelled_while_slowing) < closing_distance;
+    target_distance = point_distance(x, y, target.x, target.y) - max(sprite_get_width(sprite_index), sprite_get_height(sprite_index));
+    ship_combat_turn_towards(target.x, target.y);
 }
 
 function destroy_ship_and_leave_husk() {
