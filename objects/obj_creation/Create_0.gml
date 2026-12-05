@@ -245,7 +245,7 @@ buttons = {
         min_clamp: 0,
         shift_value: 100,
     }),
-    game_date: new ReactiveString("Game Date", 0, 0, {
+    game_date: new ReactiveString(localize("Game Date"), 0, 0, {
         tooltip: "edit the date your playthrough takes place in",
     }),
 };
