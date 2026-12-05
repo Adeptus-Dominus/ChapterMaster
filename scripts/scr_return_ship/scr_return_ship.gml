@@ -18,7 +18,7 @@ function scr_return_ship(ship_name, object, planet_number) {
                         obj_ini.veh_wid[unit[0]][unit[1]] = 0;
                         var man_size = scr_unit_size("", obj_ini.veh_role[unit[0]][unit[1]], true);
                         return_planet.p_player[planet_number] -= man_size;
-                        obj_ini.ship_carrying[return_place[i]] += man_size;
+                        fetch_ship(return_place[i]).carrying += man_size;
                     }
                 }
             }

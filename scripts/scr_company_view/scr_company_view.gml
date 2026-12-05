@@ -113,7 +113,7 @@ function add_vehicle_to_manage_arrays(unit) {
         array_push(ma_wid, obj_ini.veh_wid[unit[0]][unit[1]]);
         array_push(ma_race, obj_ini.veh_race[unit[0]][unit[1]]);
         if (obj_ini.veh_lid[unit[0]][unit[1]] > -1) {
-            array_push(ma_loc, obj_ini.ship_location[obj_ini.veh_lid[unit[0]][unit[1]]]);
+            array_push(ma_loc, fetch_ship(obj_ini.veh_lid[unit[0]][unit[1]]).location);
         } else {
             array_push(ma_loc, obj_ini.veh_loc[unit[0]][unit[1]]);
         }
@@ -162,7 +162,7 @@ function scr_company_view(company) {
             unit_loc = unit.marine_location();
 
             // Check if unit is on a lost ship
-            if (unit_loc[0] == eLOCATION_TYPES.SHIP && obj_ini.ship_location[unit_loc[1]] == "Lost") {
+            if (unit_loc[0] == eLOCATION_TYPES.SHIP && fetch_ship(unit_loc[1]).location == "Lost") {
                 continue;
             }
 
@@ -197,7 +197,7 @@ function scr_company_view(company) {
         }
 
         // Check if unit is on a lost ship
-        if (obj_ini.veh_lid[company][i] > -1 && obj_ini.ship_location[obj_ini.veh_lid[company][i]] == "Lost") {
+        if (obj_ini.veh_lid[company][i] > -1 && fetch_ship(obj_ini.veh_lid[company][i]).location == "Lost") {
             continue;
         }
 

@@ -1,7 +1,7 @@
 if (number == 1) {
     // create blocks of infantry
     with (obj_fleet) {
-        sort_ships_into_columns(id);
+        sort_ships_into_columns(self);
         player_fleet_ship_spawner();
     }
 }
@@ -269,7 +269,7 @@ if ((number > 0) && (owner != eFACTION.PLAYER)) {
             en_height[i] = 64;
         }
 
-        if (en_column[i] == "Deathdeala") {
+        if (en_column[i] == "Dethdeala") {
             en_width[i] = 196;
             en_height[i] = 128;
         }

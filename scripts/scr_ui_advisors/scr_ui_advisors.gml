@@ -11,7 +11,10 @@ function scr_ui_advisors() {
 
     // ** Fleet **
     if (menu == eMENU.FLEET) {
-        scr_fleet_advisor();
+        if (!is_struct(fleet_manage_handler)) {
+            fleet_manage_handler = new FleetManageHandler();
+        }
+        fleet_manage_handler.draw_fleet_advisor();
     } else if (menu == eMENU.LIBRARIUM) {
         // ** Librarium **
         scr_librarium();
@@ -458,7 +461,7 @@ function scr_ui_advisors() {
             if (_unit.ship_location == -1) {
                 draw_text(xx + 222, yy + 380, string_hash_to_newline(localize("Current Location: {0} {1}#Health: {2}%", [_unit.location_string, _unit.planet_location, _unit.hp()])));
             } else if (_unit.ship_location > -1) {
-                draw_text(xx + 222, yy + 380, string_hash_to_newline(localize("Current Location: Onboard {0}#Health: {1}%", [obj_ini.ship[_unit.ship_location], _unit.hp()])));
+                draw_text(xx + 222, yy + 380, string_hash_to_newline(localize("Current Location: Onboard {0}#Health: {1}%", [fetch_ship(_unit.ship_location).name, _unit.hp()])));
             }
         }
 

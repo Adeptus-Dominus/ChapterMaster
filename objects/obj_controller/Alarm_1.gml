@@ -78,7 +78,7 @@ if ((obj_ini.veh_loc[1][1] == "random") || (obj_ini.veh_loc[1][1] == "Random")) 
 }
 
 var fleet = create_player_fleet(_player_star.x, _player_star.y);
-for (var f = 0; f < array_length(obj_ini.ship); f++) {
+for (var f = 0; f < array_length(obj_ini.ship_data); f++) {
     add_ship_to_fleet(f, fleet);
 }
 

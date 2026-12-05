@@ -41,7 +41,7 @@ with (obj_p_ship) {
                 act = "attack_turn";
             }
             med = point_distance(x, y, ce.x, ce.y);
-            if (med <= o_dist + 50) {
+            if (med <= current_ideal_range() + 50) {
                 act = "attack";
                 target = ce;
             }

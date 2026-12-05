@@ -18,7 +18,7 @@ if (sh_target != noone) {
 
             ship_use[i] = 0;
             var tump = sh_target.capital_num[s];
-            ship_max[i] = obj_ini.ship_carrying[tump];
+            ship_max[i] = fetch_ship(tump).carrying;
             ship_ide[i] = tump;
             ship_size[i] = 3;
 
@@ -34,7 +34,7 @@ if (sh_target != noone) {
 
             ship_use[i] = 0;
             var tump = sh_target.frigate_num[s];
-            ship_max[i] = obj_ini.ship_carrying[tump];
+            ship_max[i] = fetch_ship(tump).carrying;
             ship_ide[i] = tump;
             ship_size[i] = 2;
 

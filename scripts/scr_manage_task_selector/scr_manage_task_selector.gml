@@ -1,6 +1,12 @@
 /// @self Asset.GMObject.obj_controller
 function scr_manage_task_selector() {
     if (exit_button.draw_shutter(400, 70, "Exit", 0.5, true)) {
+        if (selection_data.purpose_code == "ship_captain" || selection_data.purpose_code == "ship_tech_suppliers") {
+            exit_adhoc_manage();
+            scr_toggle_fleet_area();
+            fleet_manage_handler.change_current_ship(selection_data.ship);
+            exit;
+        }
         if (selection_data.purpose_code == "artifact_equip") {
             scr_toggle_lib();
             obj_controller.menu_artifact = selection_data.artifact;
@@ -131,6 +137,18 @@ function task_selector_man_manage() {
                     _unit.move_to_company(selection_data.target_company);
                     managing = selection_data.target_company;
                     update_general_manage_view();
+                    exit;
+                case "ship_captain":
+                    var _ship = fetch_ship(selection_data.ship);
+                    if (is_struct(_ship.captain_data) && _ship.captain_data != _unit) {
+                        _ship.captain_data.captain = "";
+                    }
+                    _ship.captain = _unit.uid;
+                    _ship.captain_data = _unit;
+                    _unit.captain = _ship.uid;
+                    exit_adhoc_manage();
+                    scr_toggle_fleet_area();
+                    fleet_manage_handler.change_current_ship(selection_data.ship);
                     exit;
                 case "artifact_equip":
                     scr_toggle_lib();

@@ -542,7 +542,7 @@ function UnitSquad(squad_type = undefined, company = 0) constructor {
         } else if (same_loc_type) {
             if (loc_type == eLOCATION_TYPES.SHIP) {
                 if (exact_loc) {
-                    final_loc_status = localize("aboard {0}", [obj_ini.ship[loc_id]]);
+                    final_loc_status = localize("aboard {0}", [fetch_ship(loc_id).name]);
                 } else if (in_orbit) {
                     final_loc_status = localize("various ships orbiting {0}", [system]);
                 }

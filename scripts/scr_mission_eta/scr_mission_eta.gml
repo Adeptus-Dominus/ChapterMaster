@@ -34,9 +34,9 @@ function scr_mission_eta(star_x, star_y, type = 1, leeway = 10) {
 
         //         repeat(50){
         //         	i+=1;
-        //             if (i<=20){if (capital[i]!="") and (obj_ini.ship_carrying[capital_num[i]]>0) then good=1;}
-        //             if (frigate[i]!="") and (obj_ini.ship_carrying[frigate_num[i]]>0) then good=1;
-        //             if (escort[i]!="") and (obj_ini.ship_carrying[escort_num[i]]>0) then good=1;
+        //             if (i<=20){if (capital[i]!="") and (fetch_ship(capital_num[i]).carrying>0) then good=1;}
+        //             if (frigate[i]!="") and (fetch_ship(frigate_num[i]).carrying>0) then good=1;
+        //             if (escort[i]!="") and (fetch_ship(escort_num[i]).carrying>0) then good=1;
         //         }
         //         if (good>0) then instance_create(x,y,obj_temp_inq);
         //     }

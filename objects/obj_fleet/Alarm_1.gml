@@ -236,7 +236,7 @@ for (var i = 1; i <= 5; i++) {
         en_height[i] = 64;
     }
 
-    if (en_column[i] == "Deathdeala") {
+    if (en_column[i] == "Dethdeala") {
         en_width[i] = 196;
         en_height[i] = 128;
     }

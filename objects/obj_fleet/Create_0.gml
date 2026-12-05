@@ -16,17 +16,22 @@ drag_selecting = false;
 
 view_x = obj_controller.x;
 view_y = obj_controller.y;
-obj_controller.x = 0;
-obj_controller.y = 240;
+view_camera_width = camera_get_view_width(view_camera[0]);
+view_camera_height = camera_get_view_height(view_camera[0]);
+obj_controller.x = room_width / 2;
+obj_controller.y = room_height / 2;
 obj_controller.combat = 1;
 start = 0;
 combat_end = 170;
 
-if (obj_controller.zoomed == 0) {
-    with (obj_controller) {
+with (obj_controller) {
+    if (zoomed == 1) {
         scr_zoom();
     }
 }
+view_set_visible(0, true);
+view_set_visible(1, false);
+fleet_combat_zoom_out();
 
 var _surface_h = surface_get_height(application_surface);
 speed_button = new SpriteButton({
@@ -154,35 +159,15 @@ if (scr_has_adv("Kings of Space")) {
 master = 0;
 time = 0;
 
+/// @type {Array<Real>}
 ship_id = [];
-ship = [];
-ship_uid = [];
-ship_owner = [];
-ship_class = [];
-ship_size = [];
-ship_leadership = [];
-ship_hp = [];
-ship_maxhp = [];
+/// @type {Array<Struct.ShipStruct>}
+ship_data = [];
+explosions = [];
 
-ship_location = [];
-ship_shields = [];
-ship_conditions = [];
-ship_speed = [];
-ship_turning = [];
-
-ship_front_armour = [];
-ship_other_armour = [];
-ship_weapons = [];
-
-ship_wep = array_create(6, "");
-ship_wep_facing = array_create(6, "");
-ship_wep_condition = array_create(6, "");
-
-ship_capacity = [];
-ship_carrying = [];
-ship_contents = [];
-ship_turrets = [];
-ship_lost = [];
+lines_of_battle_timer = 10;
+enemy_lines_of_battle = false;
+friendly_lines_of_battle = false;
 
 // screwing around below here
 alarm[6] = 2;
