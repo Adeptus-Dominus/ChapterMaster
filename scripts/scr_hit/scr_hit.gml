@@ -7,10 +7,12 @@
 /// @param {Bool} force_gui
 /// @returns {Bool}
 function scr_hit(x1, y1 = 0, x2 = 0, y2 = 0, force_gui = false) {
-    var _mouse_consts = force_gui ? [device_mouse_x_to_gui(0), device_mouse_y_to_gui(0)] : return_mouse_consts();
     if (is_array(x1)) {
-        return point_in_rectangle(_mouse_consts[0], _mouse_consts[1], x1[0], x1[1], x1[2], x1[3], x2);
+        var _force_gui = y1;
+        var _mouse_consts = y1 ? [device_mouse_x_to_gui(0), device_mouse_y_to_gui(0)] : return_mouse_consts();
+        return point_in_rectangle(_mouse_consts[0], _mouse_consts[1], x1[0], x1[1], x1[2], x1[3]);
     } else {
+        var _mouse_consts = force_gui ? [device_mouse_x_to_gui(0), device_mouse_y_to_gui(0)] : return_mouse_consts();
         return point_in_rectangle(_mouse_consts[0], _mouse_consts[1], x1, y1, x2, y2);
     }
 }

@@ -10,7 +10,7 @@ function DataSlate(data = {}) constructor {
     height = 0;
     percent_cut = 0;
     set_width = false;
-    belong_to_gui = true;
+    belong_to_gui = false;
 
     draggable = false;
     cherub = false;
