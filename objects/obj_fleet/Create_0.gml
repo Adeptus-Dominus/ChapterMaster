@@ -165,7 +165,7 @@ ship_id = [];
 ship_data = [];
 explosions = [];
 
-lines_of_battle_timer = 5;
+lines_of_battle_timer = 10;
 enemy_lines_of_battle = false;
 friendly_lines_of_battle = false;
 
