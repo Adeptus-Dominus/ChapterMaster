@@ -81,7 +81,6 @@ function localize_button_text(_value) {
     return localize(_value);
 }
 
-
 /// @function draw_unit_buttons(position, text, size_mod, colour, halign, font, alpha_mult, bg, bg_color)
 /// @category Draw Helpers
 /// @description Draws a styled button with text, optional background and hover effects.
@@ -402,7 +401,7 @@ function LabeledIcon(icon_param, text_param, x1_param = 0, y1_param = 0, data = 
     static update = function(data = {}) {
         move_data_to_current_scope(data);
         text = localize_button_text(text);
-        if (is_string(tooltip)){
+        if (is_string(tooltip)) {
             tooltip = localize_button_text(tooltip);
         }
         font_cjk = cjk_font(font);
@@ -440,7 +439,7 @@ function LabeledIcon(icon_param, text_param, x1_param = 0, y1_param = 0, data = 
             var _string_height = string_height(text);
             var _height_diff = icon_height - _string_height;
             var _string_y = y1 + (_height_diff / 2);
-            draw_text_outline(_string_x, _string_y , text);
+            draw_text_outline(_string_x, _string_y, text);
             if (tooltip != "") {
                 if (hit()) {
                     tooltip_draw(tooltip);
