@@ -165,6 +165,10 @@ ship_id = [];
 ship_data = [];
 explosions = [];
 
+lines_of_battle_timer = 5;
+enemy_lines_of_battle = false;
+friendly_lines_of_battle = false;
+
 // screwing around below here
 alarm[6] = 2;
 // waiting at this point- show loading screen
