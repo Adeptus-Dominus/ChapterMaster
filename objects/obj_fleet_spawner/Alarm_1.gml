@@ -5,7 +5,7 @@ if ((owner == eFACTION.IMPERIUM) || (owner == eFACTION.ELDAR)) {
     var _ship = noone;
     var _ship_index = 0;
     if (obj_fleet.enemy_status[number] < 0) {
-        _horizontal_offset = 1200;
+        _horizontal_offset = room_width - 1200;
         _ship_index = 5;
     } else if (obj_fleet.enemy_status[number] > 0) {
         _horizontal_offset = 50;
@@ -68,10 +68,10 @@ if ((owner == eFACTION.ORK) || (owner == eFACTION.CHAOS)) {
         if (en_column[i] != "") {
             repeat (en_num[i]) {
                 if (en_size[i] > 1) {
-                    _ship = instance_create(random_range(1200, 1400), round(random_range(y, y + height) + 50), obj_en_capital);
+                    _ship = instance_create(random_range(room_width - 1400, room_width - 1200), round(random_range(y, y + height) + 50), obj_en_capital);
                 }
                 if (en_size[i] == 1) {
-                    _ship = instance_create(random_range(1200, 1400), round(random_range(y, y + height) + 50), obj_en_cruiser);
+                    _ship = instance_create(random_range(room_width - 1400, room_width - 1200), round(random_range(y, y + height) + 50), obj_en_cruiser);
                 }
                 _ship.class = en_column[i];
                 _ship.owner = owner;
@@ -83,7 +83,7 @@ if ((owner == eFACTION.ORK) || (owner == eFACTION.CHAOS)) {
 
 if (owner == eFACTION.TAU) {
     // This is an orderly Tau ship formation
-    var _horizontal_offset = 1200;
+    var _horizontal_offset = room_width - 1200;
     var _ship = noone;
     var _vertical_offset = y - ((en_height[5] * en_num[5]) / 2) + (en_height[5] / 2);
     repeat (en_num[5]) {
@@ -138,7 +138,7 @@ if (owner == eFACTION.TAU) {
 
 if (owner == eFACTION.TYRANIDS) {
     // This is an orderly Tyranid ship formation
-    var _horizontal_offset = 1200;
+    var _horizontal_offset = room_width - 1200;
     var _ship = noone;
     var _vertical_offset = y - ((en_height[4] * en_num[4]) / 2) + (en_height[4] / 2);
     repeat (en_num[4]) {
@@ -185,7 +185,7 @@ if (owner == eFACTION.TYRANIDS) {
 
 if (owner == eFACTION.NECRONS) {
     // This is an orderly Necron ship formation
-    var _horizontal_offset = 1200;
+    var _horizontal_offset = room_width - 1200;
     var _ship = noone;
     var _vertical_offset = y - ((en_height[4] * en_num[4]) / 2) + (en_height[4] / 2);
     repeat (en_num[4]) {

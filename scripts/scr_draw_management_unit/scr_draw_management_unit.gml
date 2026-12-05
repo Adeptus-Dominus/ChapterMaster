@@ -51,7 +51,7 @@ function scr_draw_management_unit(selected, yy = 0, xx = 0, draw = true, click_l
                     _loc_name = unit_location[2];
                     _loc_planet_num = scr_roman(unit_location[1]);
                 } else if (unit_location[0] == eLOCATION_TYPES.SHIP) {
-                    _loc_name = obj_ini.ship[unit_location[1]];
+                    _loc_name = fetch_ship(unit_location[1]).name;
                 }
             }
             assignment = _unit.assignment();
@@ -109,7 +109,7 @@ function scr_draw_management_unit(selected, yy = 0, xx = 0, draw = true, click_l
         if (ma_wid[selected] != 0) {
             _loc_planet_num = scr_roman(ma_wid[selected]);
         } else if (ma_lid[selected] > -1) {
-            _loc_name = obj_ini.ship[ma_lid[selected]];
+            _loc_name = fetch_ship(ma_lid[selected]).name;
         }
         health_string = string(round(ma_health[selected])) + "% HP";
         // Need abbreviations here
@@ -492,7 +492,7 @@ function scr_draw_management_unit(selected, yy = 0, xx = 0, draw = true, click_l
             if (ma_lid[selected] == -1) {
                 wrong_location = true;
             } else {
-                wrong_location = obj_ini.ship_location[ma_lid[selected]] != selecting_location;
+                wrong_location = fetch_ship(ma_lid[selected]).location != selecting_location;
             }
         } else {
             wrong_location = ma_loc[selected] != selecting_location;

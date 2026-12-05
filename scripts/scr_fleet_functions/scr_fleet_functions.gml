@@ -280,10 +280,10 @@ function load_unit_to_fleet(fleet, unit) {
 
     for (var i = 0; i < array_length(all_ships); i++) {
         var ship_ident = all_ships[i];
-        if (obj_ini.ship_capacity[ship_ident] > obj_ini.ship_carrying[ship_ident]) {
-            obj_ini.ship_carrying[ship_ident] += unit.size;
+        if (fetch_ship(ship_ident).capacity > fetch_ship(ship_ident).carrying) {
+            fetch_ship(ship_ident).carrying += unit.size;
             unit.planet_location = 0;
-            unit.location_string = obj_ini.ship_location[ship_ident];
+            unit.location_string = fetch_ship(ship_ident).location;
             unit.ship_location = ship_ident;
             loaded = true;
             break;
@@ -1378,7 +1378,7 @@ function recalculate_fleet_presence() {
 /// @desc Finds the nearest star within _max_distance and registers the fleet there.
 /// @param {Id.Instance.obj_p_fleet|Id.Instance.obj_en_fleet} _fleet  Fleet instance to register
 /// @returns {Id.Instance|noone} The star registered at, or noone if none in range
-function fleet_register_at_nearest_star(_fleet, _max_distance = undefined) {
+function fleet_register_at_nearest_star(_fleet, _max_distance = 50) {
     if (!instance_exists(_fleet)) {
         return noone;
     }

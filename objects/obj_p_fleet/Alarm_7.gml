@@ -10,12 +10,12 @@ var capital_list = full_ship_array(false, true, true);
 for (var i = 0; i < array_length(capital_list); i++) {
     // Find the healthiest capital ship
     capital_id = capital_list[i];
-    if (obj_ini.ship[capital_id] == "") {
+    if (fetch_ship(capital_id).name == "") {
         continue;
     }
-    if (obj_ini.ship_hp[capital_id] > good) {
+    if (fetch_ship(capital_id).hp > good) {
         c = capital_id;
-        good = obj_ini.ship_hp[capital_id];
+        good = fetch_ship(capital_id).hp;
     }
 }
 
@@ -26,7 +26,7 @@ if (good > 0) {
         var arti = obj_ini.artifact_map[$ _art_keys[_i]];
         if (!arti.is_equipped() && array_contains(ships_list, arti.get_ship_id())) {
             arti.set_sid(c);
-            arti.set_location_name(obj_ini.ship[c]);
+            arti.set_location_name(fetch_ship(c).name);
         }
     }
 }

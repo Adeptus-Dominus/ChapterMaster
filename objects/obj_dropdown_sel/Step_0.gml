@@ -213,15 +213,14 @@ if (option[1] == "") {
 
         // Present ship options
         if (obj_controller.fest_planet == 0) {
-            for (var i = 1; i <= 70; i++) {
+            for (var i = 0; i < array_length(obj_ini.ship_data); i++) {
                 thatone = false;
-                if ((obj_ini.ship[i] != "") && (obj_ini.ship_carrying[i] > 0)) {
-                    works += 1;
-                    option[works] = obj_ini.ship[i];
-                    option_id[works] = i;
-                    options += 1;
-                    thatone = false;
-                }
+                var _ship = fetch_ship(i);
+                works += 1;
+                option[works] = _ship.name;
+                option_id[works] = i;
+                options += 1;
+                thatone = false;
             }
         }
 

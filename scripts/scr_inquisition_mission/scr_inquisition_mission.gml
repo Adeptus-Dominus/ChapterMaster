@@ -257,7 +257,7 @@ function mission_inquisition_artifact_accept() {
         _last_artifact = scr_add_artifact("good", "inquisition", 0, obj_ini.home_name, -1);
     } else if (obj_ini.fleet_type != ePLAYER_BASE.HOME_WORLD) {
         image = "artifact_given";
-        _last_artifact = scr_add_artifact("good", "inquisition", 0, obj_ini.ship[0], 0);
+        _last_artifact = scr_add_artifact("good", "inquisition", 0, fetch_ship(0).name, 0);
     }
 
     title = "New Artifact";
@@ -268,7 +268,7 @@ function mission_inquisition_artifact_accept() {
         text += "within your Fortress Monastery.";
     }
     if (obj_ini.fleet_type != ePLAYER_BASE.HOME_WORLD) {
-        text += $"upon your ship '{obj_ini.ship[0]}'.";
+        text += $"upon your ship '{fetch_ship(0).name}'.";
     }
     scr_event_log("", "Inquisition Mission Accepted: The Inquisition has left an Artifact in your care.");
 

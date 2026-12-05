@@ -174,15 +174,31 @@ function EndTurnBattle(_data) constructor{
 		obj_controller.y = _battle_data.star_y;
 
 		if (battle_type == eBATTLE_TYPES.FLEET) {
-			_battle_data.player_fleet_count = {
-                capitals : round(pobject.capital_number),
-                frigates : round(pobject.frigate_number),
-                escorts : round(pobject.escort_number),			
+			var _player_ships = pobject.full_ship_array();
+			var _counts = {capitals: 0, frigates: 0, escorts: 0};
+			var _current_hp = {capitals: 0, frigates: 0, escorts: 0};
+			var _maximum_hp = {capitals: 0, frigates: 0, escorts: 0};
+			for (var i = 0; i < array_length(_player_ships); i++) {
+				var _ship = fetch_ship(_player_ships[i]);
+				var _type = "escorts";
+				if (_ship.size >= 3) {
+					_type = "capitals";
+				} else if (_ship.size == 2) {
+					_type = "frigates";
+				}
+				_counts[$ _type]++;
+				_current_hp[$ _type] += _ship.hp;
+				_maximum_hp[$ _type] += _ship.max_hp;
 			}
+			_battle_data.player_fleet_count = {
+				capitals: _counts.capitals,
+				frigates: _counts.frigates,
+				escorts: _counts.escorts,
+			};
 			_battle_data.player_fleet_health = {
-                capitals : round(pobject.capital_health),
-                frigates : round(pobject.frigate_health),
-                escorts : round(pobject.escort_health),				
+				capitals: _maximum_hp.capitals > 0 ? round((_current_hp.capitals / _maximum_hp.capitals) * 100) : 0,
+				frigates: _maximum_hp.frigates > 0 ? round((_current_hp.frigates / _maximum_hp.frigates) * 100) : 0,
+				escorts: _maximum_hp.escorts > 0 ? round((_current_hp.escorts / _maximum_hp.escorts) * 100) : 0,
 			}
 			// Fleet battle - collect enemy fleet data
 			_battle_data.enemy_fleets = [];

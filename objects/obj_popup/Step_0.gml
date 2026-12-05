@@ -114,7 +114,7 @@ try {
                     p3 = string(obj_controller.fest_star) + " " + scr_roman(obj_controller.fest_wid);
                 }
                 if (p2 <= 0) {
-                    p3 = +" the vessel '" + string(obj_ini.ship[obj_controller.fest_sid]) + "'";
+                    p3 = +" the vessel '" + string(fetch_ship(obj_controller.fest_sid).name) + "'";
                 }
 
                 scr_alert("green", "event", string(p1) + " on " + string(p3) + " ends.", 0, 0);
@@ -140,7 +140,7 @@ try {
             man_size = 0;
             comp = 0;
             plan = 0;
-            ship_id = array_get_index(obj_ini.ship, obj_ground_mission.loc);
+            ship_id = get_ship_by_name(obj_ground_mission.loc);
             obj_controller.menu = 0;
             obj_controller.managing = 0;
             obj_controller.cooldown = 10;

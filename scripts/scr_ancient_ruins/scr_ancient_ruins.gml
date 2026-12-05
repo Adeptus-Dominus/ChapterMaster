@@ -243,7 +243,7 @@ function scr_explore_ruins() {
                     str1: "Return your marines to the ship.",
                     choice_func: function() {
                         // Return to ship, exit
-                        scr_return_ship(obj_ini.ship[obj_ground_mission.ship_id], obj_ground_mission, obj_ground_mission.num);
+                        scr_return_ship(fetch_ship(obj_ground_mission.ship_id).name, obj_ground_mission, obj_ground_mission.num);
                         obj_controller.menu = 0;
                         obj_controller.managing = 0;
                         obj_controller.cooldown = 10;

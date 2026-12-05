@@ -117,6 +117,7 @@ function TTRPG_stats(faction, comp, mar, class = "marine", other_spawn_data = {}
     planet_location = 0;
     location_string = "";
     ship_location = -1;
+    captain = "";
     last_ship = {
         uid: "",
         name: "",
@@ -1876,6 +1877,14 @@ function TTRPG_stats(faction, comp, mar, class = "marine", other_spawn_data = {}
         _squad.add_member(self);
     };
 
+    /// @returns {Struct.ShipStruct|Undefined} The ship occupied by this unit, if any.
+    static ship = function() {
+        if (ship_location < 0 || ship_location >= array_length(obj_ini.ship_data)) {
+            return undefined;
+        }
+        return fetch_ship(ship_location);
+    };
+
     static marine_location = function() {
         var location_id, location_name;
         var location_type = planet_location;
@@ -1890,8 +1899,8 @@ function TTRPG_stats(faction, comp, mar, class = "marine", other_spawn_data = {}
         } else {
             location_type = eLOCATION_TYPES.SHIP; //marine is on ship
             location_id = ship_location > -1 ? ship_location : 0; //ship array position
-            if (location_id < array_length(obj_ini.ship_location)) {
-                location_name = obj_ini.ship_location[location_id]; //location of ship
+            if (location_id < array_length(obj_ini.ship_data)) {
+                location_name = fetch_ship(location_id).location; //location of ship
             } else {
                 location_name = location_string;
             }
@@ -1948,7 +1957,7 @@ function TTRPG_stats(faction, comp, mar, class = "marine", other_spawn_data = {}
         get_unit_size(); // make sure marines size given it's current equipment is correct
         var current_location = marine_location();
         var system = current_location[2];
-        var target_ship_location = obj_ini.ship_location[ship];
+        var target_ship_location = fetch_ship(ship).location;
         set_last_ship();
         if (assignment() != "none") {
             return "on assignment";
@@ -1963,10 +1972,10 @@ function TTRPG_stats(faction, comp, mar, class = "marine", other_spawn_data = {}
                 system = obj_ini.home_name;
             }
             //check if ship is in the same location as marine and has enough space;
-            if ((target_ship_location == system) && ((obj_ini.ship_carrying[ship] + size) <= obj_ini.ship_capacity[ship])) {
+            if ((target_ship_location == system) && ((fetch_ship(ship).carrying + size) <= fetch_ship(ship).capacity)) {
                 planet_location = 0; //mark marine as no longer on planet
                 ship_location = ship; //id of ship marine is now loaded on
-                obj_ini.ship_carrying[ship] += size; //update ship capacity
+                fetch_ship(ship).carrying += size; //update ship capacity
 
                 if (star == noone) {
                     star = find_star_by_name(system);
@@ -1980,18 +1989,18 @@ function TTRPG_stats(faction, comp, mar, class = "marine", other_spawn_data = {}
         } else if (current_location[0] == eLOCATION_TYPES.SHIP) {
             //with this addition marines can now be moved between ships freely as long as they are in the same system
             var off_loading_ship = current_location[1];
-            if ((obj_ini.ship_location[ship] == obj_ini.ship_location[off_loading_ship]) && ((obj_ini.ship_carrying[ship] + size) <= obj_ini.ship_capacity[ship])) {
-                obj_ini.ship_carrying[off_loading_ship] -= size; // remove from previous ship capacity
+            if ((fetch_ship(ship).location == fetch_ship(off_loading_ship).location) && ((fetch_ship(ship).carrying + size) <= fetch_ship(ship).capacity)) {
+                fetch_ship(off_loading_ship).carrying -= size; // remove from previous ship capacity
                 ship_location = ship; // change marine location to new ship
-                obj_ini.ship_carrying[ship] += size; //add marine capacity to new ship
+                fetch_ship(ship).carrying += size; //add marine capacity to new ship
             }
         }
     };
 
     static set_last_ship = function() {
         if (ship_location > -1) {
-            last_ship.uid = obj_ini.ship_uid[ship_location];
-            last_ship.name = obj_ini.ship[ship_location];
+            last_ship.uid = fetch_ship(ship_location).uid;
+            last_ship.name = fetch_ship(ship_location).name;
         } else {
             last_ship = {
                 uid: "",
@@ -2008,12 +2017,12 @@ function TTRPG_stats(faction, comp, mar, class = "marine", other_spawn_data = {}
         }
         if (current_location[0] == eLOCATION_TYPES.SHIP) {
             if (current_location[2] != "Warp" && current_location[2] == system.name) {
-                location_string = obj_ini.ship_location[current_location[1]];
+                location_string = fetch_ship(current_location[1]).location;
                 planet_location = planet_number;
                 ship_location = -1;
                 get_unit_size();
                 system.p_player[planet_number] += size;
-                obj_ini.ship_carrying[current_location[1]] -= size;
+                fetch_ship(current_location[1]).carrying -= size;
             }
         } else {
             ship_location = -1;
@@ -2093,7 +2102,7 @@ function TTRPG_stats(faction, comp, mar, class = "marine", other_spawn_data = {}
             _is_at_loc = ship_location == ship;
         } else if (ship == -1 && planet == 0) {
             if (ship_location > -1) {
-                if (obj_ini.ship_location[ship_location] == location) {
+                if (fetch_ship(ship_location).location == location) {
                     _is_at_loc = true;
                 }
             } else if (location_string == location) {

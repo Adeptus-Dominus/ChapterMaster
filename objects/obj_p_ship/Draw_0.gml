@@ -1,5 +1,6 @@
 if (name != "") {
-    if (selected == 1) {
+    var _hovered = point_distance(x, y, mouse_x, mouse_y) < 50;
+    if (selected == 1 || _hovered) {
         draw_set_color(CM_GREEN_COLOR);
         draw_circle(x, y, (sprite_width / 2), 1);
         draw_circle(x, y, (sprite_width / 2) - 1, 1);
@@ -26,6 +27,13 @@ if (name != "") {
         }
 
         draw_set_alpha(1);
+
+        for (var i = 0; i < array_length(weapons); i++) {
+            var _weapon = weapons[i];
+            if (is_struct(_weapon)) {
+                _weapon.draw_weapon_firing_arc();
+            }
+        }
     }
 
     shader_set(Ship_shader);
@@ -38,13 +46,14 @@ if (name != "") {
     draw_set_halign(fa_center);
 
     if (boarders > 0) {
+        var _marker_scale = ship_marker_scale();
         // draw_sprite(spr_force_icon,0,x-16,y+12);
-        scr_image("ui/force", 1, x - 16 - 32, y + 12 - 32, 64, 64);
+        scr_image("ui/force", 1, x - 16 - (32 * _marker_scale), y + 12 - (32 * _marker_scale), 64 * _marker_scale, 64 * _marker_scale);
 
-        draw_text_outline(x - 16, y + 12, boarders,, c_white);
+        draw_text_transformed_outline(x - 16, y + 12, boarders, _marker_scale, _marker_scale, 0,, c_white);
     }
 
-    draw_ship_status_overlay(self, CM_GREEN_COLOR, COL_REQUISITION);
+    draw_ship_heathshields();
 
     if (master_present != 0) {
         draw_sprite_ext(spr_popup_select, 0, x, y, 2, 2, 0, c_white, 1);

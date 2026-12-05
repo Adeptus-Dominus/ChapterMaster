@@ -19,7 +19,7 @@ for (var i = 0; i < array_length(unit_struct); i++) {
             obj_ncombat.world_size += man_size;
         }
         if (unit.ship_location > -1) {
-            obj_ini.ship_carrying[unit.ship_location] -= man_size;
+            fetch_ship(unit.ship_location).carrying -= man_size;
         }
         unit.kill(false, false);
     }
@@ -33,7 +33,7 @@ for (var i = 0; i < array_length(veh_type); i++) {
             obj_ncombat.world_size += man_size;
         }
         if (obj_ini.veh_lid[veh_co[i]][veh_id[i]] > -1) {
-            obj_ini.ship_carrying[obj_ini.veh_lid[veh_co[i]][veh_id[i]]] -= man_size;
+            fetch_ship(obj_ini.veh_lid[veh_co[i]][veh_id[i]]).carrying -= man_size;
         }
 
         destroy_vehicle(veh_co[i], veh_id[i]);

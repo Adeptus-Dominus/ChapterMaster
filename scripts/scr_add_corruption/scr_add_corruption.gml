@@ -7,17 +7,17 @@ function scr_add_corruption(is_fleet, modifier_type) {
     if (is_fleet == true) {
         var ships = [];
         for (var i = 0; i < capital_number; i++) {
-            if (obj_ini.ship_carrying[capital_num[i]] > 0) {
+            if (fetch_ship(capital_num[i]).carrying > 0) {
                 array_push(ships, capital_num[i]);
             }
         }
         for (var i = 0; i < frigate_number; i++) {
-            if (obj_ini.ship_carrying[frigate_num[i]] > 0) {
+            if (fetch_ship(frigate_num[i]).carrying > 0) {
                 array_push(ships, frigate_num[i]);
             }
         }
         for (var i = 0; i < escort_number; i++) {
-            if (obj_ini.ship_carrying[escort_num[i]] > 0) {
+            if (fetch_ship(escort_num[i]).carrying > 0) {
                 array_push(ships, escort_num[i]);
             }
         }

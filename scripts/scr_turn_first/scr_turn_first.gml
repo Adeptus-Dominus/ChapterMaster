@@ -9,7 +9,7 @@ function scr_turn_first() {
             if (_cur_arti.get_location_name() == "") {
                 var _valid_ship_i = get_valid_player_ship();
                 if (_valid_ship_i > -1) {
-                    _cur_arti.set_location_name(obj_ini.ship[_valid_ship_i]);
+                    _cur_arti.set_location_name(fetch_ship(_valid_ship_i).name);
                     _cur_arti.set_sid(_valid_ship_i);
                 }
             }

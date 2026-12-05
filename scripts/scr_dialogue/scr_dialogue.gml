@@ -363,7 +363,7 @@ function scr_dialogue(diplo_keyphrase, data = {}) {
                 scr_add_artifact("chaos_gift", "", 0, obj_ini.home_name, -1);
             }
             if (obj_ini.fleet_type != ePLAYER_BASE.HOME_WORLD) {
-                scr_add_artifact("chaos_gift", "", 0, obj_ini.ship[0], 0);
+                scr_add_artifact("chaos_gift", "", 0, fetch_ship(0).name, 0);
             }
         }
         if (string_count("cs_meeting_battle", diplo_keyphrase) > 0) {

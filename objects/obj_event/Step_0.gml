@@ -54,7 +54,7 @@ if ((closing == true) && (fading == -1) && (fade_alpha <= 0)) {
 
         var p1 = obj_controller.fest_type;
         var p2 = obj_controller.fest_planet;
-        var p3 = (p2 > 0) ? string(obj_controller.fest_star) + " " + scr_roman(obj_controller.fest_wid) : " the vessel '" + string(obj_ini.ship[obj_controller.fest_sid]) + "'";
+        var p3 = (p2 > 0) ? string(obj_controller.fest_star) + " " + scr_roman(obj_controller.fest_wid) : " the vessel '" + string(fetch_ship(obj_controller.fest_sid).name) + "'";
 
         scr_alert("green", "event", string(p1) + " on " + string(p3) + " ends.", 0, 0);
         scr_event_log("green", string(p1) + " on " + string(p3) + " ends.", p3);
