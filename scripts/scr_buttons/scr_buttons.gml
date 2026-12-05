@@ -479,11 +479,15 @@ function SpriteButton(data) constructor {
     sound_click = SFX_CLICK;
     tooltip_text = "";
     tooltip_w = 300;
+    relative_x = 0;
+    relative_y = 0;
+    bind_method = undefined;
+    bind_scope = false;
 
     is_hovered = false;
     is_clicked = false;
 
-    static update = function(data) {
+    static update = function(data = {}) {
         move_data_to_current_scope(data, true);
         width = sprite_get_width(sprite);
         height = sprite_get_height(sprite);
@@ -493,10 +497,13 @@ function SpriteButton(data) constructor {
 
     /// @desc Updates interaction state and draws the button.
     /// @param {bool} _enabled If false, interaction is disabled and the button appears faded.
+    /// @returns {Bool}
     static draw = function(_enabled = true) {
         add_draw_return_values();
 
-        is_hovered = sr_hit_struct();
+        var _draw_x = x1 + relative_x;
+        var _draw_y = y1 + relative_y;
+        is_hovered = scr_hit(_draw_x, _draw_y, _draw_x + (width * scale_x), _draw_y + (height * scale_y));
         is_clicked = _enabled && is_hovered && mouse_button_clicked();
 
         if (is_hovered) {
@@ -509,12 +516,24 @@ function SpriteButton(data) constructor {
             }
         }
 
+        if (is_clicked && is_callable(bind_method)) {
+            if (bind_scope != false) {
+                var _method = bind_method;
+                with (bind_scope) {
+                    _method();
+                }
+            } else {
+                bind_method();
+            }
+        }
+
         var _draw_sprite = (_enabled && is_hovered && hover_sprite != undefined) ? hover_sprite : sprite;
         var _draw_alpha = _enabled ? (is_hovered ? alpha_hover : alpha_idle) : alpha_disabled;
 
         draw_index = cycle_index ? draw_index + 1 : draw_index;
-        draw_sprite_ext(_draw_sprite, draw_index, x1, y1, scale_x, scale_y, 0, c_white, _draw_alpha);
+        draw_sprite_ext(_draw_sprite, draw_index, _draw_x, _draw_y, scale_x, scale_y, 0, c_white, _draw_alpha);
         pop_draw_return_values();
+        return is_clicked;
     };
 
     update(data);
@@ -1761,56 +1780,5 @@ function MainMenuButton(_sprite = spr_ui_but_1, _sprite_hover = spr_ui_hov_1, _x
 
         pop_draw_return_values();
         return is_clicked;
-    };
-}
-
-/// @function icon_button()
-/// @constructor
-/// @category UI
-/// @description Small sprite button used by the fleet advisor and other compact lists.
-function icon_button() constructor {
-    x1 = 0;
-    y1 = 0;
-    x2 = 0;
-    y2 = 0;
-    w = 0;
-    h = 0;
-    sprite = spr_view_small;
-    subimg = 0;
-    click_method = false;
-    hover_method = false;
-    x_scale = 1;
-    y_scale = 1;
-    relative_x = 0;
-    relative_y = 0;
-
-    static set_sprite_data = function(_x_scale = 1, _y_scale = 1, _sprite, _subimg) {
-        x_scale = _x_scale;
-        y_scale = _y_scale;
-        sprite = _sprite;
-        subimg = _subimg;
-        update();
-    };
-
-    static update = function() {
-        w = sprite_get_width(sprite) * x_scale;
-        h = sprite_get_height(sprite) * y_scale;
-        x2 = x1 + w;
-        y2 = y1 + h;
-    };
-
-    static draw = function(allow_click = true) {
-        var _x = x1 + relative_x;
-        var _y = y1 + relative_y;
-        var _x2 = x2 + relative_x;
-        var _y2 = y2 + relative_y;
-
-        draw_sprite_ext(sprite, subimg, _x, _y, x_scale, y_scale, 0, c_white, 1);
-        if (hover_method != false && scr_hit(_x, _y, _x2, _y2)) {
-            hover_method();
-        }
-        if (allow_click && click_method != false && point_and_click([_x, _y, _x2, _y2])) {
-            click_method();
-        }
     };
 }

@@ -18,10 +18,12 @@ function fleet_advisor_data_setup() {
         weapon_options: [],
     };
 
-    var _goto_button = new icon_button();
-    _goto_button.set_sprite_data(1, 1, spr_view_small, 0);
-    with (_goto_button) {
-        click_method = function() {
+    var _goto_button = new SpriteButton({
+        sprite: spr_view_small,
+        scale_x: 1,
+        scale_y: 1,
+        tooltip_text: "Click to view marines currently contributing to fulfilling technical requirements",
+        bind_method: function() {
             var _temps = obj_controller.fleet_temps;
             var _ship = _temps.view_ship_struct;
             if (!is_struct(_ship)) {
@@ -34,11 +36,8 @@ function fleet_advisor_data_setup() {
                 ship: _temps.view_ship,
             };
             group_selection(_ship.tech_suppliers, _select_data);
-        };
-        hover_method = function() {
-            tooltip_draw("Click to view marines currently contributing to fulfilling technical requirements");
-        };
-    }
+        },
+    });
     fleet_temps.tech_fulfilment_view = _goto_button;
 
     ship_slate = new DataSlate();
@@ -174,28 +173,30 @@ function fleet_select_surface() {
             continue;
         }
 
-        var _goto_button = new icon_button();
-        _goto_button.x1 = _columns.location.x1 - 20;
-        _goto_button.y1 = _row_y + 4;
-        _goto_button.set_sprite_data(1, 1, spr_view_small, 0);
-        _goto_button.id = i;
-        with (_goto_button) {
-            click_method = function() {
-                var _ship_index = id;
-                with (obj_p_fleet) {
-                    var _fleet_ships = full_ship_array();
-                    if (array_contains(_fleet_ships, _ship_index)) {
-                        obj_controller.x = x;
-                        obj_controller.y = y;
-                        obj_controller.menu = 0;
-                        with (obj_fleet_show) {
-                            instance_destroy();
-                        }
-                        instance_create(x, y, obj_fleet_show);
+        var _goto_button = new SpriteButton({
+            sprite: spr_view_small,
+            x1: _columns.location.x1 - 20,
+            y1: _row_y + 4,
+            scale_x: 1,
+            scale_y: 1,
+            ship_index: i,
+        });
+        _goto_button.bind_scope = _goto_button;
+        _goto_button.bind_method = function() {
+            var _ship_index = ship_index;
+            with (obj_p_fleet) {
+                var _fleet_ships = full_ship_array();
+                if (array_contains(_fleet_ships, _ship_index)) {
+                    obj_controller.x = x;
+                    obj_controller.y = y;
+                    obj_controller.menu = 0;
+                    with (obj_fleet_show) {
+                        instance_destroy();
                     }
+                    instance_create(x, y, obj_fleet_show);
                 }
-            };
-        }
+            }
+        };
         array_push(fleet_temps.goto_buttons, _goto_button);
 
         _columns.name.contents = string_truncate(_ship.name, _columns.name.w - 6);
@@ -414,10 +415,8 @@ function scr_fleet_advisor() {
                 tooltip_draw("Ships without a minimum amount of technical capabilities onboard suffer greatly in combat situations and are prone to malfunctions, weapons jams, slower reload times and a range of other issues. Make sure ships have a contingent of techmarines or marines with high enough technical knowledge to fulfil a ship's needs and calm their machine spirits");
             }
             var _view_button = obj_controller.fleet_temps.tech_fulfilment_view;
-            _view_button.x1 = 335;
-            _view_button.y1 = 465;
-            _view_button.relative_x = _xx;
-            _view_button.relative_y = _yy;
+            _view_button.x1 = _xx + 335;
+            _view_button.y1 = _yy + 465;
             _view_button.update();
             _view_button.draw();
 
