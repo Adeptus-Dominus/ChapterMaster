@@ -175,6 +175,7 @@ function ideal_broadside() {
         return;
     }
 
+    // Orbit a point behind the target so the hull stays side-on while sweeping around its rear.
     var _orbit_radius = max(160, o_dist + 64);
     var _rear_angle = target.direction + 180;
     if (broadside_orbit_side == 0) {
@@ -217,19 +218,9 @@ function return_longest_range_weapon(_weapons, facing = "none") {
     return _weapon;
 }
 
-function flank_direction_move(main_weapon = false) {
+function flank_direction_move() {
     var _relative_direction = angle_difference(point_direction(target.x, target.y, x, y), target.direction);
-    if (abs(_relative_direction) < 105) {
-        if (main_weapon == false) {
-            ship_rear_approach(_relative_direction);
-        } else if (point_distance(x, y, target.x, target.y) < (main_weapon.range * 2) && abs(_relative_direction) <= main_weapon.firing_arc) {
-            avoid_ship_weapon(main_weapon, _relative_direction);
-        } else {
-            ship_rear_approach(_relative_direction);
-        }
-    } else {
-        default_target_movement();
-    }
+    ship_rear_approach(_relative_direction);
 }
 
 function avoid_ship_weapon(weapon, relative_direction) {
@@ -241,16 +232,15 @@ function avoid_ship_weapon(weapon, relative_direction) {
 }
 
 function ship_rear_approach(relative_direction) {
-    var _attack_angle = target.direction + (relative_direction > 0 ? 105 : -105);
-    if (_attack_angle > 360) {
-        _attack_angle -= 360;
-    } else if (_attack_angle < 0) {
-        _attack_angle += 360;
+    var _side = sign(relative_direction);
+    if (_side == 0) {
+        _side = 1;
     }
-    var _flank_margin = closing_distance * 2;
+    var _attack_angle = target.direction + _side * clamp(abs(relative_direction), 120, 180);
+    var _rear_distance = max(o_dist + 64, 160);
     var _target_lock = [
-        target.x + lengthdir_x(_flank_margin, _attack_angle),
-        target.y + lengthdir_y(_flank_margin, _attack_angle),
+        target.x + lengthdir_x(_rear_distance, _attack_angle),
+        target.y + lengthdir_y(_rear_distance, _attack_angle),
     ];
     draw_targets = _target_lock;
     ship_combat_turn_towards(_target_lock[0], _target_lock[1]);
@@ -269,27 +259,26 @@ function get_out_of_weapon_firing_arc(weapon, weapon_owner) {
 }
 
 function flank_behaviour() {
-    var _normal_target = false;
-    if (target != noone && action == "flank") {
-        var _target_main_weapon = return_longest_range_weapon(target.weapons, "front");
-        if (!under_fire) {
-            if (!_target_main_weapon) {
-                flank_direction_move();
-            } else {
-                var _relative_direction = angle_difference(point_direction(target.x, target.y, x, y), target.direction);
-                if (abs(_relative_direction) <= _target_main_weapon.firing_arc) {
-                    get_out_of_weapon_firing_arc(_target_main_weapon, target);
-                } else {
-                    flank_direction_move();
-                }
-            }
-        } else {
-            _normal_target = true;
+    if (target == noone || action != "flank") {
+        return;
+    }
+
+    if (under_fire) {
+        default_target_movement();
+        return;
+    }
+
+    var _target_main_weapon = return_longest_range_weapon(target.weapons, "front");
+    var _relative_direction = angle_difference(point_direction(target.x, target.y, x, y), target.direction);
+    if (_target_main_weapon != false) {
+        var _inside_front_arc = abs(_relative_direction) <= _target_main_weapon.firing_arc;
+        var _inside_weapon_range = point_distance(x, y, target.x, target.y) < _target_main_weapon.range * 2;
+        if (_inside_front_arc && _inside_weapon_range) {
+            get_out_of_weapon_firing_arc(_target_main_weapon, target);
+            return;
         }
     }
-    if (_normal_target) {
-        default_target_movement();
-    }
+    flank_direction_move();
 }
 
 function default_target_movement() {
