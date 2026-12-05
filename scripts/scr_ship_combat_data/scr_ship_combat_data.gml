@@ -329,6 +329,103 @@ function ShipShieldGenerator(_data) constructor {
     };
 }
 
+/// @desc Sets the variables and methods shared by player, enemy and allied combat ships.
+/// @self Asset.GMObject.obj_p_ship|Asset.GMObject.obj_en_ship|Asset.GMObject.obj_al_ship
+function setup_common_ship_combat() {
+    ship_id = 0;
+    action = "";
+    direction = 0;
+    target_l = noone;
+    target_r = noone;
+    target = noone;
+    draw_targets = false;
+    bullets_for = [];
+    under_fire = false;
+    target_distance = 9999;
+    closing_distance = 0;
+    o_dist = 0;
+
+    turret_cool = 0;
+    shield_size = 0;
+
+    name = "";
+    class = "";
+    size = 1;
+    hp = 0;
+    maxhp = 0;
+    conditions = "";
+    leadership = 0;
+    shields = 1;
+    maxshields = 1;
+    armour_front = 0;
+    armour_other = 0;
+    side_armour = 0;
+    rear_armour = 0;
+    weapons = [];
+    turrets = 0;
+
+    max_speed = 20;
+    turning_speed = 0.2;
+    speed_up = 0.008;
+    speed_down = 0.004;
+    turn_bonus = 1;
+    speed_bonus = 1;
+    broadside_orbit_side = 0;
+    broadside_orbit_speed = 0;
+
+    /// @param {String} _side "left" or "right"
+    /// @returns {Real}
+    ship_broadside_range_for = method(self, function(_side) {
+        var _range = 0;
+        for (var i = 0; i < array_length(weapons); i++) {
+            var _weapon = weapons[i];
+            if (!is_struct(_weapon) || _weapon.melee || _weapon.bombard_value > 0) {
+                continue;
+            }
+            if (_weapon.facing != _side && _weapon.facing != "most") {
+                continue;
+            }
+            _range = max(_range, _weapon.range);
+        }
+        return _range;
+    });
+
+    /// @desc Counts the guns on this ship that can fire at a point.
+    /// @param {Real} _x
+    /// @param {Real} _y
+    /// @returns {Real}
+    ship_weapon_threat_at = method(self, function(_x, _y) {
+        var _threat = 0;
+        var _bearing = point_direction(x, y, _x, _y);
+        var _distance = point_distance(x, y, _x, _y);
+
+        for (var i = 0; i < array_length(weapons); i++) {
+            var _weapon = weapons[i];
+            if (!is_struct(_weapon) || _weapon.facing == "special") {
+                continue;
+            }
+            if (_distance > _weapon.range || _distance < _weapon.minrange) {
+                continue;
+            }
+
+            var _mount_direction = direction;
+            var _arc = (_weapon.facing == "most") ? 180 : _weapon.firing_arc;
+            if (_weapon.facing == "left") {
+                _mount_direction -= 90;
+            } else if (_weapon.facing == "right") {
+                _mount_direction += 90;
+            } else if (_weapon.facing == "rear") {
+                _mount_direction -= 180;
+            }
+
+            if (abs(angle_difference(_bearing, _mount_direction)) <= _arc) {
+                _threat++;
+            }
+        }
+        return _threat;
+    });
+}
+
 /// @desc Builds a runtime weapon array and stats for an enemy or allied combat ship.
 function assign_ship_stats() {
     weapons = [];

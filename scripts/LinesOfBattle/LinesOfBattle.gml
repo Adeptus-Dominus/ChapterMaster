@@ -1,61 +1,6 @@
 // Lines of battle group ships whose broadside coverage overlaps. Flankers use the
 // group geometry to route around a whole formation instead of reacting ship by ship.
 
-/// @desc Longest broadside range a ship can project onto one side.
-/// @param {Id.Instance} _ship
-/// @param {String} _side "left" or "right"
-/// @returns {Real}
-function ship_broadside_range_for(_ship, _side) {
-    var _range = 0;
-    for (var i = 0; i < array_length(_ship.weapons); i++) {
-        var _weapon = _ship.weapons[i];
-        if (!is_struct(_weapon) || _weapon.melee || _weapon.bombard_value > 0) {
-            continue;
-        }
-        if (_weapon.facing != _side && _weapon.facing != "most") {
-            continue;
-        }
-        _range = max(_range, _weapon.range);
-    }
-    return _range;
-}
-
-/// @desc Counts the guns on a ship that can fire at a point.
-/// @param {Id.Instance} _ship
-/// @param {Real} _x
-/// @param {Real} _y
-/// @returns {Real}
-function ship_weapon_threat_at(_ship, _x, _y) {
-    var _threat = 0;
-    var _bearing = point_direction(_ship.x, _ship.y, _x, _y);
-    var _distance = point_distance(_ship.x, _ship.y, _x, _y);
-
-    for (var i = 0; i < array_length(_ship.weapons); i++) {
-        var _weapon = _ship.weapons[i];
-        if (!is_struct(_weapon) || _weapon.facing == "special") {
-            continue;
-        }
-        if (_distance > _weapon.range || _distance < _weapon.minrange) {
-            continue;
-        }
-
-        var _mount_direction = _ship.direction;
-        var _arc = (_weapon.facing == "most") ? 180 : _weapon.firing_arc;
-        if (_weapon.facing == "left") {
-            _mount_direction -= 90;
-        } else if (_weapon.facing == "right") {
-            _mount_direction += 90;
-        } else if (_weapon.facing == "rear") {
-            _mount_direction -= 180;
-        }
-
-        if (abs(angle_difference(_bearing, _mount_direction)) <= _arc) {
-            _threat++;
-        }
-    }
-    return _threat;
-}
-
 /// @desc Whether two ships are close and parallel enough to share a battle line.
 /// @param {Id.Instance} _a
 /// @param {Id.Instance} _b
@@ -68,8 +13,8 @@ function ships_share_battle_line(_ship_a, _ship_b) {
         return false;
     }
 
-    var _range_a = max(ship_broadside_range_for(_ship_a, "left"), ship_broadside_range_for(_ship_a, "right"));
-    var _range_b = max(ship_broadside_range_for(_ship_b, "left"), ship_broadside_range_for(_ship_b, "right"));
+    var _range_a = max(_ship_a.ship_broadside_range_for("left"), _ship_a.ship_broadside_range_for("right"));
+    var _range_b = max(_ship_b.ship_broadside_range_for("left"), _ship_b.ship_broadside_range_for("right"));
     var _link_distance = clamp(min(_range_a, _range_b) * 0.85, 180, 1000);
 
     return point_distance(_ship_a.x, _ship_a.y, _ship_b.x, _ship_b.y) <= _link_distance;
@@ -183,8 +128,8 @@ function LineOfBattle(_ships) constructor {
         var _forward_dot = 0;
         for (var i = 0; i < _count; i++) {
             var _ship = sorted_ships[i];
-            var _left_range = ship_broadside_range_for(_ship, "left");
-            var _right_range = ship_broadside_range_for(_ship, "right");
+            var _left_range = _ship.ship_broadside_range_for("left");
+            var _right_range = _ship.ship_broadside_range_for("right");
             max_broadside_range = max(max_broadside_range, _left_range, _right_range);
             _forward_dot += (lengthdir_x(1, _ship.direction) * _normal_x) + (lengthdir_y(1, _ship.direction) * _normal_y);
         }
@@ -211,7 +156,7 @@ function LineOfBattle(_ships) constructor {
     static threat_at = function(_x, _y) {
         var _threat = 0;
         for (var i = 0; i < array_length(ships); i++) {
-            _threat += ship_weapon_threat_at(ships[i], _x, _y);
+            _threat += ships[i].ship_weapon_threat_at(_x, _y);
         }
         return _threat;
     };
