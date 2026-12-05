@@ -21,7 +21,7 @@ function scr_void_click() {
     }
 
     var _viewer = obj_controller.location_viewer;
-    if (!_viewer.hidden() && _viewer.entered()) {
+    if (!_viewer.hidden() && _viewer.hit()) {
         return false;
     }
     
@@ -42,7 +42,7 @@ function scr_void_click() {
 
     var _sec_handler = obj_ini.sector_handler;
     if (_sec_handler.helpful_places_drawable()){
-        if (_sec_handler.helpful_places.entered()){
+        if (_sec_handler.helpful_places.hit()){
             return false;
         }
     }
