@@ -1,44 +1,164 @@
-function fleet_advisor_data_setup() {
-    if (variable_instance_exists(self, "fleet_temps") && is_struct(fleet_temps) && struct_exists(fleet_temps, "fleet_list_surface")) {
-        if (surface_exists(fleet_temps.fleet_list_surface)) {
-            surface_free(fleet_temps.fleet_list_surface);
-        }
-    }
-    fleet_temps = {
-        capitals: 0,
-        frigates: 0,
-        escorts: 0,
-        ships_with_damage: false,
-        heavy_damaged_ships: 0,
-        most_damaged_ship: -1,
-        view_ship: -1,
-        view_ship_struct: false,
-        view_ship_occupants: "",
-        weapon_equip: false,
-        weapon_options: [],
+/// @desc Holds the row data, view button and hit box for one ship in the fleet manager.
+/// @param {Struct.FleetManageHandler} _handler
+/// @param {Real} _ship_id
+function ShipManageWrapper(_handler, _ship_id) constructor {
+    handler = _handler;
+    ship_id = _ship_id;
+    ship = fetch_ship(_ship_id);
+    row_y = 0;
+
+    row = {
+        name: "",
+        class: "",
+        location: "",
+        hp: "",
+        carrying: "",
     };
 
-    var _goto_button = new SpriteButton({
+    goto_button = new SpriteButton({
         sprite: spr_view_small,
         scale_x: 1,
         scale_y: 1,
-        tooltip_text: "Click to view marines currently contributing to fulfilling technical requirements",
-        bind_method: function() {
-            var _temps = obj_controller.fleet_temps;
-            var _ship = _temps.view_ship_struct;
-            if (!is_struct(_ship)) {
-                return;
-            }
-            var _select_data = {
-                purpose: $"{_ship.name} technical suppliers",
-                purpose_code: "ship_tech_suppliers",
-                number: 0,
-                ship: _temps.view_ship,
-            };
-            group_selection(_ship.tech_suppliers, _select_data);
-        },
     });
-    fleet_temps.tech_fulfilment_view = _goto_button;
+    goto_button.bind_method = method(self, goto_fleet);
+
+    hit_box = new Box({
+        x1: 25,
+        x2: 660,
+        y1: 0,
+        y2: 20,
+    });
+
+    refresh();
+
+    static refresh = function() {
+        ship = fetch_ship(ship_id);
+        var _columns = handler.columns;
+        row.name = string_truncate(ship.name, _columns.name.w - 6);
+        row.class = ship.class;
+        row.location = ship.location;
+        row.hp = $"{round(ship.hp / max(1, ship.max_hp) * 100)}%";
+        row.carrying = $"{ship.carrying}/{ship.capacity}";
+    };
+
+    static goto_fleet = function() {
+        var _ship_index = ship_id;
+        with (obj_p_fleet) {
+            var _fleet_ships = full_ship_array();
+            if (array_contains(_fleet_ships, _ship_index)) {
+                obj_controller.x = x;
+                obj_controller.y = y;
+                obj_controller.menu = 0;
+                with (obj_fleet_show) {
+                    instance_destroy();
+                }
+                instance_create(x, y, obj_fleet_show);
+            }
+        }
+    };
+
+    /// @param {Real} _row_y
+    static position_row = function(_row_y) {
+        row_y = _row_y;
+        var _columns = handler.columns;
+        goto_button.x1 = _columns.location.x1 - 20;
+        goto_button.y1 = row_y + 4;
+        goto_button.update();
+    };
+
+    /// @param {Real} _offset_x
+    /// @param {Real} _offset_y
+    static check_hover = function(_offset_x, _offset_y) {
+        hit_box.x1 = _offset_x + 25;
+        hit_box.x2 = _offset_x + 660;
+        hit_box.y1 = _offset_y + row_y;
+        hit_box.y2 = hit_box.y1 + 20;
+
+        if (hit_box.hit()) {
+            handler.change_current_ship(ship_id);
+            tooltip_draw($"Carrying ({ship.carrying}/{ship.capacity}): {handler.view_ship_occupants}");
+        }
+    };
+
+    /// @param {Real} _row_y
+    static draw_row = function(_row_y) {
+        var _columns = handler.columns;
+        var _order = ["name", "class", "location", "hp", "carrying"];
+        for (var i = 0; i < array_length(_order); i++) {
+            var _column = _columns[$ _order[i]];
+            var _contents = row[$ _order[i]];
+            draw_set_halign(_column.h_align);
+            switch (_column.h_align) {
+                case fa_right:
+                    draw_text(_column.x2, _row_y, _contents);
+                    break;
+                case fa_center:
+                    draw_text((_column.x1 + _column.x2) / 2, _row_y, _contents);
+                    break;
+                case fa_left:
+                default:
+                    draw_text(_column.x1, _row_y, _contents);
+                    break;
+            }
+        }
+    };
+}
+
+/// @desc Owns fleet manager state, slates, ship wrappers and fleet advisor drawing.
+function FleetManageHandler() constructor {
+    capitals = 0;
+    frigates = 0;
+    escorts = 0;
+    ships_with_damage = false;
+    heavy_damaged_ships = 0;
+    most_damaged_ship = -1;
+
+    view_ship = -1;
+    view_ship_struct = false;
+    view_ship_occupants = "";
+
+    weapon_equip = false;
+    weapon_options = [];
+    wep_change_slot = false;
+
+    ship_wrappers = [];
+    visible_wrappers = [];
+    fleet_list_surface = -1;
+    last_ship_current = 0;
+
+    row_height = 20;
+    row_gap = 2;
+
+    menu_adept = obj_controller.menu_adept;
+    advisor_index = 7;
+    bridge_title_y = 66;
+    bridge_title = undefined;
+    bridge_subtitle = undefined;
+
+    columns = {};
+    var _column_names = ["name", "class", "location", "hp", "carrying"];
+    var _column_widths = [176, 154, 130, 44, 84];
+    var _column_x = 40;
+    for (var i = 0; i < array_length(_column_names); i++) {
+        var _column_name = _column_names[i];
+        columns[$ _column_name] = {
+            w: _column_widths[i],
+            x1: _column_x,
+            x2: _column_x + _column_widths[i],
+            y1: 80,
+        };
+        _column_x += _column_widths[i];
+    }
+    columns.name.text = "Name";
+    columns.name.h_align = fa_left;
+    columns.class.text = "Class";
+    columns.class.h_align = fa_left;
+    columns.location.text = "Location";
+    columns.location.h_align = fa_left;
+    columns.hp.text = "HP";
+    columns.hp.h_align = fa_right;
+    columns.carrying.text = "Carrying";
+    columns.carrying.h_align = fa_right;
 
     ship_slate = new DataSlate();
     list_slate = new DataSlate();
@@ -47,17 +167,55 @@ function fleet_advisor_data_setup() {
     weapon_slate.weapon = false;
     weapon_slate.slot = false;
 
+    setup();
+
+/// @desc Builds counts, advisor text, header strings, wrappers and the initial fleet list surface.
+/// @returns {Undefined}
+static setup = function() {
+    if (menu_adept == 1) {
+        advisor_index = 1;
+        bridge_title_y = 40;
+    } else if (struct_exists(obj_ini.custom_advisors, "admiral")) {
+        advisor_index = obj_ini.custom_advisors.admiral;
+    }
+
+    var _bridge_title_text = "Flagship Bridge";
+    var _bridge_subtitle_text = (menu_adept == 1) ? $"Adept {obj_controller.adept_name}" : $"Master of the Fleet {obj_ini.lord_admiral_name}";
+    var _previous_font = draw_get_font();
+    draw_set_font(cjk_font(fnt_40k_30b));
+    var _title_width = string_width(_bridge_title_text);
+    var _subtitle_width = string_width(_bridge_subtitle_text);
+    draw_set_font(_previous_font);
+
+    bridge_title = new ReactiveString(_bridge_title_text, 0, 0, {
+        font: fnt_40k_30b,
+        colour: c_gray,
+        halign: fa_left,
+        max_width: _title_width,
+        scale_text: true,
+        with_outline: false,
+    });
+    bridge_subtitle = new ReactiveString(_bridge_subtitle_text, 0, 0, {
+        font: fnt_40k_30b,
+        colour: c_gray,
+        halign: fa_left,
+        max_width: _subtitle_width * 0.6,
+        scale_text: true,
+        with_outline: false,
+    });
+
     for (var i = 0; i < array_length(obj_ini.ship_data); i++) {
         var _ship = fetch_ship(i);
+        _ship.update_ship_combat_data();
         switch (_ship.size) {
             case 3:
-                fleet_temps.capitals++;
+                capitals++;
                 break;
             case 2:
-                fleet_temps.frigates++;
+                frigates++;
                 break;
             case 1:
-                fleet_temps.escorts++;
+                escorts++;
                 break;
         }
     }
@@ -65,82 +223,118 @@ function fleet_advisor_data_setup() {
     var _most_damage = 100;
     for (var i = 0; i < array_length(obj_ini.ship_data); i++) {
         var _ship = fetch_ship(i);
-        _ship.update_ship_combat_data();
         var _percent = _ship.ship_hp_percentage();
-        if (_percent < 100 && !fleet_temps.ships_with_damage) {
-            fleet_temps.ships_with_damage = true;
+        if (_percent < 100 && !ships_with_damage) {
+            ships_with_damage = true;
         }
         if (_percent < 25) {
-            fleet_temps.heavy_damaged_ships++;
+            heavy_damaged_ships++;
         }
         if (_percent < _most_damage) {
-            fleet_temps.most_damaged_ship = i;
+            most_damaged_ship = i;
             _most_damage = _percent;
         }
     }
 
-    ship_max = array_length(obj_ini.ship_data);
-    ship_current = clamp(ship_current, 0, max(0, ship_max - 34));
-    ship_see = 34;
-    man_max = ship_max;
-    man_current = 0;
+    obj_controller.ship_max = array_length(obj_ini.ship_data);
+    obj_controller.ship_current = clamp(obj_controller.ship_current, 0, max(0, obj_controller.ship_max - 34));
+    obj_controller.ship_see = 34;
+    obj_controller.man_max = obj_controller.ship_max;
+    obj_controller.man_current = 0;
 
     var _text = "Greetings, Chapter Master.\n\nYou requested a report?  Our fleet contains ";
-    _text += $"{fleet_temps.capitals} Capital Ships, {fleet_temps.frigates} Frigates, and {fleet_temps.escorts} Escorts";
-    if (fleet_temps.ships_with_damage == 0) {
+    _text += $"{capitals} Capital Ships, {frigates} Frigates, and {escorts} Escorts";
+    if (ships_with_damage == 0) {
         _text += ", none of which are damaged.";
     }
     if (_most_damage < 100) {
-        _text += $".  Our most damaged vessel is the {fetch_ship(fleet_temps.most_damaged_ship).name} - it has {round(_most_damage)}% Hull Integrity.";
+        _text += $".  Our most damaged vessel is the {fetch_ship(most_damaged_ship).name} - it has {round(_most_damage)}% Hull Integrity.";
     }
-
-    if (fleet_temps.heavy_damaged_ships == 2) {
+    if (heavy_damaged_ships == 2) {
         _text += "  Two of our ships are highly damaged.  You may wish to purchase a Repair License from the Sector Governor.";
     }
-    if (fleet_temps.heavy_damaged_ships > 2) {
+    if (heavy_damaged_ships > 2) {
         _text += "  Several of our ships are highly damaged.  It is advisable that you purchase a Repair License from the Sector Governor.";
     }
-
     _text += "\n\nHere are the current positions of our ships and their contents:";
     if (menu_adept == 1) {
         _text = string_replace(_text, "Our", "Your");
         _text = string_replace(_text, " our", " your");
         _text = string_replace(_text, "We", "You");
     }
-    fleet_temps.advisor_text = _text;
+    advisor_text = _text;
 
-    var _fleet_surface = surface_create(685, 752);
-    surface_set_target(_fleet_surface);
-    fleet_temps.goto_buttons = [];
-    fleet_temps.hitboxes = [];
-    fleet_select_surface();
-    surface_reset_target();
-    fleet_temps.fleet_list_surface = _fleet_surface;
-    fleet_temps.last_ship_current = ship_current;
-}
+    ship_wrappers = array_create(array_length(obj_ini.ship_data), false);
+    for (var i = 0; i < array_length(ship_wrappers); i++) {
+        ship_wrappers[i] = new ShipManageWrapper(self, i);
+    }
 
-function fleet_select_surface() {
+    tech_fulfilment_view = new SpriteButton({
+        sprite: spr_view_small,
+        scale_x: 1,
+        scale_y: 1,
+        tooltip_text: "Click to view marines currently contributing to fulfilling technical requirements",
+    });
+    tech_fulfilment_view.bind_method = method(self, view_tech_suppliers);
+
+    list_slate.inside_method = method(self, draw_fleet_list);
+    ship_slate.inside_method = method(self, draw_ship_slate);
+    weapon_select_slate.inside_method = method(self, draw_weapon_select);
+    weapon_slate.inside_method = method(self, draw_weapon_details);
+
+    fleet_list_surface = surface_create(685, 752);
+    refresh_fleet_surface();
+};
+
+static destroy = function() {
+    if (surface_exists(fleet_list_surface)) {
+        surface_free(fleet_list_surface);
+    }
+};
+
+/// @desc Replaces the current ship shown in the ship slate.
+/// @param {Real} _ship_id
+static change_current_ship = function(_ship_id) {
+    if (view_ship == _ship_id) {
+        return;
+    }
+    view_ship = _ship_id;
+    view_ship_struct = fetch_ship(_ship_id);
+    view_ship_occupants = scr_ship_occupants(_ship_id);
+};
+
+static view_tech_suppliers = function() {
+    var _ship = view_ship_struct;
+    if (!is_struct(_ship)) {
+        return;
+    }
+    var _select_data = {
+        purpose: $"{_ship.name} technical suppliers",
+        purpose_code: "ship_tech_suppliers",
+        number: 0,
+        ship: view_ship,
+    };
+    group_selection(_ship.tech_suppliers, _select_data);
+};
+
+static setup_weapon_selection_equip = function() {
+    weapon_options = obj_ini.ship_weapon_inventory.weapons_for_slot(wep_change_slot.slot_size);
+};
+
+/// @desc Redraws the cached fleet list surface and prepares visible row wrappers.
+static refresh_fleet_surface = function() {
+    if (!surface_exists(fleet_list_surface)) {
+        fleet_list_surface = surface_create(685, 752);
+    }
+
+    surface_set_target(fleet_list_surface);
+    draw_clear_alpha(c_black, 0);
     draw_set_font(fnt_40k_14b);
     draw_set_color(c_white);
-    var _columns = {
-        name: {w: 176, text: "Name", h_align: fa_left, y1: 0},
-        class: {w: 154, text: "Class", h_align: fa_left, y1: 0},
-        location: {w: 130, text: "Location", h_align: fa_left, y1: 0},
-        hp: {w: 44, text: "HP", h_align: fa_right, y1: 0},
-        carrying: {w: 84, text: "Carrying", h_align: fa_right, y1: 0},
-    };
 
-    var _column_x = 40;
-    var _yy = 0;
-    var _header_offset = 80;
-    var _columns_array = ["name", "class", "location", "hp", "carrying"];
-
-    for (var i = 0; i < array_length(_columns_array); i++) {
-        var _header_column = _columns[$ _columns_array[i]];
-        _header_column.x1 = _column_x;
-        _column_x += _header_column.w;
-        _header_column.x2 = _header_column.x1 + _header_column.w;
-        _header_column.y1 = _yy + _header_offset;
+    var _column_order = ["name", "class", "location", "hp", "carrying"];
+    for (var i = 0; i < array_length(_column_order); i++) {
+        var _header_column = columns[$ _column_order[i]];
         var _header_y = _header_column.y1 - 2;
         var _header_x = _header_column.x1;
         switch (_header_column.h_align) {
@@ -160,132 +354,198 @@ function fleet_select_surface() {
     }
     draw_set_halign(fa_left);
 
-    var _row_height = 20;
-    var _row_gap = 2;
-    for (var i = ship_current; i < ship_current + 34; i++) {
-        if (i >= array_length(obj_ini.ship_data)) {
+    visible_wrappers = [];
+    var _first_row_y = columns.name.y1 + row_height;
+    for (var i = obj_controller.ship_current; i < obj_controller.ship_current + 34; i++) {
+        if (i >= array_length(ship_wrappers)) {
             continue;
         }
 
-        var _row_y = _columns.name.y1 + _row_height + ((i - ship_current) * (_row_height + _row_gap));
-        var _ship = fetch_ship(i);
-        if (_ship.name == "") {
+        var _wrapper = ship_wrappers[i];
+        if (!is_struct(_wrapper)) {
+            continue;
+        }
+        _wrapper.refresh();
+        if (_wrapper.ship.name == "") {
             continue;
         }
 
-        var _goto_button = new SpriteButton({
-            sprite: spr_view_small,
-            x1: _columns.location.x1 - 20,
-            y1: _row_y + 4,
-            scale_x: 1,
-            scale_y: 1,
-            ship_index: i,
-        });
-        _goto_button.bind_scope = _goto_button;
-        _goto_button.bind_method = function() {
-            var _ship_index = ship_index;
-            with (obj_p_fleet) {
-                var _fleet_ships = full_ship_array();
-                if (array_contains(_fleet_ships, _ship_index)) {
-                    obj_controller.x = x;
-                    obj_controller.y = y;
-                    obj_controller.menu = 0;
-                    with (obj_fleet_show) {
-                        instance_destroy();
-                    }
-                    instance_create(x, y, obj_fleet_show);
-                }
-            }
-        };
-        array_push(fleet_temps.goto_buttons, _goto_button);
+        var _row_y = _first_row_y + ((i - obj_controller.ship_current) * (row_height + row_gap));
+        _wrapper.position_row(_row_y);
+        _wrapper.draw_row(_row_y);
+        array_push(visible_wrappers, _wrapper);
+    }
 
-        _columns.name.contents = string_truncate(_ship.name, _columns.name.w - 6);
-        _columns.class.contents = _ship.class;
-        _columns.location.contents = _ship.location;
-        _columns.hp.contents = $"{round(_ship.hp / max(1, _ship.max_hp) * 100)}%";
-        _columns.carrying.contents = $"{_ship.carrying}/{_ship.capacity}";
+    surface_reset_target();
+    last_ship_current = obj_controller.ship_current;
+};
 
-        for (var g = 0; g < array_length(_columns_array); g++) {
-            var _column = _columns[$ _columns_array[g]];
-            draw_set_halign(_column.h_align);
-            switch (_column.h_align) {
-                case fa_right:
-                    draw_text(_column.x2, _row_y, _column.contents);
-                    break;
-                case fa_center:
-                    draw_text((_column.x1 + _column.x2) / 2, _row_y, _column.contents);
-                    break;
-                case fa_left:
-                default:
-                    draw_text(_column.x1, _row_y, _column.contents);
-                    break;
+/// @desc Draws the cached fleet rows plus their live view buttons and hit boxes.
+static draw_fleet_list = function() {
+    draw_surface(fleet_list_surface, list_slate.XX, list_slate.YY);
+    for (var i = 0; i < array_length(visible_wrappers); i++) {
+        var _wrapper = visible_wrappers[i];
+        _wrapper.goto_button.relative_x = list_slate.XX;
+        _wrapper.goto_button.relative_y = list_slate.YY;
+        _wrapper.goto_button.draw();
+        _wrapper.check_hover(list_slate.XX, list_slate.YY);
+    }
+};
+
+/// @desc Draws the selected ship management slate.
+static draw_ship_slate = function() {
+    var _xx = ship_slate.XX;
+    var _center_x = (ship_slate.width / 2) + _xx;
+    var _yy = ship_slate.YY;
+    if (view_ship > -1 && is_struct(view_ship_struct)) {
+        var _ship = view_ship_struct;
+        draw_set_font(fnt_40k_30b);
+        draw_set_halign(fa_center);
+        draw_text_transformed(_xx + 280, _yy + 60, _ship.name, 0.75, 0.75, 0);
+        draw_text_transformed(_xx + 280, _yy + 90, _ship.class, 0.5, 0.5, 0);
+        if (is_struct(_ship.captain_data)) {
+            draw_text_transformed(_xx + 280, _yy + 120, $"Current Captain: {_ship.captain_data.name_role()}", 0.5, 0.5, 0);
+        } else {
+            var _new_cap = draw_unit_buttons([_xx + 240, _yy + 120], "Choose Captain", [1, 1], 38144, fa_center, fnt_40k_14b);
+            if (point_and_click(_new_cap)) {
+                var _candidates = collect_role_group("all", ["", 0, view_ship]);
+                var _select_data = {
+                    purpose: "Ship Management",
+                    purpose_code: "ship_captain",
+                    number: 1,
+                    system: 0,
+                    feature: "none",
+                    planet: 0,
+                    ship: view_ship,
+                    selections: [],
+                };
+                group_selection(_candidates, _select_data);
             }
         }
 
-        var _hit_box = {
-            x1: 25,
-            x2: 660,
-            y1: _row_y,
-            y2: _row_y + _row_height,
-            ship: _ship,
-            id: i,
-            relative_x: 0,
-            relative_y: 0,
-        };
-        with (_hit_box) {
-            enter = function() {
-                if (scr_hit(relative_x + x1, relative_y + y1, relative_x + x2, relative_y + y2)) {
-                    if (obj_controller.fleet_temps.view_ship != id) {
-                        obj_controller.fleet_temps.view_ship = id;
-                        obj_controller.fleet_temps.view_ship_struct = ship;
-                        obj_controller.fleet_temps.view_ship_occupants = scr_ship_occupants(id);
-                    }
-                    tooltip_draw($"Carrying ({ship.carrying}/{ship.capacity}): {obj_controller.fleet_temps.view_ship_occupants}");
-                }
-            };
+        draw_set_color(c_gray);
+        draw_rectangle(_xx + 146, _yy + 492, _xx + 411, _yy + 634, 1);
+        var ships = ["Battle Barge", "Strike Cruiser", "Gladius", "Hunter"];
+        var ship_im = 0;
+        for (var i = 0; i < array_length(ships); i++) {
+            if (_ship.class == ships[i]) {
+                ship_im = i;
+                break;
+            }
         }
-        array_push(fleet_temps.hitboxes, _hit_box);
-    }
-}
+        draw_set_color(c_white);
+        draw_sprite(spr_ship_back_white, ship_im, _center_x - (sprite_get_width(spr_ship_back_white) / 2), _yy + 492);
 
-function setup_weapon_selection_equip() {
-    var _slot = obj_controller.fleet_temps.wep_change_slot;
-    obj_controller.fleet_temps.weapon_options = obj_ini.ship_weapon_inventory.weapons_for_slot(_slot.slot_size);
-}
+        draw_set_color(c_gray);
+        draw_set_font(fnt_40k_14);
+        draw_set_halign(fa_left);
 
-/// @self Asset.GMObject.obj_controller
-function scr_fleet_advisor() {
-    if (!variable_instance_exists(self, "fleet_temps")) {
-        fleet_advisor_data_setup();
+        if (_ship.tech_fulfilment < _ship.minimum_tech_requirements) {
+            draw_set_color(CM_RED_COLOR);
+        }
+        draw_text_ext(_xx + 200, _yy + 450, $"Tech Fulfillment\n{_ship.tech_fulfilment}/{_ship.minimum_tech_requirements}", -1, 130);
+        if (scr_hit(_xx + 200, _yy + 440, _xx + 330, _yy + 490)) {
+            tooltip_draw("Ships without a minimum amount of technical capabilities onboard suffer greatly in combat situations and are prone to malfunctions, weapons jams, slower reload times and a range of other issues. Make sure ships have a contingent of techmarines or marines with high enough technical knowledge to fulfil a ship's needs and calm their machine spirits");
+        }
+        tech_fulfilment_view.x1 = _xx + 335;
+        tech_fulfilment_view.y1 = _yy + 465;
+        tech_fulfilment_view.update();
+        tech_fulfilment_view.draw();
+
+        draw_set_color(c_gray);
+        draw_text_ext(_xx + 42, _yy + 450, $"Health: {round(_ship.ship_hp_percentage())}%", -1, 130);
+        draw_text_ext(_xx + 42, _yy + 500, $"Shields: {_ship.shields}", -1, 130);
+        draw_text_ext(_xx + 42, _yy + 550, $"Armour: {_ship.front_armour},{_ship.side_armour}, {_ship.rear_armour}", -1, 130);
+        draw_text_ext(_xx + 42, _yy + 600, $"Turrets: {array_length(_ship.turrets)}", -1, 130);
+
+        draw_text_ext(_xx + 426, _yy + 450, $"Max Speed: {convert_to_kilometers(_ship.max_speed)}km/s", -1, 130);
+        draw_text_ext(_xx + 426, _yy + 500, $"Acceleration: {_ship.acceleration * 60}km/s/s", -1, 130);
+        draw_text_ext(_xx + 426, _yy + 550, $"Turn Speed: {_ship.turning_speed * 60}degrees/s", -1, 130);
+
+        draw_set_font(fnt_40k_12);
+        draw_set_font(fnt_40k_14);
+
+        _ship.draw_ui_manage(_xx, _yy);
     }
+};
+
+/// @desc Draws the weapon selection slate.
+static draw_weapon_select = function() {
+    var _xx = weapon_select_slate.XX;
+    var _yy = weapon_select_slate.YY;
+    var _slot = wep_change_slot;
+    draw_set_font(fnt_40k_30b);
+    draw_set_halign(fa_center);
+    draw_text_transformed(_xx + 342, _yy + 25, "Select Weapon", 0.7, 0.7, 0);
+    draw_set_font(fnt_40k_14);
+    draw_set_halign(fa_left);
+    draw_text(_xx + 20, _yy + 60, $"Emplacement: {_slot.facing}, size {_slot.slot_size}");
+
+    if (array_length(weapon_options) == 0) {
+        draw_text(_xx + 20, _yy + 95, "No spare weapons of a suitable size are in storage.");
+    }
+    for (var i = 0; i < array_length(weapon_options); i++) {
+        var _option_y = _yy + 95 + (i * 34);
+        var _option_label = $"{weapon_options[i]} ({obj_ini.ship_weapon_inventory.get(weapon_options[i])})";
+        var _option_rect = draw_unit_buttons([_xx + 20, _option_y, _xx + 300, _option_y + 28], _option_label, [1, 1], c_gray, fa_left);
+        if (point_and_click(_option_rect) && view_ship > -1) {
+            var _ship = fetch_ship(view_ship);
+            if (_ship.equip_weapon(_slot, weapon_options[i])) {
+                weapon_equip = false;
+                weapon_options = [];
+                weapon_slate.weapon = _slot.weapon;
+            }
+        }
+    }
+
+    var _cancel_rect = draw_unit_buttons([_xx + 320, _yy + 95, _xx + 440, _yy + 123], "Cancel", [1, 1], c_red);
+    if (point_and_click(_cancel_rect)) {
+        weapon_equip = false;
+    }
+};
+
+/// @desc Draws the weapon detail slate.
+static draw_weapon_details = function() {
+    var _weapon = weapon_slate.weapon;
+    var _xx = weapon_slate.XX;
+    var _yy = weapon_slate.YY;
+    draw_set_halign(fa_center);
+    draw_set_font(fnt_40k_30b);
+    draw_text(_xx + 280 - (string_width(_weapon.name) / 2), _yy + 30, _weapon.name);
+    draw_set_font(fnt_40k_14b);
+    draw_set_halign(fa_left);
+    draw_text(_xx + 50, _yy + 60, $"Range: {convert_to_kilometers(_weapon.range)}km");
+    draw_text(_xx + 50, _yy + 90, $"Min range: {convert_to_kilometers(_weapon.minrange)}km");
+    draw_text(_xx + 50, _yy + 120, $"Rate of fire: {1 / max(0.001, fps_to_secs(_weapon.cooldown))}/s");
+    draw_text(_xx + 50, _yy + 150, $"Damage: {_weapon.dam}");
+    draw_text(_xx + 50, _yy + 180, $"Firing Arc: {_weapon.firing_arc * 2} degrees");
+    draw_text(_xx + 50, _yy + 210, $"Bullet Speed: {convert_to_kilometers(_weapon.bullet_speed)}km/s");
+    draw_text(_xx + 50, _yy + 240, $"Base Accuracy: {_weapon.accuracy}%");
+    draw_text(_xx + 50, _yy + 270, $"Size: {_weapon.size}");
+    draw_text(_xx + 50, _yy + 300, $"Bombard value: {_weapon.bombard_value}");
+};
+
+/// @desc Draws the complete fleet manager screen.
+static draw_fleet_advisor = function() {
     var xx = camera_get_view_x(view_camera[0]);
     var yy = camera_get_view_y(view_camera[0]);
     draw_sprite(spr_rock_bg, 0, xx, yy);
 
-    if (menu_adept == 0) {
-        if (struct_exists(obj_ini.custom_advisors, "admiral")) {
-            scr_image("advisor/splash", obj_ini.custom_advisors.admiral, xx + 16, yy + 43, 310, 828);
-        } else {
-            scr_image("advisor/splash", 7, xx + 16, yy + 43, 310, 828);
-        }
-        draw_set_halign(fa_left);
-        draw_set_color(c_gray);
-        draw_set_font(fnt_40k_30b);
-        draw_text_transformed(xx + 352, yy + 66, "Flagship Bridge", 1, 1, 0);
-        draw_text_transformed(xx + 352, yy + 100, $"Master of the Fleet {obj_ini.lord_admiral_name}", 0.6, 0.6, 0);
-        draw_set_font(fnt_40k_14);
-    }
-    if (menu_adept == 1) {
-        scr_image("advisor/splash", 1, xx + 16, yy + 43, 310, 828);
-        draw_set_halign(fa_left);
-        draw_set_color(c_gray);
-        draw_set_font(fnt_40k_30b);
-        draw_text_transformed(xx + 352, yy + 40, "Flagship Bridge", 1, 1, 0);
-        draw_text_transformed(xx + 352, yy + 100, $"Adept {obj_controller.adept_name}", 0.6, 0.6, 0);
-        draw_set_font(fnt_40k_14);
-    }
+    scr_image("advisor/splash", advisor_index, xx + 16, yy + 43, 310, 828);
 
-    draw_text_ext(xx + 352, yy + 130, fleet_temps.advisor_text, -1, 536);
+    bridge_title.x1 = xx + 352;
+    bridge_title.y1 = yy + bridge_title_y;
+    bridge_title.update();
+    bridge_title.draw();
+    bridge_subtitle.x1 = xx + 352;
+    bridge_subtitle.y1 = yy + 100;
+    bridge_subtitle.update();
+    bridge_subtitle.draw();
+
+    draw_set_halign(fa_left);
+    draw_set_color(c_gray);
+    draw_set_font(fnt_40k_14);
+    draw_text_ext(xx + 352, yy + 130, advisor_text, -1, 536);
 
     draw_set_font(fnt_40k_30b);
     draw_set_halign(fa_center);
@@ -294,172 +554,22 @@ function scr_fleet_advisor() {
     draw_set_font(fnt_40k_14);
     draw_set_halign(fa_left);
 
-    if (!obj_controller.fleet_temps.weapon_equip) {
-        if (fleet_temps.last_ship_current != ship_current) {
-            surface_set_target(fleet_temps.fleet_list_surface);
-            fleet_temps.goto_buttons = [];
-            fleet_temps.hitboxes = [];
-            fleet_select_surface();
-            surface_reset_target();
-            fleet_temps.last_ship_current = ship_current;
+    if (!weapon_equip) {
+        if (last_ship_current != obj_controller.ship_current) {
+            refresh_fleet_surface();
         }
-        list_slate.inside_method = function() {
-            draw_surface(obj_controller.fleet_temps.fleet_list_surface, list_slate.XX, list_slate.YY);
-            var _loop = max(array_length(obj_controller.fleet_temps.goto_buttons), array_length(obj_controller.fleet_temps.hitboxes));
-            for (var i = 0; i < _loop; i++) {
-                if (i < array_length(obj_controller.fleet_temps.goto_buttons)) {
-                    var _button = obj_controller.fleet_temps.goto_buttons[i];
-                    _button.relative_x = list_slate.XX;
-                    _button.relative_y = list_slate.YY;
-                    _button.draw();
-                }
-                if (i < array_length(obj_controller.fleet_temps.hitboxes)) {
-                    var _hit = obj_controller.fleet_temps.hitboxes[i];
-                    _hit.relative_x = list_slate.XX;
-                    _hit.relative_y = list_slate.YY;
-                    _hit.enter();
-                }
-            }
-        };
         list_slate.draw_with_dimensions(xx + 900, yy + 66, 685, 752);
     } else {
-        weapon_select_slate.inside_method = function() {
-            var _xx = weapon_select_slate.XX;
-            var _yy = weapon_select_slate.YY;
-            var _slot = obj_controller.fleet_temps.wep_change_slot;
-            draw_set_font(fnt_40k_30b);
-            draw_set_halign(fa_center);
-            draw_text_transformed(_xx + 342, _yy + 25, "Select Weapon", 0.7, 0.7, 0);
-            draw_set_font(fnt_40k_14);
-            draw_set_halign(fa_left);
-            draw_text(_xx + 20, _yy + 60, $"Emplacement: {_slot.facing}, size {_slot.slot_size}");
-
-            var _options = obj_controller.fleet_temps.weapon_options;
-            if (array_length(_options) == 0) {
-                draw_text(_xx + 20, _yy + 95, "No spare weapons of a suitable size are in storage.");
-            }
-            for (var i = 0; i < array_length(_options); i++) {
-                var _option_y = _yy + 95 + (i * 34);
-                var _option_label = $"{_options[i]} ({obj_ini.ship_weapon_inventory.get(_options[i])})";
-                var _option_rect = draw_unit_buttons([_xx + 20, _option_y, _xx + 300, _option_y + 28], _option_label, [1, 1], c_gray, fa_left);
-                if (point_and_click(_option_rect) && obj_controller.fleet_temps.view_ship > -1) {
-                    var _ship = fetch_ship(obj_controller.fleet_temps.view_ship);
-                    if (_ship.equip_weapon(_slot, _options[i])) {
-                        obj_controller.fleet_temps.weapon_equip = false;
-                        obj_controller.fleet_temps.weapon_options = [];
-                        weapon_slate.weapon = _slot.weapon;
-                    }
-                }
-            }
-
-            var _cancel_rect = draw_unit_buttons([_xx + 320, _yy + 95, _xx + 440, _yy + 123], "Cancel", [1, 1], c_red);
-            if (point_and_click(_cancel_rect)) {
-                obj_controller.fleet_temps.weapon_equip = false;
-            }
-        };
         weapon_select_slate.draw_with_dimensions(xx + 900, yy + 66, 685, 752);
     }
 
-    ship_slate.inside_method = function() {
-        var _xx = ship_slate.XX;
-        var _center_x = (ship_slate.width / 2) + _xx;
-        var _yy = ship_slate.YY;
-        if (obj_controller.fleet_temps.view_ship > -1 && is_struct(obj_controller.fleet_temps.view_ship_struct)) {
-            var _ship = obj_controller.fleet_temps.view_ship_struct;
-            draw_set_font(fnt_40k_30b);
-            draw_set_halign(fa_center);
-            draw_text_transformed(_xx + 280, _yy + 60, _ship.name, 0.75, 0.75, 0);
-            draw_text_transformed(_xx + 280, _yy + 90, _ship.class, 0.5, 0.5, 0);
-            if (is_struct(_ship.captain_data)) {
-                draw_text_transformed(_xx + 280, _yy + 120, $"Current Captain: {_ship.captain_data.name_role()}", 0.5, 0.5, 0);
-            } else {
-                var _new_cap = draw_unit_buttons([_xx + 240, _yy + 120], "Choose Captain", [1, 1], 38144, fa_center, fnt_40k_14b);
-                if (point_and_click(_new_cap)) {
-                    var _candidates = collect_role_group("all", ["", 0, obj_controller.fleet_temps.view_ship]);
-                    var _select_data = {
-                        purpose: "Ship Management",
-                        purpose_code: "ship_captain",
-                        number: 1,
-                        system: 0,
-                        feature: "none",
-                        planet: 0,
-                        ship: obj_controller.fleet_temps.view_ship,
-                        selections: [],
-                    };
-                    group_selection(_candidates, _select_data);
-                }
-            }
-
-            draw_set_color(c_gray);
-            draw_rectangle(_xx + 146, _yy + 492, _xx + 411, _yy + 634, 1);
-            var ships = ["Battle Barge", "Strike Cruiser", "Gladius", "Hunter"];
-            var ship_im = 0;
-            for (var i = 0; i < array_length(ships); i++) {
-                if (_ship.class == ships[i]) {
-                    ship_im = i;
-                    break;
-                }
-            }
-            draw_set_color(c_white);
-            draw_sprite(spr_ship_back_white, ship_im, _center_x - (sprite_get_width(spr_ship_back_white) / 2), _yy + 492);
-
-            draw_set_color(c_gray);
-            draw_set_font(fnt_40k_14);
-            draw_set_halign(fa_left);
-
-            if (_ship.tech_fulfilment < _ship.minimum_tech_requirements) {
-                draw_set_color(CM_RED_COLOR);
-            }
-            draw_text_ext(_xx + 200, _yy + 450, $"Tech Fulfillment\n{_ship.tech_fulfilment}/{_ship.minimum_tech_requirements}", -1, 130);
-            if (scr_hit(_xx + 200, _yy + 440, _xx + 330, _yy + 490)) {
-                tooltip_draw("Ships without a minimum amount of technical capabilities onboard suffer greatly in combat situations and are prone to malfunctions, weapons jams, slower reload times and a range of other issues. Make sure ships have a contingent of techmarines or marines with high enough technical knowledge to fulfil a ship's needs and calm their machine spirits");
-            }
-            var _view_button = obj_controller.fleet_temps.tech_fulfilment_view;
-            _view_button.x1 = _xx + 335;
-            _view_button.y1 = _yy + 465;
-            _view_button.update();
-            _view_button.draw();
-
-            draw_set_color(c_gray);
-            draw_text_ext(_xx + 42, _yy + 450, $"Health: {round(_ship.ship_hp_percentage())}%", -1, 130);
-            draw_text_ext(_xx + 42, _yy + 500, $"Shields: {_ship.shields}", -1, 130);
-            draw_text_ext(_xx + 42, _yy + 550, $"Armour: {_ship.front_armour},{_ship.side_armour}, {_ship.rear_armour}", -1, 130);
-            draw_text_ext(_xx + 42, _yy + 600, $"Turrets: {array_length(_ship.turrets)}", -1, 130);
-
-            draw_text_ext(_xx + 426, _yy + 450, $"Max Speed: {convert_to_kilometers(_ship.max_speed)}km/s", -1, 130);
-            draw_text_ext(_xx + 426, _yy + 500, $"Acceleration: {_ship.acceleration * 60}km/s/s", -1, 130);
-            draw_text_ext(_xx + 426, _yy + 550, $"Turn Speed: {_ship.turning_speed * 60}degrees/s", -1, 130);
-
-            draw_set_font(fnt_40k_12);
-            draw_set_font(fnt_40k_14);
-
-            _ship.draw_ui_manage(_xx, _yy);
-        }
-    };
     ship_slate.draw_with_dimensions(xx + 342, yy + 66, 561, 752);
 
     if (weapon_slate.weapon != false) {
-        weapon_slate.inside_method = function() {
-            var _weapon = weapon_slate.weapon;
-            var _xx = weapon_slate.XX;
-            var _yy = weapon_slate.YY;
-            draw_set_halign(fa_center);
-            draw_set_font(fnt_40k_30b);
-            draw_text(_xx + 280 - (string_width(_weapon.name) / 2), _yy + 30, _weapon.name);
-            draw_set_font(fnt_40k_14b);
-            draw_set_halign(fa_left);
-            draw_text(_xx + 50, _yy + 60, $"Range: {convert_to_kilometers(_weapon.range)}km");
-            draw_text(_xx + 50, _yy + 90, $"Min range: {convert_to_kilometers(_weapon.minrange)}km");
-            draw_text(_xx + 50, _yy + 120, $"Rate of fire: {1 / max(0.001, fps_to_secs(_weapon.cooldown))}/s");
-            draw_text(_xx + 50, _yy + 150, $"Damage: {_weapon.dam}");
-            draw_text(_xx + 50, _yy + 180, $"Firing Arc: {_weapon.firing_arc * 2} degrees");
-            draw_text(_xx + 50, _yy + 210, $"Bullet Speed: {convert_to_kilometers(_weapon.bullet_speed)}km/s");
-            draw_text(_xx + 50, _yy + 240, $"Base Accuracy: {_weapon.accuracy}%");
-            draw_text(_xx + 50, _yy + 270, $"Size: {_weapon.size}");
-            draw_text(_xx + 50, _yy + 300, $"Bombard value: {_weapon.bombard_value}");
-        };
         weapon_slate.draw_with_dimensions(xx, yy + 66, 340, 400);
     }
 
-    scr_scrollbar(1550, 100, 1577, 818, 34, ship_max, ship_current);
+    scr_scrollbar(1550, 100, 1577, 818, 34, obj_controller.ship_max, obj_controller.ship_current);
+};
+
 }

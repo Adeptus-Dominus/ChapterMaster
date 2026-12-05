@@ -391,13 +391,14 @@ function ShipStruct(_class = "") constructor {
             draw_set_colour(c_green);
             var _re_equip = is_string(docked) ? "\nClick to equip new weapon" : "\nDock ship to re-equip";
             tooltip_draw($"Emplacement direction: {pos.facing}\nEmplacement size: {pos.slot_size}{_re_equip}");
-            obj_controller.weapon_slate.weapon = pos.weapon;
-            obj_controller.weapon_slate.slot = pos;
+            var _handler = obj_controller.fleet_manage_handler;
+            _handler.weapon_slate.weapon = pos.weapon;
+            _handler.weapon_slate.slot = pos;
             if (docked && point_and_click(_draw_coords)) {
-                obj_controller.fleet_temps.weapon_equip = true;
-                obj_controller.fleet_temps.wep_change_slot = pos;
-                obj_controller.fleet_temps.view_ship = find_array_pos();
-                setup_weapon_selection_equip();
+                _handler.weapon_equip = true;
+                _handler.wep_change_slot = pos;
+                _handler.change_current_ship(find_array_pos());
+                _handler.setup_weapon_selection_equip();
             }
         } else {
             draw_set_colour(c_blue);

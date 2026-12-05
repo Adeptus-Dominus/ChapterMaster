@@ -347,7 +347,10 @@ function scr_toggle_fleet_area() {
 
                 cooldown = 8000;
                 click = 1;
-                fleet_advisor_data_setup();
+                if (is_struct(fleet_manage_handler)) {
+                    fleet_manage_handler.destroy();
+                }
+                fleet_manage_handler = new FleetManageHandler();
             }
         }
     });

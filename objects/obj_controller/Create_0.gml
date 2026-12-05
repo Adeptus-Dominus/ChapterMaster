@@ -386,6 +386,7 @@ man_max = 0;
 ship_current = 0;
 ship_max = 0;
 ship_see = 0;
+fleet_manage_handler = false;
 man_sel[0] = 0;
 man_size = 0;
 man_count = 0;

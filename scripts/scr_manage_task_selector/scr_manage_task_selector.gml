@@ -2,11 +2,9 @@
 function scr_manage_task_selector() {
     if (exit_button.draw_shutter(400, 70, "Exit", 0.5, true)) {
         if (selection_data.purpose_code == "ship_captain" || selection_data.purpose_code == "ship_tech_suppliers") {
-            var _ship = fetch_ship(selection_data.ship);
             exit_adhoc_manage();
             scr_toggle_fleet_area();
-            fleet_temps.view_ship = selection_data.ship;
-            fleet_temps.view_ship_struct = _ship;
+            fleet_manage_handler.change_current_ship(selection_data.ship);
             exit;
         }
         if (selection_data.purpose_code == "artifact_equip") {
@@ -150,8 +148,7 @@ function task_selector_man_manage() {
                     _unit.captain = _ship.uid;
                     exit_adhoc_manage();
                     scr_toggle_fleet_area();
-                    fleet_temps.view_ship = selection_data.ship;
-                    fleet_temps.view_ship_struct = _ship;
+                    fleet_manage_handler.change_current_ship(selection_data.ship);
                     exit;
                 case "artifact_equip":
                     scr_toggle_lib();

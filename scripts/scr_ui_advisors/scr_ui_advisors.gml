@@ -11,7 +11,10 @@ function scr_ui_advisors() {
 
     // ** Fleet **
     if (menu == eMENU.FLEET) {
-        scr_fleet_advisor();
+        if (!is_struct(fleet_manage_handler)) {
+            fleet_manage_handler = new FleetManageHandler();
+        }
+        fleet_manage_handler.draw_fleet_advisor();
     } else if (menu == eMENU.LIBRARIUM) {
         // ** Librarium **
         scr_librarium();

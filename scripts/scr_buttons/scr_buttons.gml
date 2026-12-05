@@ -306,7 +306,7 @@ function ReactiveString(text_param, x1_param = 0, y1_param = 0, data = {}) const
         } else {
             draw_text_outline(x1, y1, text, c_black, colour);
         }
-        if (hit()) {
+        if (tooltip != "" && hit()) {
             tooltip_draw(tooltip);
         }
         pop_draw_return_values();
