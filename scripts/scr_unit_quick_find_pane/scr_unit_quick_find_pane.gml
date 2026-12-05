@@ -448,7 +448,7 @@ function UnitQuickFindPanel() constructor {
     static sequence_complete = 30;
 
     static hidden = function(){
-        return hide_sequence == sequence_complete
+        return hide_sequence == pane_hidden;
     }
 
     static pane_moving = function() {
