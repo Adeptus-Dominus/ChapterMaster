@@ -1,3 +1,9 @@
+/// @desc Scale that keeps combat markers a constant screen size at every camera zoom.
+/// @returns {Real}
+function ship_marker_scale() {
+    return obj_controller.scale_mod;
+}
+
 /// @param {Id.Instance.obj_p_ship} _ship
 function draw_ship_status_overlay(_ship, _hp_color, _shield_color) {
     if (!instance_exists(_ship)) {
@@ -23,12 +29,7 @@ function draw_ship_status_overlay(_ship, _hp_color, _shield_color) {
     var _display_value = _has_shields ? (_shields / _maxshields) : (_ship.hp / _maxhp);
     var _color = _has_shields ? _shield_color : _hp_color;
 
-    var _zoomed = false;
-    if (instance_exists(obj_controller)) {
-        _zoomed = obj_controller.zoomed != 0;
-    }
-
-    var _scale = _zoomed ? 2 : 1;
+    var _scale = ship_marker_scale();
     var _text = $"{floor(_display_value * 100)}%";
 
     draw_text_transformed_outline(_ship.x, _ship.y - _ship.sprite_height, _text, _scale, _scale, 0,, _color);
@@ -53,8 +54,8 @@ function draw_ship_heathshields() {
         return;
     }
 
-    var _zoom = obj_controller.zoomed ? 2 : 1;
+    var _marker_scale = ship_marker_scale();
     draw_set_color(c_white);
     draw_set_halign(fa_center);
-    draw_text_transformed(x, y - (sprite_height / 2), $"{floor((hp / maxhp) * 100)}%", _zoom, _zoom, 0);
+    draw_text_transformed(x, y - (sprite_height / 2), $"{floor((hp / maxhp) * 100)}%", _marker_scale, _marker_scale, 0);
 }

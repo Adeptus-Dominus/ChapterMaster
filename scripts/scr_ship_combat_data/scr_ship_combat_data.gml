@@ -324,7 +324,8 @@ function ShipShieldGenerator(_data) constructor {
         }
         draw_sprite_ext(shield_sprite, 0, ship.x, ship.y, x_scale, y_scale, ship.direction, c_white, 1);
         draw_set_color(c_white);
-        draw_text_transformed(ship.x, ship.y - ship.sprite_height, $"{(shields / maxshields) * 100}%", x_scale * obj_controller.scale_mod, y_scale * obj_controller.scale_mod, 0);
+        var _marker_scale = ship_marker_scale();
+        draw_text_transformed(ship.x, ship.y - ship.sprite_height, $"{(shields / maxshields) * 100}%", _marker_scale, _marker_scale, 0);
     };
 }
 

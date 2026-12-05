@@ -16,17 +16,22 @@ drag_selecting = false;
 
 view_x = obj_controller.x;
 view_y = obj_controller.y;
-obj_controller.x = 0;
-obj_controller.y = 240;
+view_camera_width = camera_get_view_width(view_camera[0]);
+view_camera_height = camera_get_view_height(view_camera[0]);
+obj_controller.x = room_width / 2;
+obj_controller.y = room_height / 2;
 obj_controller.combat = 1;
 start = 0;
 combat_end = 170;
 
-if (obj_controller.zoomed == 0) {
-    with (obj_controller) {
+with (obj_controller) {
+    if (zoomed == 1) {
         scr_zoom();
     }
 }
+view_set_visible(0, true);
+view_set_visible(1, false);
+fleet_combat_zoom_out();
 
 var _surface_h = surface_get_height(application_surface);
 speed_button = new SpriteButton({

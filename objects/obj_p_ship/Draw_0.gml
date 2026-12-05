@@ -46,10 +46,11 @@ if (name != "") {
     draw_set_halign(fa_center);
 
     if (boarders > 0) {
+        var _marker_scale = ship_marker_scale();
         // draw_sprite(spr_force_icon,0,x-16,y+12);
-        scr_image("ui/force", 1, x - 16 - 32, y + 12 - 32, 64, 64);
+        scr_image("ui/force", 1, x - 16 - (32 * _marker_scale), y + 12 - (32 * _marker_scale), 64 * _marker_scale, 64 * _marker_scale);
 
-        draw_text_outline(x - 16, y + 12, boarders,, c_white);
+        draw_text_transformed_outline(x - 16, y + 12, boarders, _marker_scale, _marker_scale, 0,, c_white);
     }
 
     draw_ship_heathshields();
