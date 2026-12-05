@@ -13,8 +13,8 @@ function ships_share_battle_line(_ship_a, _ship_b) {
         return false;
     }
 
-    var _range_a = max(_ship_a.ship_broadside_range_for("left"), _ship_a.ship_broadside_range_for("right"));
-    var _range_b = max(_ship_b.ship_broadside_range_for("left"), _ship_b.ship_broadside_range_for("right"));
+    var _range_a = max(_ship_a.broadside_range_for("left"), _ship_a.broadside_range_for("right"));
+    var _range_b = max(_ship_b.broadside_range_for("left"), _ship_b.broadside_range_for("right"));
     var _link_distance = clamp(min(_range_a, _range_b) * 0.85, 180, 1000);
 
     return point_distance(_ship_a.x, _ship_a.y, _ship_b.x, _ship_b.y) <= _link_distance;
@@ -128,8 +128,8 @@ function LineOfBattle(_ships) constructor {
         var _forward_dot = 0;
         for (var i = 0; i < _count; i++) {
             var _ship = sorted_ships[i];
-            var _left_range = _ship.ship_broadside_range_for("left");
-            var _right_range = _ship.ship_broadside_range_for("right");
+            var _left_range = _ship.broadside_range_for("left");
+            var _right_range = _ship.broadside_range_for("right");
             max_broadside_range = max(max_broadside_range, _left_range, _right_range);
             _forward_dot += (lengthdir_x(1, _ship.direction) * _normal_x) + (lengthdir_y(1, _ship.direction) * _normal_y);
         }
@@ -156,7 +156,7 @@ function LineOfBattle(_ships) constructor {
     static threat_at = function(_x, _y) {
         var _threat = 0;
         for (var i = 0; i < array_length(ships); i++) {
-            _threat += ships[i].ship_weapon_threat_at(_x, _y);
+            _threat += ships[i].guns_able_to_target_point(_x, _y);
         }
         return _threat;
     };

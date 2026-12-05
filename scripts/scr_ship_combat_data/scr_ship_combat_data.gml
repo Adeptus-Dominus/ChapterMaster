@@ -375,7 +375,7 @@ function setup_common_ship_combat() {
 
     /// @param {String} _side "left" or "right"
     /// @returns {Real}
-    ship_broadside_range_for = method(self, function(_side) {
+    broadside_range_for = method(self, function(_side) {
         var _range = 0;
         for (var i = 0; i < array_length(weapons); i++) {
             var _weapon = weapons[i];
@@ -394,7 +394,7 @@ function setup_common_ship_combat() {
     /// @param {Real} _x
     /// @param {Real} _y
     /// @returns {Real}
-    ship_weapon_threat_at = method(self, function(_x, _y) {
+    guns_able_to_target_point = method(self, function(_x, _y) {
         var _threat = 0;
         var _bearing = point_direction(x, y, _x, _y);
         var _distance = point_distance(x, y, _x, _y);
