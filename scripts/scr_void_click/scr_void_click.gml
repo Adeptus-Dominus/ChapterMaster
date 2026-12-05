@@ -20,24 +20,29 @@ function scr_void_click() {
         }
     }
 
+    if (obj_controller.location_viewer.is_entered) {
+        exit;
+    }
+    
     if (instance_exists(obj_fleet_select)) {
         if (obj_fleet_select.currently_entered) {
-            good = false;
+            return false;
         }
     } else if (instance_exists(obj_star_select)) {
         if (obj_controller.selecting_planet > 0) {
             var _shutters = obj_star_select.shutters;
             for (var i = 0; i < array_length(_shutters); i++) {
                 if (_shutters[i].hit()) {
-                    good = false;
-                    break;
+                    return false;
                 }
             }
         }
-    } else {
-        var _sec_handler = obj_ini.sector_handler;
-        if (_sec_handler.helpful_places_drawable()){
-            good = !_sec_handler.helpful_places.entered();
+    } 
+
+    var _sec_handler = obj_ini.sector_handler;
+    if (good && _sec_handler.helpful_places_drawable()){
+        if (_sec_handler.helpful_places.entered()){
+            return false;
         }
     }
 

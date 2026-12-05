@@ -170,7 +170,7 @@ if (!instance_exists(obj_saveload) && !instance_exists(obj_drop_select)) {
                         }
                     }
 
-                    obj_controller.cooldown = 8000;
+                    obj_controller.cooldown = 10;
 
                     // Start battle here
 
