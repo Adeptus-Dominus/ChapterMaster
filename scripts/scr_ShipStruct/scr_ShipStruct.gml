@@ -389,7 +389,7 @@ function ShipStruct(_class = "") constructor {
         ];
         if (scr_hit(_draw_coords)) {
             draw_set_colour(c_green);
-            var _re_equip = docked ? "\nClick to equip new weapon" : "\nDock ship to re-equip";
+            var _re_equip = is_string(docked) ? "\nClick to equip new weapon" : "\nDock ship to re-equip";
             tooltip_draw($"Emplacement direction: {pos.facing}\nEmplacement size: {pos.slot_size}{_re_equip}");
             obj_controller.weapon_slate.weapon = pos.weapon;
             obj_controller.weapon_slate.slot = pos;
