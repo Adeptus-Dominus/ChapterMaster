@@ -267,5 +267,5 @@ selection_window.inside_method = function() {
         }
     }
 
-    selection_window.currently_entered = scr_hit([xx, yy, xx + width, yy + selection_window.height]) || obj_ini.sector_handler.helpful_places.entered();
+    selection_window.currently_entered = scr_hit([xx, yy, xx + width, yy + selection_window.height], true) || obj_ini.sector_handler.helpful_places.hit();
 };

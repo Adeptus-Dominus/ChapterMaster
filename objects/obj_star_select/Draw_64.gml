@@ -34,7 +34,7 @@ try {
         obj_controller.selecting_planet = 0;
     }
     var click_accepted = (!obj_controller.menu) && (!obj_controller.zoomed) && (!instance_exists(obj_bomb_select)) && (!instance_exists(obj_drop_select));
-    if (click_accepted && (!debug || !debug_slate.entered())) {
+    if (click_accepted && (!debug || !debug_slate.hit())) {
         if (mouse_button_clicked(, 0)) {
             var mouse_consts = return_mouse_consts();
             var sta1 = instance_nearest(mouse_consts[0], mouse_consts[1], obj_star);
@@ -44,15 +44,15 @@ try {
                 if (scr_hit(27, 165, 300, 165 + 294)) {
                     closes = false;
                 } else if (obj_controller.selecting_planet > 0) {
-                    closes = !main_data_slate.entered();
+                    closes = !main_data_slate.hit();
                     if (closes) {
                         if (is_struct(garrison) || population) {
-                            closes = !garrison_data_slate.entered();
+                            closes = !garrison_data_slate.hit();
                         }
                     }
 
                     if (!is_string(feature)) {
-                        if (feature.main_slate.entered()) {
+                        if (feature.main_slate.hit()) {
                             closes = false;
                         }
                     }
