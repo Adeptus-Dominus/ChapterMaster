@@ -37,7 +37,9 @@ if (!instance_exists(obj_drop_select) && !instance_exists(obj_bomb_select)) {
     if (player_fleet.just_left) {
         var cancel_button = draw_unit_buttons([player_fleet.x + 20, player_fleet.y - 10], "X", [1, 1], c_red,, fnt_40k_30b, 1);
 
-        currently_entered = scr_hit(cancel_button));
+        if (!currently_entered){
+            currently_entered = scr_hit(cancel_button);
+        }
 
         if (point_and_click(cancel_button)) {
             with (player_fleet) {
