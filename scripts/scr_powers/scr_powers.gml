@@ -527,17 +527,17 @@ function player_select_powers() {
         }
 
         draw_set_halign(fa_left);
-        var _title_01 = "Psychic Discipline";
+        var _title_01 = localize("Psychic Discipline");
         draw_text_transformed(440, 660, _title_01, 0.6, 0.6, 0);
         if (scr_hit(440, 660, 440 + string_width(_title_01) * 0.6, 690)) {
             tooltip = _title_01;
-            tooltip2 = "The Psychic Discipline that your psykers will use by default.";
+            tooltip2 = localize("The Psychic Discipline that your psykers will use by default.");
         }
 
-        var _discipline_name = get_discipline_data(discipline, "name");
+        var _discipline_name = localize(get_discipline_data(discipline, "name"));
         draw_text_transformed(520, 697, _discipline_name, 0.5, 0.5, 0);
 
-        var _psy_info = get_discipline_data(discipline, "description");
+        var _psy_info = localize(get_discipline_data(discipline, "description"));
         draw_text_transformed(440, 729, _psy_info, 0.5, 0.5, 0);
 
         if (custom == eCHAPTER_TYPE.CUSTOM) {
