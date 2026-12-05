@@ -12,22 +12,22 @@ if ((menu == eMENU.RECRUITING) && (cooldown <= 0)) {
         if ((mouse_y >= yy + 355) && (mouse_y < yy + 373) && (recruiting < 1) && (gene_seed > 0) && (obj_ini.doomed == 0) && (penitent == 0)) {
             cooldown = 8000;
             recruiting += 1;
-            scr_income();
+            income_handler.recalculate_income();
         }
         if ((mouse_y >= yy + 395) && (mouse_y < yy + 413) && (training_apothecary < 6)) {
             cooldown = 8000;
             training_apothecary += 1;
-            scr_income();
+            income_handler.recalculate_income();
         }
         if ((mouse_y >= yy + 415) && (mouse_y < yy + 433) && (training_chaplain < 6) && (global.chapter_name != "Space Wolves") && (global.chapter_name != "Iron Hands")) {
             cooldown = 8000;
             training_chaplain += 1;
-            scr_income();
+            income_handler.recalculate_income();
         }
         if ((mouse_y >= yy + 435) && (mouse_y < yy + 452) && (training_psyker < 6) && (!scr_has_disadv("Psyker Intolerant"))) {
             cooldown = 8000;
             training_psyker += 1;
-            scr_income();
+            income_handler.recalculate_income();
         }
         if ((mouse_y >= yy + 455) && (mouse_y < yy + 473) && (training_techmarine < 6)) {
             cooldown = 8000;
@@ -38,11 +38,11 @@ if ((menu == eMENU.RECRUITING) && (cooldown <= 0)) {
                 }
                 if (_chapter_tech_count < ((disposition[3] / 2) + 5)) {
                     training_techmarine += 1;
-                    scr_income();
+                    income_handler.recalculate_income();
                 }
             } else {
                 training_techmarine += 1;
-                scr_income();
+                income_handler.recalculate_income();
             }
         }
     }
@@ -50,27 +50,27 @@ if ((menu == eMENU.RECRUITING) && (cooldown <= 0)) {
         if ((mouse_y >= yy + 355) && (mouse_y < yy + 373) && (recruiting > 0)) {
             cooldown = 8000;
             recruiting -= 1;
-            scr_income();
+            income_handler.recalculate_income();
         }
         if ((mouse_y >= yy + 395) && (mouse_y < yy + 413) && (training_apothecary > 0)) {
             cooldown = 8000;
             training_apothecary -= 1;
-            scr_income();
+            income_handler.recalculate_income();
         }
         if ((mouse_y >= yy + 415) && (mouse_y < yy + 433) && (training_chaplain > 0)) {
             cooldown = 8000;
             training_chaplain -= 1;
-            scr_income();
+            income_handler.recalculate_income();
         }
         if ((mouse_y >= yy + 435) && (mouse_y < yy + 452) && (training_psyker > 0)) {
             cooldown = 8000;
             training_psyker -= 1;
-            scr_income();
+            income_handler.recalculate_income();
         }
         if ((mouse_y >= yy + 455) && (mouse_y < yy + 473) && (training_techmarine > 0)) {
             cooldown = 8000;
             training_techmarine -= 1;
-            scr_income();
+            income_handler.recalculate_income();
         }
     }
     // Change trial type

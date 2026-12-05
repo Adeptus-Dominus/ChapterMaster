@@ -1,2 +1,2 @@
-script_execute(scr_income, 0, 0, 0, 0, 0);
+income_handler.recalculate_income();
 create_start_imperial_fleets();

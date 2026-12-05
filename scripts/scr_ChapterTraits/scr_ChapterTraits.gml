@@ -193,14 +193,14 @@ function ChapterTrait(trait) constructor {
                     }
 
                     if (_line != "") {
-                        _str += $"{_tag_name}:{_char}{_line}\n";
+                        _str += localize("{0}:{1}{2}\n", [localize(_tag_name), localize(_char), _line]);
                     }
                 }
             }
         }
 
         for (var i = 0; i < array_length(effects); i++) {
-            _str += effects[i] + "\n";
+            _str += localize(effects[i]) + "\n";
         }
 
         if (suspicion != 0) {
@@ -208,11 +208,11 @@ function ChapterTrait(trait) constructor {
         }
 
         if (array_length(character_spawn_increase)) {
-            _str += localize("Increases Character trait spawns : {0}\n", [character_spawn_increase]);
+            _str += localize("Increases Character trait spawns : {0}\n", [string_join_ext(", ", localize_array(character_spawn_increase))]);
         }
 
         if (array_length(character_spawn_decrease)) {
-            _str += localize("Decrease Character trait spawns : {0}\n", [character_spawn_decrease]);
+            _str += localize("Decrease Character trait spawns : {0}\n", [string_join_ext(", ", localize_array(character_spawn_decrease))]);
         }
 
         if (array_length(bans_roles)) {
@@ -222,7 +222,7 @@ function ChapterTrait(trait) constructor {
                 }
                 var _role_id = global.string_to_enum_roles_map[$ bans_roles[i]];
                 var _role = obj_creation.default_role_data[_role_id].role;
-                _str += localize("Restricts chapter use of : {0}\n", [_role]);
+                _str += localize("Restricts chapter use of : {0}\n", [localize(_role)]);
             }
         }
         return _str;

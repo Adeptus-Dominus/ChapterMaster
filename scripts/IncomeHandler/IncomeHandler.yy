@@ -1,12 +1,12 @@
 {
   "$GMScript":"v1",
-  "%Name":"scr_income",
+  "%Name":"IncomeHandler",
   "isCompatibility":false,
   "isDnD":false,
-  "name":"scr_income",
+  "name":"IncomeHandler",
   "parent":{
-    "name":"Turn",
-    "path":"folders/Scripts/Turn.yy",
+    "name":"Sector and World",
+    "path":"folders/Scripts/Sector and World.yy",
   },
   "resourceType":"GMScript",
   "resourceVersion":"2.0",
