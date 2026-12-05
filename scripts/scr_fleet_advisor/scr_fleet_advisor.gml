@@ -1,3 +1,53 @@
+/// @desc Manages one weapon emplacement on a managed ship.
+/// @param {Struct.ShipManageWrapper} _wrapper
+/// @param {String} _slot_type
+/// @param {Real} _slot_index
+function WeaponManager(_wrapper, _slot_type, _slot_index) constructor {
+    wrapper = _wrapper;
+    slot_type = _slot_type;
+    slot_index = _slot_index;
+    slot = wrapper.ship[$ _slot_type][_slot_index];
+    weapon = slot.weapon;
+    is_docked = wrapper.is_docked;
+
+    /// @returns {String}
+    static label = function() {
+        weapon = slot.weapon;
+        return weapon == false ? "Empty" : weapon.name;
+    };
+
+    /// @param {Array<Real>} _corner
+    static draw = function(_corner) {
+        weapon = slot.weapon;
+        var _coords = slot.ship_position;
+        var _box_size = slot.slot_size * 3;
+        var _draw_coords = [
+            _corner[0] + _coords[0] - _box_size,
+            _corner[1] + _coords[1] - _box_size,
+            _corner[0] + _coords[0] + _box_size,
+            _corner[1] + _coords[1] + _box_size,
+        ];
+        if (scr_hit(_draw_coords)) {
+            draw_set_colour(c_green);
+            var _re_equip = is_docked ? "\nClick to equip new weapon" : "\nDock ship to re-equip";
+            tooltip_draw($"Emplacement direction: {slot.facing}\nEmplacement size: {slot.slot_size}{_re_equip}");
+            var _handler = wrapper.handler;
+            _handler.weapon_slate.weapon = weapon;
+            _handler.weapon_slate.slot = slot;
+            if (is_docked && point_and_click(_draw_coords)) {
+                _handler.weapon_equip = true;
+                _handler.wep_change_slot = slot;
+                _handler.change_current_ship(wrapper.ship_id);
+                _handler.setup_weapon_selection_equip();
+            }
+        } else {
+            draw_set_colour(c_blue);
+        }
+        draw_rectangle_array(_draw_coords, true);
+        draw_set_colour(c_white);
+    };
+}
+
 /// @desc Holds the row data, view button and hit box for one ship in the fleet manager.
 /// @param {Struct.FleetManageHandler} _handler
 /// @param {Real} _ship_id
@@ -6,6 +56,8 @@ function ShipManageWrapper(_handler, _ship_id) constructor {
     ship_id = _ship_id;
     ship = fetch_ship(_ship_id);
     row_y = 0;
+    is_docked = is_string(ship.docked);
+    weapon_managers = [];
 
     row = {
         name: "",
@@ -29,16 +81,125 @@ function ShipManageWrapper(_handler, _ship_id) constructor {
         y2: 20,
     });
 
+    dock_button = new UnitButtonObject({
+        label: "Dock Ship",
+    });
+    dock_button.bind_method = method(self, dock_ship);
+
+    undock_button = new UnitButtonObject({
+        label: "Un-Dock Ship",
+    });
+    undock_button.bind_method = method(self, undock_ship);
+
+    build_weapon_managers();
     refresh();
 
     static refresh = function() {
         ship = fetch_ship(ship_id);
+        var _now_docked = is_string(ship.docked);
+        if (_now_docked != is_docked) {
+            is_docked = _now_docked;
+            build_weapon_managers();
+        }
         var _columns = handler.columns;
         row.name = string_truncate(ship.name, _columns.name.w - 6);
         row.class = ship.class;
         row.location = ship.location;
         row.hp = $"{round(ship.hp / max(1, ship.max_hp) * 100)}%";
         row.carrying = $"{ship.carrying}/{ship.capacity}";
+    };
+
+    static build_weapon_managers = function() {
+        weapon_managers = [];
+        var _slot_types = ["left_broad_positions", "forward_positions", "right_broad_positions"];
+        for (var t = 0; t < array_length(_slot_types); t++) {
+            var _slot_type = _slot_types[t];
+            var _slots = ship[$ _slot_type];
+            for (var i = 0; i < array_length(_slots); i++) {
+                array_push(weapon_managers, new WeaponManager(self, _slot_type, i));
+            }
+        }
+    };
+
+    static dock_ship = function() {
+        var _dock = ship.possible_dock;
+        if (_dock == false) {
+            return;
+        }
+
+        ship.docked = _dock.uid;
+        _dock.space_taken += ship.size;
+        ship.possible_dock = false;
+        for (var i = 0; i < array_length(obj_ini.ship_data); i++) {
+            var _other_ship = obj_ini.ship_data[i];
+            if (_other_ship.location == ship.location) {
+                _other_ship.dock_space();
+            }
+        }
+        is_docked = true;
+        build_weapon_managers();
+    };
+
+    static undock_ship = function() {
+        var _dock = ship.get_dock();
+        if (_dock == false) {
+            return;
+        }
+
+        _dock.space_taken -= ship.size;
+        ship.docked = false;
+        for (var i = 0; i < array_length(obj_ini.ship_data); i++) {
+            var _other_ship = obj_ini.ship_data[i];
+            if (_other_ship.location == ship.location) {
+                _other_ship.dock_space();
+            }
+        }
+        is_docked = false;
+        build_weapon_managers();
+    };
+
+    /// @param {Real} _x
+    /// @param {Real} _y
+    static draw_ui_manage = function(_x, _y) {
+        var _sprite = ship.sprite_index;
+        var _x_offset = sprite_get_xoffset(_sprite);
+        var _y_offset = sprite_get_yoffset(_sprite);
+        draw_sprite(_sprite, 0, _x + 280, _y + 210);
+        var _draw_corner = [_x + 280 - _x_offset, _y + 210 - _y_offset];
+
+        if (ship.possible_dock != false) {
+            dock_button.x1 = _x + 280 - (dock_button.w / 2);
+            dock_button.y1 = _y + 300;
+            dock_button.draw();
+        } else if (is_docked) {
+            if (ship.refittment_time == 0) {
+                undock_button.x1 = _x + 280 - (undock_button.w / 2);
+                undock_button.y1 = _y + 320;
+                undock_button.draw();
+            }
+            var _refit_string = (ship.refittment_time == 0) ? "The ship is ready to move from docking" : $"The ship requires {ship.refittment_time} to finish being outfitted for service";
+            draw_text(_x + 280, _y + 295, $"Ship currently docked at {ship.location} {_refit_string}");
+        }
+
+        draw_set_font(fnt_40k_30b);
+        draw_set_halign(fa_left);
+        var _h_scale = 0.6;
+        draw_text_transformed(_x + 30, _y + 350, "Left Batteries", _h_scale, _h_scale, 0);
+        draw_text_transformed(_x + 200, _y + 350, "Forward Batteries", _h_scale, _h_scale, 0);
+        draw_text_transformed(_x + 370, _y + 350, "Right Batteries", _h_scale, _h_scale, 0);
+        draw_set_font(fnt_40k_12);
+
+        for (var i = 0; i < array_length(weapon_managers); i++) {
+            var _manager = weapon_managers[i];
+            _manager.draw(_draw_corner);
+            var _label_x = _x + 35;
+            if (_manager.slot_type == "forward_positions") {
+                _label_x = _x + 235;
+            } else if (_manager.slot_type == "right_broad_positions") {
+                _label_x = _x + 435;
+            }
+            draw_text(_label_x, _y + 370 + (10 * _manager.slot_index), _manager.label());
+        }
     };
 
     static goto_fleet = function() {
@@ -465,7 +626,10 @@ static draw_ship_slate = function() {
         draw_set_font(fnt_40k_12);
         draw_set_font(fnt_40k_14);
 
-        _ship.draw_ui_manage(_xx, _yy);
+        var _wrapper = ship_wrappers[view_ship];
+        if (is_struct(_wrapper)) {
+            _wrapper.draw_ui_manage(_xx, _yy);
+        }
     }
 };
 
