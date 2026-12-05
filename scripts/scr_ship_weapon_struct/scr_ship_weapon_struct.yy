@@ -5,8 +5,8 @@
   "isDnD":false,
   "name":"scr_ship_weapon_struct",
   "parent":{
-    "name":"Scripts",
-    "path":"folders/Scripts.yy",
+    "name":"Ships",
+    "path":"folders/Scripts/Ships.yy",
   },
   "resourceType":"GMScript",
   "resourceVersion":"2.0",

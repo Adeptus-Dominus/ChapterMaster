@@ -5,8 +5,8 @@
   "isDnD":false,
   "name":"scr_ship_functions",
   "parent":{
-    "name":"fleet",
-    "path":"folders/Scripts/fleet.yy",
+    "name":"Ships",
+    "path":"folders/Scripts/Ships.yy",
   },
   "resourceType":"GMScript",
   "resourceVersion":"2.0",

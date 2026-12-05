@@ -53,9 +53,13 @@ function LineOfBattle(_ships) constructor {
     max_broadside_range = 0;
     rear_normal = 0;
 
+    last_refresh = 0;
+    refresh_count = 0;
+
     refresh();
 
     static refresh = function() {
+        last_refresh = refresh_count;
         var _valid = [];
         for (var i = 0; i < array_length(ships); i++) {
             var _ship = ships[i];
@@ -213,7 +217,9 @@ function LineOfBattle(_ships) constructor {
     /// @param {Id.Instance} _target
     /// @returns {Array<Real>|Bool}
     static flank_waypoint = function(_flanker, _target) {
-        refresh();
+        if (refresh_count - last_refresh > 20){
+            reresh();
+        }
         if (array_length(ships) < 2 || !instance_exists(_flanker) || !instance_exists(_target)) {
             return false;
         }
@@ -284,6 +290,12 @@ function LinesOfBattle(_ships = []) constructor {
     lines = [];
 
     build();
+
+    static refresh_counters = function(){
+        for (var i = 0; i < array_length(lines); i++) {
+            lines[i].refresh_count++;
+        }       
+    }
 
     static build = function() {
         lines = [];

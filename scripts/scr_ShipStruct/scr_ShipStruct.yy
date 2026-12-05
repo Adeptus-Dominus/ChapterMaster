@@ -5,8 +5,8 @@
   "isDnD":false,
   "name":"scr_ShipStruct",
   "parent":{
-    "name":"Scripts",
-    "path":"folders/Scripts.yy",
+    "name":"Ships",
+    "path":"folders/Scripts/Ships.yy",
   },
   "resourceType":"GMScript",
   "resourceVersion":"2.0",

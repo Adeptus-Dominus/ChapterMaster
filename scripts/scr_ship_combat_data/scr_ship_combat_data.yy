@@ -5,8 +5,8 @@
   "isDnD":false,
   "name":"scr_ship_combat_data",
   "parent":{
-    "name":"Scripts",
-    "path":"folders/Scripts.yy",
+    "name":"Fleet Combat",
+    "path":"folders/Scripts/Fleet Combat.yy",
   },
   "resourceType":"GMScript",
   "resourceVersion":"2.0",
