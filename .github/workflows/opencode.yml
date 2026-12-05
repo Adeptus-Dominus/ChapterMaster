@@ -198,14 +198,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           COMMAND: ${{ needs.route.outputs.command }}
+          AGENT: ${{ needs.route.outputs.agent }}
           NUMBER: ${{ needs.route.outputs.number }}
           IS_PR: ${{ needs.route.outputs.is_pr }}
           BRANCH: ${{ steps.workspace.outputs.branch }}
           LYRA_SLUG: ${{ vars.LYRA_SLUG }}
           REQUEST_TEXT: ${{ needs.route.outputs.request }}
         run: |
-          git show "${{ needs.route.outputs.trusted_sha }}:.github/scripts/oc.py" > "$RUNNER_TEMP/oc.py"
-          python3 "$RUNNER_TEMP/oc.py" context
+          git archive "${{ needs.route.outputs.trusted_sha }}" .github/scripts | tar -x -C "$RUNNER_TEMP"
+          python3 "$RUNNER_TEMP/.github/scripts/oc.py" context
 
       - name: Install OpenCode
         if: steps.context.outputs.skip != 'true'
@@ -340,8 +341,8 @@ jobs:
               cp "${{ runner.temp }}/artifact/$f" "/tmp/$f"
             fi
           done
-          git show "${{ needs.route.outputs.trusted_sha }}:.github/scripts/oc.py" > "$RUNNER_TEMP/oc.py"
-          python3 "$RUNNER_TEMP/oc.py" sync
+          git archive "${{ needs.route.outputs.trusted_sha }}" .github/scripts | tar -x -C "$RUNNER_TEMP"
+          python3 "$RUNNER_TEMP/.github/scripts/oc.py" sync
 
   cleanup:
     runs-on: ubuntu-latest
