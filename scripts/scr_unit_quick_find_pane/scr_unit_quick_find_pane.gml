@@ -8,6 +8,7 @@ enum eARRAYORDER {
 
 function UnitQuickFindPanel() constructor {
     main_panel = new DataSlate();
+    main_panel.belong_to_gui = true;
     garrison_log = {};
     ship_count = 0;
     tab_buttons = {
@@ -50,8 +51,8 @@ function UnitQuickFindPanel() constructor {
     });
     fleet_table.last_drawn_sequence = -1;
 
-    static entered = function(){
-        return main_panel.entered();
+    static hit = function(){
+        return main_panel.hit();
     }
 
     static has_troops = function(name) {

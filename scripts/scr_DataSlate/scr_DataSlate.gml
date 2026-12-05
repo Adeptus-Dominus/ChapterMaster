@@ -10,6 +10,7 @@ function DataSlate(data = {}) constructor {
     height = 0;
     percent_cut = 0;
     set_width = false;
+    belong_to_gui = true;
 
     draggable = false;
     cherub = false;
@@ -35,8 +36,8 @@ function DataSlate(data = {}) constructor {
 
     decoration_scale = 0;
 
-    static entered = function() {
-        var _hit = scr_hit(XX - 4, YY, XX + width, YY + height);
+    static hit = function() {
+        var _hit = scr_hit(XX - 4, YY, XX + width, YY + height, belong_to_gui);
         if (!_hit && cherub) {
             _hit = hit_cherub();
         }
@@ -231,7 +232,7 @@ function DataSlateMKTwo() constructor {
     XX = 0;
     YY = 0;
 
-    static entered = function() {
+    static hit = function() {
         return scr_hit(XX, YY, XX + width, YY + height);
     };
 

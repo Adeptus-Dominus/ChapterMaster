@@ -37,9 +37,7 @@ if (!instance_exists(obj_drop_select) && !instance_exists(obj_bomb_select)) {
     if (player_fleet.just_left) {
         var cancel_button = draw_unit_buttons([player_fleet.x + 20, player_fleet.y - 10], "X", [1, 1], c_red,, fnt_40k_30b, 1);
 
-        if (scr_hit(cancel_button)) {
-            currently_entered = true;
-        }
+        currently_entered = scr_hit(cancel_button));
 
         if (point_and_click(cancel_button)) {
             with (player_fleet) {
@@ -51,9 +49,8 @@ if (!instance_exists(obj_drop_select) && !instance_exists(obj_bomb_select)) {
     if (owner == eFACTION.PLAYER && player_fleet.action == "") {
         var xx = camera_get_view_x(view_camera[0]);
         var yy = camera_get_view_y(view_camera[0]);
-        var free = !currently_entered;
 
-        if (free == 1) {
+        if (!currently_entered) {
             var sys_dist = 9999, connected = 0;
 
             with (obj_star) {
