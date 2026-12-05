@@ -46,5 +46,6 @@ speed_down = 0.004;
 turn_bonus = 1;
 speed_bonus = 1;
 broadside_orbit_side = 0;
+broadside_orbit_speed = 0;
 
 alarm_set(0, 1);

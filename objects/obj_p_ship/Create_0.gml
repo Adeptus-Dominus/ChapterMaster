@@ -32,6 +32,7 @@ speed_down = 0.004;
 turn_bonus = 1;
 speed_bonus = 1;
 broadside_orbit_side = 0;
+broadside_orbit_speed = 0;
 
 turret_cool = 0;
 shield_size = 0;

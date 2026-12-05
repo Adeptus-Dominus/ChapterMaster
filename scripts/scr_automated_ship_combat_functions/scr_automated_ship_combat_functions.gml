@@ -49,6 +49,131 @@ function ship_combat_turn_towards(_target_x, _target_y) {
     direction = turn_towards_point(direction, x, y, _target_x, _target_y, ship_combat_turn_rate());
 }
 
+/// @desc Returns the shortest maximum range among the broadside guns able to fire on a side.
+/// @param {String} _side "left" or "right"
+/// @returns {Real} Range in pixels, or 0 when the ship has no broadside guns on that side.
+function ship_broadside_range(_side) {
+    var _range = infinity;
+    for (var i = 0; i < array_length(weapons); i++) {
+        var _weapon = weapons[i];
+        if (!is_struct(_weapon) || _weapon.melee || _weapon.bombard_value > 0) {
+            continue;
+        }
+        if (_weapon.facing != _side && _weapon.facing != "most") {
+            continue;
+        }
+        _range = min(_range, _weapon.range);
+    }
+    return (_range == infinity) ? 0 : _range;
+}
+
+/// @desc Finds the nearest hostile ship on the opposite side of the primary target.
+/// @param {Id.Instance} _primary
+/// @returns {Id.Instance} The secondary ship, or noone.
+function find_opposite_broadside_ship(_primary) {
+    var _types = [];
+    if (ai_type == "player" || ai_type == "allies") {
+        array_push(_types, obj_en_ship);
+    } else {
+        array_push(_types, obj_p_ship);
+        array_push(_types, obj_al_ship);
+    }
+
+    var _primary_bearing = point_direction(x, y, _primary.x, _primary.y);
+    var _ship_direction = direction;
+    var _best_ship = noone;
+    var _best_distance = infinity;
+
+    for (var i = 0; i < array_length(_types); i++) {
+        var _type = _types[i];
+        with (_type) {
+            if (id == _primary || hp <= 0 || x < -1000 || y < -1000) {
+                continue;
+            }
+            var _distance = point_distance(other.x, other.y, x, y);
+            if (_distance >= _best_distance) {
+                continue;
+            }
+            var _bearing = point_direction(other.x, other.y, x, y);
+            if (abs(angle_difference(_bearing, _ship_direction)) > 90) {
+                continue;
+            }
+            if (abs(angle_difference(_primary_bearing, _bearing)) < 120) {
+                continue;
+            }
+            _best_ship = id;
+            _best_distance = _distance;
+        }
+    }
+    return _best_ship;
+}
+
+/// @desc Builds a crossing waypoint between two ships so both broadsides can bear.
+/// @param {Id.Instance} _primary
+/// @param {Id.Instance} _secondary
+/// @param {Real} _left_range
+/// @param {Real} _right_range
+/// @returns {Array<Real>|Bool} Waypoint, or false when the gap cannot be crossed in range.
+function broadside_needle_waypoint(_primary, _secondary, _left_range, _right_range) {
+    var _gap_x = _secondary.x - _primary.x;
+    var _gap_y = _secondary.y - _primary.y;
+    var _gap_sq = sqr(_gap_x) + sqr(_gap_y);
+    if (_gap_sq <= 0) {
+        return false;
+    }
+
+    var _gap = sqrt(_gap_sq);
+    var _projection = ((x - _primary.x) * _gap_x + (y - _primary.y) * _gap_y) / _gap_sq;
+    if (_projection <= 0.05 || _projection >= 0.95) {
+        return false;
+    }
+
+    var _line_distance = abs((x - _primary.x) * _gap_y - (y - _primary.y) * _gap_x) / _gap;
+    var _start_x = _primary.x + _gap_x * _projection;
+    var _start_y = _primary.y + _gap_y * _projection;
+    var _crossing_angle;
+    if (_line_distance < 32) {
+        var _gap_angle = point_direction(_primary.x, _primary.y, _secondary.x, _secondary.y);
+        var _perp_right = _gap_angle + 90;
+        var _perp_left = _gap_angle - 90;
+        if (abs(angle_difference(direction, _perp_right)) <= abs(angle_difference(direction, _perp_left))) {
+            _crossing_angle = _perp_right;
+        } else {
+            _crossing_angle = _perp_left;
+        }
+    } else {
+        _crossing_angle = point_direction(x, y, _start_x, _start_y);
+    }
+
+    var _primary_bearing = point_direction(_start_x, _start_y, _primary.x, _primary.y);
+    var _primary_on_right = angle_difference(_primary_bearing, _crossing_angle) >= 0;
+    var _primary_range = _primary_on_right ? _right_range : _left_range;
+    var _secondary_range = _primary_on_right ? _left_range : _right_range;
+
+    var _t_min = max(0, 1 - (_secondary_range * 0.9) / _gap);
+    var _t_max = min(1, (_primary_range * 0.9) / _gap);
+    if (_t_min > _t_max) {
+        return false;
+    }
+
+    var _t = clamp(_projection, _t_min, _t_max);
+    var _needle_x = _primary.x + _gap_x * _t;
+    var _needle_y = _primary.y + _gap_y * _t;
+
+    if (_line_distance < 32) {
+        return [
+            x + lengthdir_x(240, _crossing_angle),
+            y + lengthdir_y(240, _crossing_angle),
+        ];
+    }
+
+    _crossing_angle = point_direction(x, y, _needle_x, _needle_y);
+    return [
+        _needle_x + lengthdir_x(240, _crossing_angle),
+        _needle_y + lengthdir_y(240, _crossing_angle),
+    ];
+}
+
 /// @desc Accelerates or decelerates towards a desired speed while respecting stopping distance.
 /// @param {Real} _desired_speed
 function combat_acceleration_control(_desired_speed = max_speed) {
@@ -89,7 +214,7 @@ function ship_combat_movement_update() {
     switch (action) {
         case "broadside":
             broadside_movement();
-            combat_acceleration_control(_cruise_speed * 0.55);
+            combat_acceleration_control(broadside_orbit_speed);
             break;
         case "flank":
             flank_behaviour();
@@ -175,22 +300,55 @@ function ideal_broadside() {
         return;
     }
 
-    // Orbit a point behind the target so the hull stays side-on while sweeping around its rear.
-    var _orbit_radius = max(160, o_dist + 64);
-    var _rear_angle = target.direction + 180;
     if (broadside_orbit_side == 0) {
-        var _relative_angle = angle_difference(point_direction(target.x, target.y, x, y), _rear_angle);
-        broadside_orbit_side = (_relative_angle >= 0) ? 1 : -1;
+        var _target_side = angle_difference(point_direction(x, y, target.x, target.y), direction);
+        broadside_orbit_side = (_target_side >= 0) ? 1 : -1;
     }
-    var _orbit_side = broadside_orbit_side;
 
-    var _center_x = target.x + lengthdir_x(_orbit_radius * 0.35, _rear_angle);
-    var _center_y = target.y + lengthdir_y(_orbit_radius * 0.35, _rear_angle);
-    var _angle_from_center = point_direction(_center_x, _center_y, x, y);
-    var _move_angle = _angle_from_center + (25 * _orbit_side);
+    var _primary_side = (broadside_orbit_side > 0) ? "right" : "left";
+    var _secondary_side = (broadside_orbit_side > 0) ? "left" : "right";
+    var _primary_range = ship_broadside_range(_primary_side);
+    var _secondary_range = ship_broadside_range(_secondary_side);
 
-    var _target_x = _center_x + lengthdir_x(_orbit_radius, _move_angle);
-    var _target_y = _center_y + lengthdir_y(_orbit_radius, _move_angle);
+    // If only one side is armed, put the target on that side.
+    if (_primary_range == 0 && _secondary_range > 0) {
+        broadside_orbit_side *= -1;
+        var _swap_side = _primary_side;
+        _primary_side = _secondary_side;
+        _secondary_side = _swap_side;
+        var _swap_range = _primary_range;
+        _primary_range = _secondary_range;
+        _secondary_range = _swap_range;
+    }
+
+    if (_primary_range > 0 && _secondary_range > 0) {
+        var _other_ship = find_opposite_broadside_ship(target);
+        if (_other_ship != noone) {
+            var _left_range = (_primary_side == "left") ? _primary_range : _secondary_range;
+            var _right_range = (_primary_side == "right") ? _primary_range : _secondary_range;
+            var _needle = broadside_needle_waypoint(target, _other_ship, _left_range, _right_range);
+            if (_needle != false) {
+                draw_targets = _needle;
+                target_distance = point_distance(x, y, _needle[0], _needle[1]);
+                closing_distance = 0;
+                broadside_orbit_speed = ship_combat_cruise_speed() * 0.55;
+                ship_combat_turn_towards(_needle[0], _needle[1]);
+                return;
+            }
+        }
+    }
+
+    // Orbit the target at the shortest broadside range so every gun on the engaged side can bear.
+    var _orbit_radius = max(160, _primary_range * 0.9);
+    var _angle_from_target = point_direction(target.x, target.y, x, y);
+    var _move_angle = _angle_from_target + (25 * broadside_orbit_side);
+
+    var _target_x = target.x + lengthdir_x(_orbit_radius, _move_angle);
+    var _target_y = target.y + lengthdir_y(_orbit_radius, _move_angle);
+
+    // Keep the closing rate inside the ship's turn radius for the current orbit.
+    var _turn_limited_speed = (ship_combat_turn_rate() * pi / 180) * point_distance(x, y, target.x, target.y);
+    broadside_orbit_speed = min(ship_combat_cruise_speed() * 0.55, _turn_limited_speed);
 
     draw_targets = [_target_x, _target_y];
     target_distance = point_distance(x, y, _target_x, _target_y) - max(sprite_get_width(sprite_index), sprite_get_height(sprite_index));
