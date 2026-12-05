@@ -22,7 +22,7 @@ function scr_void_click() {
 
     var _viewer = obj_controller.location_viewer;
     if (_viewer.hidden() && _viewer.entered()) {
-        exit;
+        return false;
     }
     
     if (instance_exists(obj_fleet_select)) {
