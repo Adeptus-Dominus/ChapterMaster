@@ -218,7 +218,7 @@ function LineOfBattle(_ships) constructor {
     /// @returns {Array<Real>|Bool}
     static flank_waypoint = function(_flanker, _target) {
         if (refresh_count - last_refresh > 20){
-            reresh();
+            refresh();
         }
         if (array_length(ships) < 2 || !instance_exists(_flanker) || !instance_exists(_target)) {
             return false;
