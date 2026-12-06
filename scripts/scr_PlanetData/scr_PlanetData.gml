@@ -147,17 +147,16 @@ function PlanetData(_planet, _system) constructor {
         var _planet_data = obj_ini.sector_handler.planet_data;
         var _type_data = {};
         if (!struct_exists(_planet_data, planet_type)) {
-            _type_data =  _planet_data[$ "Temperate"];
+            _type_data = _planet_data[$ "Temperate"];
         } else {
             _type_data = _planet_data[$ planet_type];
         }
-        if (_value == ""){
+        if (_value == "") {
             return _type_data;
         } else {
             return _type_data[$ _value];
         }
-        
-    }
+    };
 
     static total_corruption = function() {
         return secret_corruption + corruption;
@@ -899,13 +898,13 @@ function PlanetData(_planet, _system) constructor {
 
     static add_feature = function(_feature_type, _data = {}) {
         var _new_feature = undefined;
-        switch (_feature_type){
+        switch (_feature_type) {
             case eP_FEATURES.MONASTERY:
                 _new_feature = new FortressMonastery(_feature_type, _data);
                 break;
             default:
                 _new_feature = new PlanetFeature(_feature_type, _data);
-            break;
+                break;
         }
         _new_feature.planet = planet;
         _new_feature.system = system.name;
