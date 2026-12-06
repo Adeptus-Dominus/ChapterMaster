@@ -70,23 +70,7 @@ function PlanetData(_planet, _system) constructor {
         guardsmen = system.p_guardsmen[planet];
         pdf = system.p_pdf[planet];
 
-        try {
-            planet_forces[eFACTION.PLAYER] = player_forces;
-
-            planet_forces[eFACTION.IMPERIUM] = guardsmen;
-
-            planet_forces[eFACTION.ECCLESIARCHY] = system.p_sisters[planet];
-            planet_forces[eFACTION.ELDAR] = system.p_eldar[planet];
-            planet_forces[eFACTION.ORK] = system.p_orks[planet];
-            planet_forces[eFACTION.TAU] = system.p_tau[planet];
-            planet_forces[eFACTION.TYRANIDS] = system.p_tyranids[planet];
-            planet_forces[eFACTION.CHAOS] = system.p_chaos[planet] + system.p_demons[planet];
-            planet_forces[eFACTION.HERETICS] = system.p_traitors[planet];
-
-            planet_forces[eFACTION.NECRONS] = system.p_necrons[planet];
-        } catch (_exception) {
-            ERROR_HANDLER.handle_exception(_exception);
-        }
+        update_planet_forces();
 
         fortification_level = system.p_fortified[planet];
 
@@ -368,22 +352,27 @@ function PlanetData(_planet, _system) constructor {
     // v how much of a problem they are from 1-5
     planet_forces = array_create(eFACTION._COUNT, 0);
 
-    try {
-        planet_forces[eFACTION.PLAYER] = player_forces;
+    static update_planet_forces(){
+        try {
+            planet_forces[eFACTION.PLAYER] = player_forces;
 
-        planet_forces[eFACTION.IMPERIUM] = guardsmen;
+            planet_forces[eFACTION.IMPERIUM] = guardsmen;
 
-        planet_forces[eFACTION.ECCLESIARCHY] = system.p_sisters[planet];
-        planet_forces[eFACTION.ELDAR] = system.p_eldar[planet];
-        planet_forces[eFACTION.ORK] = system.p_orks[planet];
-        planet_forces[eFACTION.TAU] = system.p_tau[planet];
-        planet_forces[eFACTION.TYRANIDS] = system.p_tyranids[planet];
-        planet_forces[eFACTION.CHAOS] = system.p_chaos[planet] + system.p_demons[planet];
-        planet_forces[eFACTION.HERETICS] = system.p_traitors[planet];
+            planet_forces[eFACTION.ECCLESIARCHY] = system.p_sisters[planet];
+            planet_forces[eFACTION.ELDAR] = system.p_eldar[planet];
+            planet_forces[eFACTION.ORK] = system.p_orks[planet];
+            planet_forces[eFACTION.TAU] = system.p_tau[planet];
+            planet_forces[eFACTION.TYRANIDS] = system.p_tyranids[planet];
+            planet_forces[eFACTION.CHAOS] = system.p_chaos[planet] + system.p_demons[planet];
+            planet_forces[eFACTION.HERETICS] = system.p_traitors[planet];
 
-        planet_forces[eFACTION.NECRONS] = system.p_necrons[planet];
-    } catch (_exception) {
-        ERROR_HANDLER.handle_exception(_exception);
+            planet_forces[eFACTION.NECRONS] = system.p_necrons[planet];
+        } catch (_exception) {
+            ERROR_HANDLER.handle_exception(_exception);
+        }
+        if (current_owner == eFACTION.IMPERIUM){
+            planet_forces[eFACTION.IMPERIUM] += pdf;
+        }
     }
 
     static add_forces = function(faction, val) {
@@ -423,6 +412,19 @@ function PlanetData(_planet, _system) constructor {
 
         return _new_val;
     };
+
+    static largest_force = function(_factions) {
+        var _largest_value = 0;
+        var _faction = eFACTION.NONE;
+        for (var i = 0; i < array_length(_factions); i++){
+            var _faction = _factions[i];
+            if (planet_forces[_faction] > _largest_value){
+                _faction = _faction;
+                _largest_value = planet_forces[_faction];
+            }
+        }
+        return {faction : _faction, value: _largest_value};
+    }
 
     static assasinate_governor = function(assaination_type, discovery_modifier) {
         var _discovery_threshold = roll_dice(1, 100);

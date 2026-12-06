@@ -895,7 +895,8 @@
         "constitution": 15,
         "display_name": "Very Hard To Kill",
         "flavour_text": "Possess toughness and luck unsurpassed by most",
-        "luck": 2
+        "luck": 2,
+        "effect" : "Less likely to die from injuries bringinng health below 0"
     },
     "warp_tainted": {
         "display_name": "Warp Tainted",
