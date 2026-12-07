@@ -349,8 +349,6 @@ function PlanetData(_planet, _system) constructor {
     defence_silos = system.p_silo[planet];
     ground_defences = system.p_defenses[planet];
     upgrades = system.p_upgrades[planet];
-    // v how much of a problem they are from 1-5
-    planet_forces = array_create(eFACTION._COUNT, 0);
 
     static update_planet_forces(){
         try {

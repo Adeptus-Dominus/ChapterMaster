@@ -8,7 +8,7 @@ function PlanetCombatTurnEndMatrix(_p_data) constructor {
                 faction : eFACTION.PLAYER,
                 conditions : {
                     player_war : true,
-                    planet_owned : true,
+                    attacker_owns_planet : true,
                 },
             },
             eFACTION.CHAOS,
@@ -85,7 +85,7 @@ function PlanetCombatTurnEndMatrix(_p_data) constructor {
                 faction : eFACTION.PLAYER,
                 conditions : {
                     player_war : true,
-                    planet_owned : false,
+                    attacker_owns_planet : false,
                 },
             },
             eFACTION.ECCLESIARCHY,
@@ -148,26 +148,36 @@ function PlanetCombatTurnEndMatrix(_p_data) constructor {
     _target_matrix[eFACTION.TYRANIDS] = tyranid_targeting;
     _target_matrix[eFACTION.NECRONS] = necron_targeting;
 
-    static pdf_attack_calc = function(_matrix) {
+    static pdf_attack_calc = function(_attacker, _matrix) {
         if (planet_data.pdf <= 0) {
             return eFACTION.NONE;
         }
-        if (array_contains(_matrix.when, planet_data.current_owner)) {
-            return eCOMBAT_TARGET.PDF;
+        if (!array_contains(_matrix.when, planet_data.current_owner)) {
+            return eFACTION.NONE;
         }
-        return eFACTION.NONE;
+        if (planet_data.current_owner == eFACTION.PLAYER && obj_controller.faction_status[_attacker] != "War") {
+            return eFACTION.NONE;
+        }
+        return eCOMBAT_TARGET.PDF;
     };
 
-    static validate_conditions = function(_faction, _conditions) {
+    static validate_conditions = function(_attacker, _target, _conditions) {
         if (struct_exists(_conditions, "player_war")) {
-            var _at_war = obj_controller.faction_status[_faction] == "War";
+            var _at_war = obj_controller.faction_status[_attacker] == "War";
             if (_at_war != _conditions.player_war) {
                 return false;
             }
         }
         if (struct_exists(_conditions, "planet_owned")) {
-            var _owns_planet = planet_data.current_owner == _faction;
-            if (_owns_planet != _conditions.planet_owned) {
+            var _target_owns_planet = planet_data.current_owner == _target;
+            if (_target_owns_planet != _conditions.planet_owned) {
+                return false;
+            }
+        }
+        // Separate from planet_owned so a condition can ask about the attacker's ownership.
+        if (struct_exists(_conditions, "attacker_owns_planet")) {
+            var _attacker_owns_planet = planet_data.current_owner == _attacker;
+            if (_attacker_owns_planet != _conditions.attacker_owns_planet) {
                 return false;
             }
         }
@@ -212,7 +222,7 @@ function PlanetCombatTurnEndMatrix(_p_data) constructor {
                 }
 
                 if (_target != eFACTION.NONE && struct_exists(_targ, "conditions")) {
-                    if (!validate_conditions(_faction, _targ.conditions)) {
+                    if (!validate_conditions(_faction, _target, _targ.conditions)) {
                         _target = eFACTION.NONE;
                     }
                 }
@@ -225,7 +235,7 @@ function PlanetCombatTurnEndMatrix(_p_data) constructor {
             }
 
             if (_pdf_targeting && _targ == _targeting_matrix.attack_pdf.after) {
-                var _pdf_target = pdf_attack_calc(_targeting_matrix.attack_pdf);
+                var _pdf_target = pdf_attack_calc(_faction, _targeting_matrix.attack_pdf);
                 if (_pdf_target != eFACTION.NONE) {
                     _target = _pdf_target;
                 }
@@ -376,6 +386,10 @@ function planet_end_turn_combat() {
 
         if (chaos_attack == eFACTION.IMPERIUM) {
             chaos_attack = default_imperium_attack;
+        }
+
+        if (tyranids_attack == eFACTION.IMPERIUM) {
+            tyranids_attack = default_imperium_attack;
         }
 
         if (necrons_attack == eFACTION.IMPERIUM) {
@@ -781,13 +795,13 @@ function planet_end_turn_combat() {
                             if (system.visited == 1) {
                                 //visited variable check whether the star has been visisted or not 1 for true 0 for false
                                 if (planet_type == "Forge") {
-                                    add_disposition(5); // 10 Disposition decrease for the planet govrnor if it's overrun by orks
+                                    set_player_disposition(player_disposition - 5); // Disposition penalty for the governor when Orks overrun the planet
                                     obj_controller.disposition[eFACTION.MECHANICUS] -= 5;
                                 } else if (has_feature(eP_FEATURES.SORORITAS_CATHEDRAL) || (planet_type == "Shrine")) {
-                                    add_disposition(10); // diso[planet] is the disposition of the planet. where planet refer to the planet that is currently running the code.
+                                    set_player_disposition(player_disposition - 10);
                                     obj_controller.disposition[eFACTION.ECCLESIARCHY] -= 3;
                                 } else {
-                                    add_disposition(5);
+                                    set_player_disposition(player_disposition - 5);
                                 }
                             }
                         } // diso[planet] is the disposition of the planet. where planet refer to the planet that is currently running the code.
@@ -985,13 +999,6 @@ function planet_end_turn_combat() {
                 if ((rand1 > rand2) && (traitors_score != 7)) {
                     after_combat_traitor -= 1;
                 }
-            } else if (tyranids_attack == eFACTION.IMPERIUM) {
-                if (pdf > 0) {
-                    tyranids_attack = eCOMBAT_TARGET.PDF;
-                }
-                if (guardsmen > 0) {
-                    tyranids_attack = eCOMBAT_TARGET.GUARD;
-                }
             } else if (tyranids_attack == eCOMBAT_TARGET.GUARD) {
                 rand1 = (choose(1, 2, 3, 4, 5, 6, 7) * tyranids_score) * choose(1, 1.25);
                 rand2 = (choose(1, 2, 3, 4, 5) * guard_score) * choose(1, 1.25);
@@ -1076,13 +1083,6 @@ function planet_end_turn_combat() {
                 if ((rand1 > rand2) && (traitors_score != 7)) {
                     after_combat_traitor -= 1;
                 }
-            } else if (necrons_attack == eFACTION.IMPERIUM) {
-                if (pdf > 0) {
-                    necrons_attack = eCOMBAT_TARGET.PDF;
-                }
-                if (guardsmen > 0) {
-                    necrons_attack = eCOMBAT_TARGET.GUARD;
-                }
             } else if (necrons_attack == eCOMBAT_TARGET.GUARD) {
                 rand2 = (choose(1, 2, 3, 4, 5) * guard_score) * choose(1, 1.25);
                 if (rand1 > rand2) {
@@ -1128,19 +1128,19 @@ function planet_end_turn_combat() {
                         if (system.visited == 1) {
                             if (planet_type == "Forge") {
                                 //visited variable check whether the star has been visisted or not 1 for true 0 for false
-                                add_disposition(10); // 10 Disposition decrease for the planet govrnor if it's overrun by necrons
+                                set_player_disposition(player_disposition - 10); // Disposition penalty for the governor when Necrons overrun the planet
                                 obj_controller.disposition[eFACTION.MECHANICUS] -= 10;
                             } else if (has_feature(eP_FEATURES.SORORITAS_CATHEDRAL) || (planet_type == "Shrine")) {
-                                add_disposition(10); // 10 Disposition decrease for the planet govrnor if it's overrun by necrons
+                                set_player_disposition(player_disposition - 10);
                                 obj_controller.disposition[eFACTION.ECCLESIARCHY] -= 5;
                             } else {
-                                add_disposition(10);
+                                set_player_disposition(player_disposition - 10);
                             }
                         }
                     }
 
                     if (_system_overrun && planet_forces[eFACTION.TYRANIDS] < 5 && planet_forces[eFACTION.ORK] == 0 && planet_forces[eFACTION.HERETICS] == 0) {
-                        scr_popup("System Lost", $"The {name()} system has been ovewhelmed by Necrons!", "necron_army", "");
+                        scr_popup("System Lost", $"The {system.name} system has been ovewhelmed by Necrons!", "necron_army", "");
                         scr_event_log("red", $"System {system.name} has been overwhelmed by Necrons.", system.name);
                     }
                 }

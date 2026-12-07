@@ -863,8 +863,8 @@ function TTRPG_stats(faction, comp, mar, class = "marine", other_spawn_data = {}
                 _death_threshold += 10;
             }
         }
-        var _chance = roll_dice_unit(sellf, 1, 50, "low");
-        if (_death_random > _death_threshold) {
+        var _chance = roll_dice_unit(self, 1, _death_random, "high");
+        if (_chance > _death_threshold) {
             _dies = true;
         }
         return _dies;
