@@ -1278,8 +1278,8 @@ function add_ui_title(title_param) {
     if (is_string(title_param) && title_param != "") {
         title = new ReactiveString(localize_button_text(title_param), x1, y1);
     } else if (is_struct(title_param)) {
-        // entire title_param struct becomes the ReactiveString's data packet;
-        // text_param is left as "" since the struct's own "text" value will set it via update()/move_data_to_current_scope
+        // clone the data packet, localize its text/tooltip, then let
+        // ReactiveString pick up the remaining fields via update()
         var _title_data = variable_clone(title_param);
         _title_data[$ LANG_ENTRY_TEXT] = localize_button_text(title_param);
         if (struct_exists(_title_data, "tooltip")) {
