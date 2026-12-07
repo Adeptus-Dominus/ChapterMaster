@@ -148,7 +148,7 @@ function ColourPicker(xx, yy, max_width = 400) constructor {
         var _tex_height = surface_get_height(textures_surface);
         draw_surface_part(textures_surface, _texture_offset[0], _texture_offset[1], min(max_width, surface_get_width(textures_surface)), _tex_height, x, y);
         if (scr_hit(x, y, x + max_width, y + _tex_height)) {
-            tooltip_draw("scroll with arrow keys");
+            tooltip_draw(localize("scroll with arrow keys"));
         }
         for (var i = 0; i < array_length(texture_coords); i++) {
             var _tex_coord = texture_coords[i];
@@ -196,7 +196,7 @@ function ColourPicker(xx, yy, max_width = 400) constructor {
 
                 var _visible_height = palette_container.get_view_height();
                 if (palette_container.is_scrollable() && scr_hit(x, y, x + max_width, y + _visible_height)) {
-                    tooltip_draw("scroll with mouse wheel");
+                    tooltip_draw(localize("scroll with mouse wheel"));
                 }
 
                 _buttons_y = y + _visible_height;
@@ -229,7 +229,7 @@ function ColourPicker(xx, yy, max_width = 400) constructor {
 
         draw_set_halign(fa_center);
         draw_set_font(fnt_40k_14b);
-        if (point_and_click(draw_unit_buttons([x + max_width - string_width("close") - 15, _buttons_y], "close"))) {
+        if (point_and_click(draw_unit_buttons([x + max_width - string_width("close") - 15, _buttons_y], localize("close")))) {
             destroy();
             return "destroy";
         }
@@ -247,7 +247,7 @@ function ColourPicker(xx, yy, max_width = 400) constructor {
         }
 
         if (!markings && !disable_textures) {
-            var tex_coords = draw_unit_buttons([x + max_width / 2, _buttons_y], "Texture");
+            var tex_coords = draw_unit_buttons([x + max_width / 2, _buttons_y], localize("Texture"));
             markings_options.y1 = tex_coords[3];
             if (point_and_click(tex_coords)) {
                 choose_textures = !choose_textures;
