@@ -2,16 +2,19 @@
 
 ## Executive summary
 
-The data-driven targeting system is not currently a behavioural equivalent of the old hardcoded system. The target orders are substantially different, several old predicates are missing, and some new targets have no matching combat-resolution branch. The largest regressions are:
+The targeting matrices have been updated with the requested priorities. The data system now supports an `owner` selector and a shared "player hides behind friendly PDF" rule. The remaining differences from the old hardcoded system are mostly deliberate priority changes, plus a few unresolved resolution gaps.
 
-1. Tau no longer attacks at all when it owns the planet. The old code had a separate owner branch; the ported caller still skips Tau when `current_owner == eFACTION.TAU`, and the new matrix has no owner-aware replacement.
-2. Heretics and Chaos no longer consider Orks. Their new first target is the player, followed by the largest of Ecclesiarchy/Eldar/Tau/Imperium, then Tyranids. The old system compared Ork, Tau, Guard, PDF and Sisters strength directly and only fell back to the player. Note that the old Ork target string was `"orks"` while combat resolution compared `"ork"`, so old Heretic/Chaos attacks on Orks were dead ends anyway.
-3. Orks changed from a mostly random target picker to a deterministic priority list that puts Imperium first and the player second.
-4. Tyranids and Necrons now include the player in the random pool. The old system used the player only as a fallback after the random pick missed. Their Imperium default logic is also gone.
-5. Several new targets cannot be resolved. Eldar, Mechanicus, and (for some attackers) Tyranids are returned by the matrices, but the combat resolution has no branch for them. The attacker effectively wastes its action.
-6. PDF is not a first-class target in the data model. Only Sisters have an `attack_pdf` rule, and the rule does not reproduce the old player-owned-PDF war check.
+The current notable behaviour:
 
-Recommendation: do not accept the current target priorities as a low-risk replacement. Keep the data-driven design, but extend the schema with owner predicates, weighted/random ordering, strength comparisons, and a distinct PDF target before deleting the old logic. The guard and PDF attack matrices are still hardcoded in `PlanetData` and were only enum-converted, not migrated.
+1. Sisters target Chaos before Tyranids, and only target the player when Sisters own the planet. Friendly PDF still takes the hit instead of the player.
+2. Orks pick randomly from every non-player faction and use the player only as the final fallback. Friendly PDF takes the hit instead of the player.
+3. Heretics put Imperium first outside the largest set, include Orks in the largest set, and put the player last. Chaos keeps the player first and ignores PDF cover.
+4. Tau no longer has the `current_owner != eFACTION.TAU` gate. The old Guard-score check is represented by the `IMPERIUM` presence entry, with PDF only contributing to Imperium forces when Imperium owns the planet.
+5. Tyranids now act from force level 3 instead of 4.
+6. `{ select: "owner" }` can now be placed anywhere in a `target_order` and resolves to the current planet owner when that faction has forces.
+
+Remaining gaps are listed later. The most important are targets with no combat-resolution branch (Eldar, Mechanicus, and Tyranids for some attackers), the Tyranid Imperium branch that converts to Guard/PDF after the attack chain has already selected the branch, and the fact that Tau still does not target the player on a Tau-owned planet because its player condition requires `planet_owned: false`.
+
 
 ## Scope and method
 
@@ -61,7 +64,7 @@ Both blocks were identical apart from the attack variable. The effective priorit
 5. Player if the player had forces.
 6. No target.
 
-Their `"imp"` target was later mapped to Guard or PDF by `default_imperium_attack`. They did not target Tyranids, Eldar, Necrons or each other. When they did select Orks, they assigned `"orks"`, but combat resolution compared `"ork"`, so the attack never resolved. The new matrix drops Orks entirely, so the old dead end simply disappears rather than being fixed in place.
+Their `"imp"` target was later mapped to Guard or PDF by `default_imperium_attack`. They did not target Tyranids, Eldar, Necrons or each other. When they did select Orks, they assigned `"orks"`, but combat resolution compared `"ork"`, so the attack never resolved. The new matrix includes Orks in the largest set and the enum fix means those attacks now resolve.
 
 ### Tau
 
@@ -106,7 +109,7 @@ Tau did not target Tyranids, Necrons or Eldar in either branch.
   - 5: Chaos if present
   - 6: Sisters if present
 - Player only as a fallback when nothing was selected.
-- The Ork branch assigned the string `"orks"`, but combat resolution compared `"ork"`, so the old Tyranid attack on Orks never resolved. The enum migration fixes this accidentally.
+- The Ork branch assigned the string `"orks"`, but combat resolution compared `"ork"`, so the old Tyranid attack on Orks never resolved. The enum migration fixes this.
 
 ### Necrons
 
@@ -125,16 +128,20 @@ The matrix is a static array indexed by `eFACTION`, populated in the `PlanetComb
 
 - a bare `eFACTION.*` value;
 - `{ faction: eFACTION.*, conditions: { ... } }`;
-- `{ select: "largest" | "random", set: [eFACTION.*, ...] }`.
+- `{ select: "largest" | "random" | "owner", set: [eFACTION.*, ...] }`.
 
 Supported conditions:
 
-- `player_war`: compares `obj_controller.faction_status[current_faction]` with `"War"`.
-- `planet_owned`: compares `planet_data.current_owner` with `current_faction`.
+- `player_war`: compares `obj_controller.faction_status[_faction]` with `"War"` for the attacking faction.
+- `planet_owned`: compares `planet_data.current_owner` with the attacking faction.
+
+`select: "owner"` resolves to `planet_data.current_owner` when that owner has forces. It can be placed anywhere in a `target_order`, for example before a largest-force selector or after a random selector.
 
 Sisters also have a special `attack_pdf` rule: after a specified order entry, if the planet owner is in the `when` list, the target becomes `eCOMBAT_TARGET.PDF`. Guard and PDF are represented by a separate enum, `eCOMBAT_TARGET`, with negative values so they cannot be confused with faction IDs.
 
 Bare factions and conditional factions must have `planet_forces[faction] > 0`. `largest` returns the faction with the highest current `planet_forces` value. `random` shuffles the candidate set and returns the first candidate with forces.
+
+After the ordered selection completes, a player target is replaced with `eCOMBAT_TARGET.PDF` when the player has a friendly PDF, as reported by `pdf_will_support_player()`. Chaos is exempt and always keeps the player target. This cover rule applies to every attacker, including targets produced by `owner`, `random` and the final player fallback.
 
 ## Faction-by-faction comparison
 
@@ -146,18 +153,20 @@ Old priority:
 
 New priority:
 
-`Player (if at war and Sisters do not own the planet) > Tyranids > Chaos > Heretics > Necrons > PDF > Orks > Tau`
+`Player (if at war and Sisters own the planet, no friendly PDF) > Chaos > Tyranids > Heretics > Necrons > PDF > Orks > Tau`
 
 Differences:
 
-- Tyranids were added above Chaos. Old Sisters never targeted Tyranids.
-- PDF moved below Necrons. Old PDF outranked Necrons, Orks and Tau.
-- The player condition now also requires that Sisters do not own the planet. Old Sisters targeted the player whenever the player was present and Ecclesiarchy was at war.
-- PDF no longer has the player-owned war check. The new rule triggers for a player-owned planet even when Ecclesiarchy is not at war.
-- The player entry now has an explicit force-presence check. This is correct but is a behaviour change from the broken data version, not from the old system.
+- Chaos is now above Tyranids. The old order had Chaos above Heretics and no Tyranid target at all.
+- The player condition is inverted: Sisters now target the player only when Sisters own the planet. Old Sisters targeted the player whenever the player was present and Ecclesiarchy was at war.
+- A friendly PDF now takes the player's place. The player is targeted only if `pdf_will_support_player()` is false.
+- Tyranids remain a target and now sit below Chaos. Old Sisters never targeted Tyranids.
+- PDF still sits below Necrons. Old PDF outranked Necrons, Orks and Tau.
+- PDF no longer has the player-owned war check. The rule triggers for a player-owned or Tau-owned planet when the PDF exists.
+- The player entry still has an explicit force-presence check.
 - Sisters still gain no Eldar target. This matches the old behaviour.
 
-Impact: moderate. Sisters will now spend their action on Tyranids instead of Chaos or PDF in some systems, and can lose the player target when they own the planet.
+Impact: moderate. The player is now safer from Sisters unless Sisters own the planet or the PDF cannot support the player. Sisters will still choose Chaos before Tyranids.
 
 ### Orks
 
@@ -167,19 +176,21 @@ Old:
 - Random choice among Tau, Heretics, Chaos and Sisters.
 - Player fallback.
 
-New deterministic order:
+New order:
 
-`Imperium > Player > Ecclesiarchy > Chaos > Heretics > Eldar > Tau`
+`random(Imperium, Ecclesiarchy, Chaos, Heretics, Eldar, Tau) > Player (no friendly PDF)`
+
 
 Differences:
 
-- The player moved from fallback to second priority. Any planet with player forces and no Imperial forces will now make Orks target the player and skip automated combat.
-- Imperium is always first if it has forces. The old system only selected Imperium by default when Heretics, Tau and Eldar were absent; it could retain Imperium on a roll of 1 or when the rolled faction was absent.
-- Randomness is gone. Old Chaos and Sisters had equal random weight; new Sisters outrank Chaos and Chaos outranks Heretics.
-- Eldar were added. Old Orks explicitly did not target Eldar. Combat has no Ork-versus-Eldar resolution branch, so this can waste an attack.
-- Tau moved from a 20 percent random option to last priority.
+- The player moved from fallback to last priority. Orks only target the player when no other listed faction has forces.
+- Every non-player choice is now random. The old system used a default Imperium target plus a random choice over four factions.
+- Imperium is no longer an automatic first pick; it is one of the random candidates.
+- Eldar are included in the random set. Old Orks explicitly did not target Eldar. Combat has no Ork-versus-Eldar resolution branch, so this can waste an attack.
+- Tau is now a normal random candidate instead of a 20 percent random option.
+- If the player is the only candidate and a friendly PDF exists, the player is replaced by PDF cover.
 
-Impact: high. Ork behaviour changes from a mixed random raider to a deterministic Imperium-first attacker, with a strong new preference for the player.
+Impact: medium to high. Orks are again a random raider, but the candidate pool now includes Imperium and Eldar and no longer has a deterministic Imperium default. The player is safer than in the previous data version because the player is last.
 
 ### Heretics and Chaos
 
@@ -193,17 +204,20 @@ Old effective priority:
 
 New priority:
 
-`Player > largest(Sisters, Eldar, Tau, Imperium) > Tyranids`
+Heretics: `Imperium > largest(Sisters, Eldar, Tau, Orks) > Tyranids > Player (no friendly PDF)`
+
+Chaos: `Player > Imperium > largest(Sisters, Eldar, Tau, Orks) > Tyranids`
 
 Differences:
 
-- Orks are no longer considered at all. Old Heretics and Chaos did consider Orks, but their `"orks"` target string did not match the combat resolution's `"ork"` check, so those attacks were already wasted. The new system replaces that dead end with the player or another target.
-- The player moved from fallback to first priority.
-- Eldar and Tyranids were added. Both are new targets, and only the Tyranid branch exists for Sisters; Heretic/Chaos combat has no Tyranid or Eldar resolution branch.
-- Strength comparison is now a single largest-force check over four factions. The old logic used different comparisons per faction and included PDF separately.
-- `Imperium` in `largest` uses `planet_forces[eFACTION.IMPERIUM]`. That value only includes the PDF when Imperium owns the planet. Old targeting compared Guard and PDF separately regardless of owner.
+- Imperium is now a fixed entry outside the largest set. For Heretics it is first; for Chaos it is second after the player.
+- Orks are back in the priority through the largest set. Old Heretics and Chaos did consider Orks, but their `"orks"` target string did not match the combat resolution's `"ork"` check. The enum fix means a new Ork target now resolves correctly.
+- The player is last for Heretics and first for Chaos. Old behaviour used the player as a fallback for both.
+- Chaos ignores PDF cover and always keeps the player target. Heretics replace a player target with PDF cover when a friendly PDF supports the player.
+- Eldar and Tyranids remain new targets. Heretic/Chaos combat has no Tyranid or Eldar resolution branch.
+- Strength comparison is still a single largest-force check, now over Sisters, Eldar, Tau and Orks. The old logic used different comparisons per faction and included PDF separately.
 
-Impact: high. Heretics and Chaos will frequently target the player or a non-resolvable Eldar/Tyranid target instead of fighting a resolvable enemy. Their old Ork target was also non-resolvable, so the practical damage regression is concentrated in the player priority and the new Eldar/Tyranid dead ends.
+Impact: moderate to high. The Imperium-first/Imperium-second structure is deliberate and more predictable. Heretics can now target Orks ahead of Tyranids and the player when Orks are the largest of the set; Chaos is the only faction that reliably hunts the player through PDF cover.
 
 ### Tau
 
@@ -215,16 +229,17 @@ New order:
 
 Differences:
 
-- No owner branch. The caller still has `current_owner != eFACTION.TAU` on the Tau block, so Tau never runs `calc_attack_target` when it owns the planet. The old owner branch is entirely lost.
-- Tyranids are now the first target. Old Tau never targeted Tyranids. Tau combat has no Tyranid branch, so any Tyranid presence can make Tau waste its attack every turn.
-- The player moved from last fallback to second priority.
+- The `current_owner != eFACTION.TAU` caller gate is gone. Tau now runs `calc_attack_target` on planets it owns.
+- The player condition still requires `planet_owned: false`, so Tau does not target the player on a Tau-owned planet. The old owner branch could use the player as a final fallback when Tau was at war.
+- Tyranids are still the first target. Old Tau never targeted Tyranids. Tau combat has no Tyranid branch, so any Tyranid presence can make Tau waste its attack.
+- The player is second on non-owned planets. A friendly PDF replaces the player there.
 - The dynamic strength thresholds (`>= 4`, `>= 3`, `<= 2`) are gone. A `largest` comparison replaces them.
 - The old Tau thresholds used `chaos_score`, which was `p_chaos` without deamons. The new `largest` set uses `planet_forces[eFACTION.CHAOS]`, which includes `deamons`. Chaos strength is therefore inflated by the daemon count.
 - Sisters moved above Orks, Chaos and Heretics.
-- Imperium is a fixed entry instead of a Guard-score check.
-- The old owner branch's special preference for Guard when `guard_score > 0` is gone with the branch.
+- Imperium is a fixed presence entry instead of a Guard-score check. `planet_forces[eFACTION.IMPERIUM]` includes PDF only when Imperium owns the planet, which is the intended replacement for the old Guard-score condition.
+- The old owner branch's special preference for Guard when `guard_score > 0` is no longer a separate check; it is represented by the Imperium presence entry.
 
-Impact: critical. Tau is effectively disabled on planets it owns and can be disabled on other planets by any Tyranid presence.
+Impact: high. Tau is no longer disabled on owned planets, but it still cannot target the player there, and Tyranid selections still waste attacks because Tau has no Tyranid branch.
 
 ### Tyranids
 
@@ -238,15 +253,15 @@ Old:
 
 New:
 
-- Gate: `planet_forces[TYRANIDS] >= 4` or Guard targets Tyranids.
+- Gate: `planet_forces[TYRANIDS] >= 3` or Guard targets Tyranids.
 - Random among Ecclesiarchy, Eldar, Tau, Imperium, Orks, Chaos, Heretics, Player, Mechanicus.
 - No Imperium default.
-- Player is a normal random candidate, not a fallback.
+- Player is a normal random candidate, not a fallback. A friendly PDF replaces the player when selected.
 - Mechanicus is filtered out by the force-presence check because `planet_forces[MECHANICUS]` is never populated.
 - Eldar can be selected but has no Tyranid combat branch.
 - Imperium can be selected, but the attack-resolution branch converts it to Guard/PDF after the branch has already been chosen, so it does not actually deal damage in that turn. This bug existed in the old code too.
 
-Impact: high. The player becomes much more likely to be targeted, the Imperium default is gone, and Eldar selections waste attacks.
+Impact: high. Tyranids now start attacking one force level earlier. The player is much more likely to be targeted, though friendly PDF absorbs that target. The Imperium default is gone, and Eldar selections waste attacks.
 
 ### Necrons
 
@@ -262,20 +277,31 @@ New: same random pool as Tyranids, including Player, Eldar and Mechanicus.
 
 Differences are the same as Tyranids, except that the Necron default condition also excluded Chaos in the old code. The new system has no default at all.
 
-Impact: high, same pattern as Tyranids.
+Impact: high, same pattern as Tyranids. The player is in the random pool but friendly PDF cover absorbs the player target when it is selected.
+
+## Requested priority changes applied
+
+- Sisters: Chaos moved above Tyranids. The player condition changed from `planet_owned: false` to `planet_owned: true`.
+- Orks: every non-player target is now a `random` selector; the player is the final fallback.
+- Heretics: Imperium is a fixed first entry outside the largest set, Orks joined the largest set, and the player moved to the end.
+- Chaos: the player stays first, Imperium is a fixed second entry outside the largest set, and Orks joined the largest set.
+- Tau: the caller gate `current_owner != eFACTION.TAU` was removed.
+- Tyranids: both the target-selection gate and the attack-resolution gate changed from `>= 4` to `>= 3`.
+- Data system: added `{ select: "owner" }`, which resolves to the current planet owner when that faction has forces.
+- Data system: added the shared player-to-PDF cover rule. Any non-Chaos attacker that selects the player is redirected to `eCOMBAT_TARGET.PDF` when `pdf_will_support_player()` is true.
 
 ## Cross-cutting differences
 
-1. Owner awareness is mostly gone. Only the Tau player condition and the Sisters `planet_owned` condition use ownership. The old Tau owner branch and the old Sisters player-owned PDF rule are not represented.
+1. Owner awareness is now available through `{ select: "owner" }`, but no matrix currently uses it. Tau's player condition still requires `planet_owned: false`, so Tau does not target the player on a Tau-owned planet even though the caller gate is gone.
 2. Strength comparisons are mostly gone. The old system compared Ork, Tau, Guard, PDF, Sister and Chaos scores directly. The new system uses one `largest` comparison or a fixed order.
-3. Randomness is inconsistent. Orks lost randomness. Tyranids and Necrons kept randomness but with a much larger and different candidate set.
-4. The player changed from a fallback target to an early target in Orks, Heretics, Chaos and Tau. This changes how often automated combat resolves versus how often a player battle is queued or skipped.
+3. Randomness is now concentrated in Orks, Tyranids and Necrons. Orks randomize every non-player target; Tyranids and Necrons randomize a much larger candidate pool than the old code.
+4. Player priority is now faction-specific: last for Orks and Heretics, first for Chaos, second for Tau on non-owned planets, and conditional on Sisters owning the planet. The PDF cover rule adds another layer: the player is replaced by PDF for every attacker except Chaos.
 5. Unsupported targets exist. Eldar is present in Ork, Heretic, Chaos, Tyranid and Necron matrices, but only some attackers have an Eldar branch, and most do not. Tyranids are present in Tau, Heretic and Chaos matrices, but those attackers have no Tyranid branch. Mechanicus is present in the Tyranid/Necron random sets and is filtered out by `planet_forces[MECHANICUS] == 0`.
-6. PDF is not a first-class data target. Only Sisters have `attack_pdf`. The data model cannot express "target the local PDF" as a general result, so the special case is hardcoded in `pdf_attack_calc`.
+6. PDF is represented by `eCOMBAT_TARGET`, but the data schema only has one explicit PDF rule (`attack_pdf` for Sisters). The general player-to-PDF cover rule is implemented once in `calc_attack_target` rather than through the data.
 7. The Imperium presence value is owner-dependent. `planet_forces[eFACTION.IMPERIUM]` includes PDF only when Imperium owns the planet. The old Guard and PDF scores were independent of ownership. This changes every matrix entry that uses Imperium presence or `largest`.
 8. `largest_force` uses strict greater-than and the first list order wins ties. Old comparisons also used strict greater-than, but the list order and candidate sets were different.
-9. The old `"orks"` typo meant Heretics, Chaos, Tyranids and Necrons never actually damaged Orks after selecting them. The enum migration fixes the string mismatch globally. Tyranids and Necrons now actually resolve Ork attacks; Heretics and Chaos no longer select Orks at all, so their old dead end disappears. This is a behaviour change that should be intentional.
-10. `planet_forces[eFACTION.CHAOS]` includes `deamons`, while the old `chaos_score` used `p_chaos` only. Any new matrix entry that ranks or checks Chaos uses the larger value.
+9. The old `"orks"` typo meant Heretics, Chaos, Tyranids and Necrons never actually damaged Orks after selecting them. The enum migration fixes the string mismatch globally. Tyranids and Necrons now resolve Ork attacks, and Heretics and Chaos now intentionally include Orks in their largest set.
+10. `planet_forces[eFACTION.CHAOS]` includes `deamons`, while the old `chaos_score` used `p_chaos` only. The Tau largest set and any future Chaos ranking use the larger value.
 
 ## Implementation defects found during the migration
 
@@ -295,7 +321,7 @@ These were fixed while completing the enum migration:
 - Conditions were effectively OR-like and could return true as soon as one condition passed. They are now AND semantics, which is what the data shape implies.
 - Conditional `{ faction: ... }` entries did not require the target to have forces. They now do.
 - `attack_pdf` returned the planet owner faction instead of a PDF target. It now returns `eCOMBAT_TARGET.PDF`.
-- The Tyranid caller gate was `planet_forces[TYRANIDS] >= 0` (always true) and the resolution gate was `tyranids_score > 4`. Both now use the old `>= 4` threshold.
+- The Tyranid caller gate was `planet_forces[TYRANIDS] >= 0` (always true) and the resolution gate was `tyranids_score > 4`. Both are now `>= 3`, as requested.
 - `set_guardsemen` typo, missing parenthesis in an `edit_guardsmen` call, and the sign of that edit.
 - The port still used `p_*` arrays and `_run` from the old obj_star scope. It now uses PlanetData fields (`planet_forces`, `guardsmen`, `pdf`, `player_forces`, `population_influences`, `raided_this_turn`, `chaos_forces`, `planet`) and setters (`set_new_owner`, `set_pdf`, `set_guardsmen`, `edit_forces`, `alter_influence`).
 - `scr_enemy_ai_a` called `get_planet_data(run)` and `with (planet_data)`, neither of which was valid. It now uses `_run` and `_planet_data`.
@@ -308,40 +334,42 @@ These were fixed while completing the enum migration:
 
 | Option | What it means | Pros | Cons | Verdict |
 | --- | --- | --- | --- | --- |
-| A. Extend the data schema | Add owner-aware orders, strength predicates, weighted random priorities and a first-class PDF target, then port the matrices to the new schema | Keeps the data-driven design, can reach parity, removes hardcoded faction blocks | More schema code, needs validation that every target has a combat branch | Recommended |
-| B. Keep the old hardcoded targeting for now | Restore the old per-faction blocks until the data schema is capable enough | No behaviour regression, low risk | Two targeting systems coexist, the data system cannot replace the old one yet | Acceptable temporary fallback |
-| C. Accept the new priorities as a redesign | Keep the matrices as written and fix only crashes and unsupported targets | Simplest code | Tau is disabled on owned planets, several targets waste attacks, the player becomes an early target in four factions | Not recommended without design sign-off |
+| A. Continue the data-driven design | Use the new `owner` selector, strengthen predicates and fill in the missing combat branches | Keeps one targeting system, now that the requested priorities are encoded | Still needs schema work and target validation | Recommended |
+| B. Keep the old hardcoded targeting for now | Restore the old per-faction blocks until the remaining gaps are closed | No behaviour regression, low risk | Two targeting systems coexist, the new priorities would be discarded | Acceptable temporary fallback |
+| C. Accept the current matrices as final | Keep the requested priorities and fix only crashes and unsupported targets | Simplest code, matches the latest design requests | Unsupported Eldar/Mechanicus/Tyranid targets waste attacks, Tau cannot target the player on its own planet, Tyranid Imperium attacks do not resolve | Not recommended without accepting those gaps |
 
-If option A is taken, the Tau owner branch, the unsupported Eldar/Mechanicus/Tyranid targets, and the player-priority change should be resolved first. If those changes are not ready, option B is safer than shipping the current targeting as a silent replacement.
+If option A is taken, the unsupported targets and the Tyranid Imperium branch should be resolved first. The Tau player condition on owned planets also needs an explicit decision: the caller gate is gone, but the matrix still says `planet_owned: false`.
 
 ## Remaining gaps and recommended next steps
 
-If the goal is parity with the old targeting, the data schema needs at least:
+If the goal is parity with the old targeting, the data schema and matrices still need:
 
-1. Owner-aware target orders, or two target orders per faction (owner and non-owner). Tau needs this immediately.
-2. A distinct PDF target type and a way to express the player-owned PDF war condition.
+1. An owner-specific Tau order, or a change to the Tau player condition. `{ select: "owner" }` now exists, but no matrix uses it, and Tau still refuses to target the player when Tau owns the planet.
+2. A way to express the old player-owned PDF war condition. `eCOMBAT_TARGET.PDF` exists, but the Sisters `attack_pdf` rule is the only data-level PDF rule.
 3. Strength predicates, for example `stronger_than` / `weakest_of` / weighted priorities, instead of only `largest`.
-4. A way to express the old random fallback structure for Orks, Tyranids and Necrons.
+4. A richer random/fallback model for Tyranids and Necrons. Orks now match the requested random structure, but Tyranids and Necrons still have no old-style Imperium default.
 5. A validation step that checks every faction returned by a matrix has a matching combat-resolution branch. Alternatively, remove unsupported factions from the matrices.
-6. A decision on whether the player is a fallback target or an early target. The current matrices make the player early in four factions.
+6. A fix for the Tyranid Imperium branch so that converting `eFACTION.IMPERIUM` to Guard/PDF actually executes the Guard/PDF damage branch in the same turn. Necrons already translate Imperium before the attack chain; Tyranids still convert inside their own branch after the chain has selected it.
 7. A decision on the `eFACTION.IMPERIUM` force value. If it is meant to represent Guard plus PDF, `update_planet_forces` should do that independently of ownership, or the targeting schema should use `guardsmen` and `pdf` separately.
-8. A fix for the Tyranid Imperium branch so that converting `eFACTION.IMPERIUM` to Guard/PDF actually executes the Guard/PDF damage branch in the same turn. Necrons already translate Imperium before the attack chain; Tyranids still convert inside their own branch after the chain has selected it.
+8. Confirmation that the PDF cover rule is the intended long-term design. It is currently implemented once in `calc_attack_target` rather than encoded in the matrices, with Chaos as a hardcoded exception.
 
 If the goal is acceptable regression rather than parity, the minimum blockers are:
 
-- Restore a Tau owner branch.
 - Remove or implement Eldar, Mechanicus and cross-faction Tyranid targets.
-- Decide whether the new player priority is intended.
-- Verify that Heretics and Chaos intentionally ignore Orks.
+- Fix the Tyranid Imperium branch.
+- Decide whether Tau should ever target the player on a Tau-owned planet.
+- Confirm that the player-to-PDF cover rule and the Chaos exception are intended.
 
 ## Verification performed
 
 - Repository-wide search confirms there are no remaining `eFACTION.ORKS` or `eFACTION.SISTERS` references.
 - All `eFACTION.*` names used in the changed files resolve to members of the `eFACTION` enum.
 - Faction target string comparisons in `PlanetCombatTurnEnd.gml` and the Guard/PDF matrices have been replaced with enum comparisons.
+- The matrices use only bare `eFACTION.*` values, `{ faction: ... }`, `{ select: "largest" | "random" | "owner" }`, and condition structs.
+- The player-to-PDF cover rule is centralized in `calc_attack_target` and explicitly exempts Chaos.
 - Bracket, parenthesis and quote balance checks pass for the changed GML files.
 - All changed files and this report are 7-bit ASCII.
 
 A GameMaker build or runtime pass was not available in this environment, so the behavioural notes are based on source comparison rather than an in-game test.
 
-The enum migration itself is complete. The remaining differences are design and behavioural choices, not missing enum references.
+The enum migration and the requested priority changes are complete. The remaining differences are design and behavioural choices, not missing enum references.

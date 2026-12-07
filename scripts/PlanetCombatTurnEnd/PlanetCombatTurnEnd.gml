@@ -8,11 +8,11 @@ function PlanetCombatTurnEndMatrix(_p_data) constructor {
                 faction : eFACTION.PLAYER,
                 conditions : {
                     player_war : true,
-                    planet_owned : false,
+                    planet_owned : true,
                 },
             },
-            eFACTION.TYRANIDS,
             eFACTION.CHAOS,
+            eFACTION.TYRANIDS,
             eFACTION.HERETICS,
             eFACTION.NECRONS,
             eFACTION.ORK,
@@ -29,42 +29,49 @@ function PlanetCombatTurnEndMatrix(_p_data) constructor {
 
     static ork_targeting = {
         target_order : [
-            eFACTION.IMPERIUM,
+            {
+                select : "random",
+                set : [
+                    eFACTION.IMPERIUM,
+                    eFACTION.ECCLESIARCHY,
+                    eFACTION.CHAOS,
+                    eFACTION.HERETICS,
+                    eFACTION.ELDAR,
+                    eFACTION.TAU,
+                ],
+            },
             eFACTION.PLAYER,
-            eFACTION.ECCLESIARCHY,
-            eFACTION.CHAOS,
-            eFACTION.HERETICS,
-            eFACTION.ELDAR,
-            eFACTION.TAU,
         ],
     };
 
     static heretic_targeting = {
         target_order : [
-            eFACTION.PLAYER,
+            eFACTION.IMPERIUM,
             {
                 select : "largest",
                 set : [
                     eFACTION.ECCLESIARCHY,
                     eFACTION.ELDAR,
                     eFACTION.TAU,
-                    eFACTION.IMPERIUM,
+                    eFACTION.ORK,
                 ],
             },
             eFACTION.TYRANIDS,
+            eFACTION.PLAYER,
         ],
     };
 
     static chaos_targeting = {
         target_order : [
             eFACTION.PLAYER,
+            eFACTION.IMPERIUM,
             {
                 select : "largest",
                 set : [
                     eFACTION.ECCLESIARCHY,
                     eFACTION.ELDAR,
                     eFACTION.TAU,
-                    eFACTION.IMPERIUM,
+                    eFACTION.ORK,
                 ],
             },
             eFACTION.TYRANIDS,
@@ -193,6 +200,12 @@ function PlanetCombatTurnEndMatrix(_p_data) constructor {
                                 }
                             }
                             break;
+                        case "owner":
+                            var _owner = planet_data.current_owner;
+                            if (_owner != eFACTION.NONE && planet_data.planet_forces[_owner] > 0) {
+                                _target = _owner;
+                            }
+                            break;
                     }
                 } else if (struct_exists(_targ, "faction")) {
                     _target = _targ.faction;
@@ -222,6 +235,12 @@ function PlanetCombatTurnEndMatrix(_p_data) constructor {
                 break;
             }
         }
+
+        // The player can use a friendly PDF as cover. Chaos always targets the player directly.
+        if (_target == eFACTION.PLAYER && _faction != eFACTION.CHAOS && planet_data.pdf_will_support_player()) {
+            _target = eCOMBAT_TARGET.PDF;
+        }
+
         return _target;
     };
 }
@@ -330,12 +349,11 @@ function planet_end_turn_combat() {
         chaos_attack = _matrix.calc_attack_target(eFACTION.CHAOS);
     }
 
-    if ((planet_forces[eFACTION.TAU] > 0) && (stop != 1) && (current_owner != eFACTION.TAU)) {
-        // They don't own the planet, go ham
+    if ((planet_forces[eFACTION.TAU] > 0) && (stop != 1)) {
         tau_attack = _matrix.calc_attack_target(eFACTION.TAU);
     }
 
-    if (((planet_forces[eFACTION.TYRANIDS] >= 4) || (guard_attack == eFACTION.TYRANIDS)) && (stop != 1)) {
+    if (((planet_forces[eFACTION.TYRANIDS] >= 3) || (guard_attack == eFACTION.TYRANIDS)) && (stop != 1)) {
         tyranids_attack = _matrix.calc_attack_target(eFACTION.TYRANIDS);
     }
 
@@ -941,7 +959,7 @@ function planet_end_turn_combat() {
         }
 
         // Tyranids attack
-        if (((tyranids_score >= 4) || (guard_attack == eFACTION.TYRANIDS)) && (tyranids_attack != eFACTION.NONE) && (tyranids_attack != eFACTION.PLAYER)) {
+        if (((tyranids_score >= 3) || (guard_attack == eFACTION.TYRANIDS)) && (tyranids_attack != eFACTION.NONE) && (tyranids_attack != eFACTION.PLAYER)) {
             rand1 = choose(3, 4, 5, 6, 7) * tyranids_score;
             if (tyranids_score >= 6) {
                 rand1 = choose(30, 36);
