@@ -37,8 +37,9 @@ function scr_enemy_ai_a() {
 
     var rand = 0;
     for (var _run = 1; _run <= planets; _run++) {
-        var _planet_data = get_planet_data(run);
-        with (planet_data){
+        ensure_no_planet_negatives(_run);
+        var _planet_data = get_planet_data(_run);
+        with (_planet_data) {
             planet_end_turn_combat();
         }
     } // end repeat here
