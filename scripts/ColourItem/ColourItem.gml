@@ -714,21 +714,21 @@ function ColourItem(_xx, _yy) constructor {
                     }
                 }
             }
-            image_location_maps.right_trim = move_location_relative(draw_unit_buttons([xx - 90, yy + 31], "R Trim"), -xx, -yy);
-            image_location_maps.eye_lense = move_location_relative(draw_unit_buttons([xx - 90, yy + image_location_maps.right_trim[3]], "Lenses"), -xx, -yy);
-            image_location_maps.weapon_primary = move_location_relative(draw_unit_buttons([xx - 90, yy + image_location_maps.eye_lense[3]], "Weapon\nPrimary"), -xx, -yy);
-            image_location_maps.weapon_secondary = move_location_relative(draw_unit_buttons([xx - 90, yy + image_location_maps.weapon_primary[3]], "Weapon\nSecondary"), -xx, -yy);
-            image_location_maps.left_trim = move_location_relative(draw_unit_buttons([xx + 150, yy + 31], "L Trim"), -xx, -yy);
-            var freeze_image_shuffle = draw_unit_buttons([xx + 150, yy + image_location_maps.left_trim[3]], "Freeze",, freeze_armour ? c_green : c_red);
+            image_location_maps.right_trim = move_location_relative(draw_unit_buttons([xx - 90, yy + 31], localize("R Trim")), -xx, -yy);
+            image_location_maps.eye_lense = move_location_relative(draw_unit_buttons([xx - 90, yy + image_location_maps.right_trim[3]], localize("Lenses")), -xx, -yy);
+            image_location_maps.weapon_primary = move_location_relative(draw_unit_buttons([xx - 90, yy + image_location_maps.eye_lense[3]], localize("Weapon\nPrimary")), -xx, -yy);
+            image_location_maps.weapon_secondary = move_location_relative(draw_unit_buttons([xx - 90, yy + image_location_maps.weapon_primary[3]], localize("Weapon\nSecondary")), -xx, -yy);
+            image_location_maps.left_trim = move_location_relative(draw_unit_buttons([xx + 150, yy + 31], localize("L Trim")), -xx, -yy);
+            var freeze_image_shuffle = draw_unit_buttons([xx + 150, yy + image_location_maps.left_trim[3]], localize("Freeze"),, freeze_armour ? c_green : c_red);
 
             if (point_and_click(freeze_image_shuffle)) {
                 freeze_armour = !freeze_armour;
             }
             if (scr_hit(freeze_image_shuffle)) {
-                tooltip_draw("Freeze and un-freeze marine armour changes");
+                tooltip_draw(localize("Freeze and un-freeze marine armour changes"));
             }
 
-            var _shuffle_marine_decorations = draw_unit_buttons([xx + 150, freeze_image_shuffle[3]], "Shuffle",, c_green);
+            var _shuffle_marine_decorations = draw_unit_buttons([xx + 150, freeze_image_shuffle[3]], localize("Shuffle"),, c_green);
 
             if (point_and_click(_shuffle_marine_decorations)) {
                 freeze_armour = !freeze_armour;
@@ -736,9 +736,9 @@ function ColourItem(_xx, _yy) constructor {
                 reset_image();
             }
             if (scr_hit(_shuffle_marine_decorations)) {
-                tooltip_draw("click to shuffle marine decorations and randomisations");
+                tooltip_draw(localize("click to shuffle marine decorations and randomisations"));
             }
-            image_location_maps.company_marks = move_location_relative(draw_unit_buttons([xx - 30, yy - 40], "Company Marks"), -xx, -yy);
+            image_location_maps.company_marks = move_location_relative(draw_unit_buttons([xx - 30, yy - 40], localize("Company Marks")), -xx, -yy);
 
             if (dummy_marine ?? true) {
                 dummy_marine = new DummyMarine();
@@ -758,7 +758,7 @@ function ColourItem(_xx, _yy) constructor {
                 var _rel_position = coord_relevative_positions(_body_loc_coords, xx, yy);
                 if (scr_hit(_rel_position)) {
                     if (struct_exists(name_maps, _body_loc)) {
-                        tooltip_draw(name_maps[$ _body_loc]);
+                        tooltip_draw(localize(name_maps[$ _body_loc]));
                     } else {
                         tooltip_draw(_body_loc);
                     }
