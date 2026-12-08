@@ -72,23 +72,7 @@ function PlanetData(_planet, _system) constructor {
         guardsmen = system.p_guardsmen[planet];
         pdf = system.p_pdf[planet];
 
-        try {
-            planet_forces[eFACTION.PLAYER] = player_forces;
-
-            planet_forces[eFACTION.IMPERIUM] = guardsmen;
-
-            planet_forces[eFACTION.ECCLESIARCHY] = system.p_sisters[planet];
-            planet_forces[eFACTION.ELDAR] = system.p_eldar[planet];
-            planet_forces[eFACTION.ORK] = system.p_orks[planet];
-            planet_forces[eFACTION.TAU] = system.p_tau[planet];
-            planet_forces[eFACTION.TYRANIDS] = system.p_tyranids[planet];
-            planet_forces[eFACTION.CHAOS] = system.p_chaos[planet] + system.p_demons[planet];
-            planet_forces[eFACTION.HERETICS] = system.p_traitors[planet];
-
-            planet_forces[eFACTION.NECRONS] = system.p_necrons[planet];
-        } catch (_exception) {
-            ERROR_HANDLER.handle_exception(_exception);
-        }
+        update_planet_forces();
 
         set_fortification_level(system.p_fortified[planet]);
 
@@ -371,25 +355,28 @@ function PlanetData(_planet, _system) constructor {
     defence_silos = system.p_silo[planet];
     ground_defences = system.p_defenses[planet];
     upgrades = system.p_upgrades[planet];
-    // v how much of a problem they are from 1-5
-    planet_forces = array_create(eFACTION._COUNT, 0);
 
-    try {
-        planet_forces[eFACTION.PLAYER] = player_forces;
+    static update_planet_forces(){
+        try {
+            planet_forces[eFACTION.PLAYER] = player_forces;
 
-        planet_forces[eFACTION.IMPERIUM] = guardsmen;
+            planet_forces[eFACTION.IMPERIUM] = guardsmen;
 
-        planet_forces[eFACTION.ECCLESIARCHY] = system.p_sisters[planet];
-        planet_forces[eFACTION.ELDAR] = system.p_eldar[planet];
-        planet_forces[eFACTION.ORK] = system.p_orks[planet];
-        planet_forces[eFACTION.TAU] = system.p_tau[planet];
-        planet_forces[eFACTION.TYRANIDS] = system.p_tyranids[planet];
-        planet_forces[eFACTION.CHAOS] = system.p_chaos[planet] + system.p_demons[planet];
-        planet_forces[eFACTION.HERETICS] = system.p_traitors[planet];
+            planet_forces[eFACTION.ECCLESIARCHY] = system.p_sisters[planet];
+            planet_forces[eFACTION.ELDAR] = system.p_eldar[planet];
+            planet_forces[eFACTION.ORK] = system.p_orks[planet];
+            planet_forces[eFACTION.TAU] = system.p_tau[planet];
+            planet_forces[eFACTION.TYRANIDS] = system.p_tyranids[planet];
+            planet_forces[eFACTION.CHAOS] = system.p_chaos[planet] + system.p_demons[planet];
+            planet_forces[eFACTION.HERETICS] = system.p_traitors[planet];
 
-        planet_forces[eFACTION.NECRONS] = system.p_necrons[planet];
-    } catch (_exception) {
-        ERROR_HANDLER.handle_exception(_exception);
+            planet_forces[eFACTION.NECRONS] = system.p_necrons[planet];
+        } catch (_exception) {
+            ERROR_HANDLER.handle_exception(_exception);
+        }
+        if (current_owner == eFACTION.IMPERIUM){
+            planet_forces[eFACTION.IMPERIUM] += pdf;
+        }
     }
 
     static add_forces = function(faction, val) {
@@ -428,6 +415,19 @@ function PlanetData(_planet, _system) constructor {
         }
 
         return _new_val;
+    };
+
+    static largest_force = function(_factions) {
+        var _largest_value = 0;
+        var _largest_faction = eFACTION.NONE;
+        for (var i = 0; i < array_length(_factions); i++) {
+            var _faction = _factions[i];
+            if (planet_forces[_faction] > _largest_value) {
+                _largest_faction = _faction;
+                _largest_value = planet_forces[_faction];
+            }
+        }
+        return {faction : _largest_faction, value: _largest_value};
     };
 
     static assasinate_governor = function(assaination_type, discovery_modifier) {
@@ -1114,50 +1114,50 @@ function PlanetData(_planet, _system) constructor {
     };
 
     static guard_attack_matrix = function() {
-        var guard_attack = "";
+        var guard_attack = eFACTION.NONE;
         if (planet_forces[eFACTION.TAU] > 0) {
-            guard_attack = "tau";
+            guard_attack = eFACTION.TAU;
         }
         if (planet_forces[eFACTION.ORK] > 0) {
-            guard_attack = "ork";
+            guard_attack = eFACTION.ORK;
         }
         if (planet_forces[eFACTION.HERETICS] > 0) {
             // Always goes after traitors first, unless
-            guard_attack = "traitors";
-            if ((planet_forces[eFACTION.HERETICS] <= 1 && planet_forces[eFACTION.TAU] >= 4) && (current_owner != 8)) {
-                guard_attack = "tau";
+            guard_attack = eFACTION.HERETICS;
+            if ((planet_forces[eFACTION.HERETICS] <= 1 && planet_forces[eFACTION.TAU] >= 4) && (current_owner != eFACTION.TAU)) {
+                guard_attack = eFACTION.TAU;
             }
         }
         if (planet_forces[eFACTION.CHAOS] > 0) {
-            guard_attack = "chaos";
+            guard_attack = eFACTION.CHAOS;
         }
         if ((pdf > 0) && (current_owner == eFACTION.TAU)) {
-            guard_attack = "pdf";
+            guard_attack = eCOMBAT_TARGET.PDF;
         }
 
         if (current_owner == eFACTION.PLAYER) {
-            if (pdf > 0 && obj_controller.faction_status[2] == "War") {
-                guard_attack = "pdf";
+            if (pdf > 0 && obj_controller.faction_status[eFACTION.IMPERIUM] == "War") {
+                guard_attack = eCOMBAT_TARGET.PDF;
             }
         }
         if ((planet_forces[eFACTION.TYRANIDS] <= 1) && (planet_forces[eFACTION.ORK] >= 4)) {
-            guard_attack = "ork";
+            guard_attack = eFACTION.ORK;
         }
         if (planet_forces[eFACTION.TYRANIDS] >= 4) {
-            guard_attack = "tyranids";
+            guard_attack = eFACTION.TYRANIDS;
         } else if (planet_forces[eFACTION.TYRANIDS] > 0) {
             if (has_feature(eP_FEATURES.GENE_STEALER_CULT)) {
                 var _hidden_cult = get_features(eP_FEATURES.GENE_STEALER_CULT)[0].hiding;
                 if (!_hidden_cult) {
-                    guard_attack = "tyranids";
+                    guard_attack = eFACTION.TYRANIDS;
                 } else if (population_influences[eFACTION.TYRANIDS] >= 50) {
-                    guard_attack = "pdf";
+                    guard_attack = eCOMBAT_TARGET.PDF;
                 }
             } else {
-                guard_attack = "tyranids";
+                guard_attack = eFACTION.TYRANIDS;
             }
         } else if (population_influences[eFACTION.TYRANIDS] >= 50) {
-            guard_attack = "pdf";
+            guard_attack = eCOMBAT_TARGET.PDF;
         }
 
         return guard_attack;
@@ -1165,39 +1165,39 @@ function PlanetData(_planet, _system) constructor {
 
     static pdf_attack_matrix = function() {
         var _no_notable_traitors = planet_forces[eFACTION.HERETICS] <= 1;
-        var _pdf_attack = "";
+        var _pdf_attack = eFACTION.NONE;
         if (planet_forces[eFACTION.TYRANIDS] >= 4 && !has_feature(eP_FEATURES.GENE_STEALER_CULT)) {
-            _pdf_attack = "tyranids";
+            _pdf_attack = eFACTION.TYRANIDS;
         }
 
-        if (_no_notable_traitors && _pdf_attack == "") {
+        if (_no_notable_traitors && _pdf_attack == eFACTION.NONE) {
             if (planet_forces[eFACTION.ORK] >= 4) {
-                _pdf_attack = "ork";
-            } else if (planet_forces[eFACTION.TAU] >= 4 && current_owner != 8) {
-                _pdf_attack = "tau";
+                _pdf_attack = eFACTION.ORK;
+            } else if (planet_forces[eFACTION.TAU] >= 4 && current_owner != eFACTION.TAU) {
+                _pdf_attack = eFACTION.TAU;
             }
         }
-        if (guardsmen && _pdf_attack == "") {
-            if (obj_controller.faction_status[2] == "War") {
+        if (guardsmen && _pdf_attack == eFACTION.NONE) {
+            if (obj_controller.faction_status[eFACTION.IMPERIUM] == "War") {
                 if (pdf_will_support_player()) {
-                    _pdf_attack = "guard";
+                    _pdf_attack = eCOMBAT_TARGET.GUARD;
                 }
             } else if (current_owner == eFACTION.TAU) {
-                _pdf_attack = "guard";
+                _pdf_attack = eCOMBAT_TARGET.GUARD;
             } else if (has_feature(eP_FEATURES.GENE_STEALER_CULT) && population_influences[eFACTION.TYRANIDS] >= 50) {
-                _pdf_attack = "guard";
+                _pdf_attack = eCOMBAT_TARGET.GUARD;
             }
         }
 
-        if (_pdf_attack == "") {
+        if (_pdf_attack == eFACTION.NONE) {
             if (planet_forces[eFACTION.CHAOS] > 0) {
-                _pdf_attack = "chaos";
+                _pdf_attack = eFACTION.CHAOS;
             } else if (planet_forces[eFACTION.HERETICS] > 0) {
-                _pdf_attack = "traitors";
+                _pdf_attack = eFACTION.HERETICS;
             } else if (planet_forces[eFACTION.ORK] > 0) {
-                _pdf_attack = "ork";
+                _pdf_attack = eFACTION.ORK;
             } else if ((planet_forces[eFACTION.TAU] > 0) && (current_owner != eFACTION.TAU)) {
-                _pdf_attack = "tau";
+                _pdf_attack = eFACTION.TAU;
             }
         }
         // Always goes after traitors first, unless

@@ -119,21 +119,14 @@ function GarrisonForce(system, planet, type = "garrison") constructor {
                 if (irandom(1) == 0) {
                     _unit.add_or_sub_health(-40);
                 }
-                if (_unit.hp() < 0) {
-                    if (_unit.calculate_death()) {
-                        _unit.kill();
-                        members_lost++;
-                        array_delete(members, i, 1);
-                    }
-                }
             } else if (win_or_loss == "loose") {
                 _unit.add_or_sub_health(-50);
-                if (_unit.hp() < 0) {
-                    if (_unit.calculate_death()) {
-                        _unit.kill();
-                        array_delete(members, i, 1);
-                        members_lost++;
-                    }
+            }
+            if (_unit.hp() < 0) {
+                if (_unit.calculate_death()) {
+                    _unit.kill();
+                    array_delete(members, i, 1);
+                    members_lost++;
                 }
             }
         }
