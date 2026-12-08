@@ -1,3 +1,5 @@
+#macro MAX_PLANET_FORTIFICATION 5;
+
 /// @self Asset.GMObject.obj_star
 /// @param {Real} _planet
 /// @param {Id.Instance.obj_star} _system
@@ -88,7 +90,7 @@ function PlanetData(_planet, _system) constructor {
             ERROR_HANDLER.handle_exception(_exception);
         }
 
-        fortification_level = system.p_fortified[planet];
+        set_fortification_level(system.p_fortified[planet]);
 
         is_heretic = system.p_hurssy[planet];
 
@@ -193,11 +195,6 @@ function PlanetData(_planet, _system) constructor {
     static set_large_population = function(is_large) {
         large_population = is_large ? 1 : 0;
         system.p_large[planet] = large_population;
-    };
-
-    static set_fortification_level = function(new_fortification_level) {
-        fortification_level = new_fortification_level;
-        system.p_fortified[planet] = fortification_level;
     };
 
     static set_star_station = function(new_star_station) {
@@ -331,10 +328,19 @@ function PlanetData(_planet, _system) constructor {
     pdf = system.p_pdf[planet];
     fortification_level = system.p_fortified[planet];
 
-    static alter_fortification = function(alteration) {
-        system.p_fortified[planet] += alteration;
-        fortification_level = system.p_fortified[planet];
+    static alter_fortification = function(_alteration) {
+        set_fortification_level(fortification_level + _alteration);
     };
+
+    static set_fortification_level = function(_new_fortification_level) {
+        fortification_level = clamp(_new_fortification_level, 0, MAX_PLANET_FORTIFICATION);
+        system.p_fortified[planet] = fortification_level;
+    };
+
+    static fortification_description = function(){
+        var _forti_string = global.planet_forti;
+        return localize("Defenses: {0}", [_forti_string[fortification_level]]);
+    }
 
     static recruit_pdf = function(percentage_pop) {
         var new_pdf = population * (percentage_pop / 100);
@@ -1246,7 +1252,7 @@ function PlanetData(_planet, _system) constructor {
 
         if ((current_owner <= 5) && (!_xenos_and_heretics)) {
             if (planet_forces[eFACTION.PLAYER] > 0 || system.present_fleet[eFACTION.PLAYER] > 0) {
-                if (fortification_level < 5) {
+                if (fortification_level < MAX_PLANET_FORTIFICATION) {
                     improve = 1;
                 }
             }
@@ -1381,10 +1387,8 @@ function PlanetData(_planet, _system) constructor {
                 draw_set_alpha(1);
                 draw_set_color(c_black);
             }
-            var forti_string = global.planet_forti;
-            var planet_forti = localize("Defenses: {0}", [forti_string[fortification_level]]);
 
-            draw_text(xx + 480, yy + 280, planet_forti);
+            draw_text(xx + 480, yy + 280, fortification_description());
         }
 
         draw_set_color(c_gray);
