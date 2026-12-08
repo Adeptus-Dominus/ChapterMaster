@@ -177,6 +177,11 @@ function init_manage_buttons() {
             label: "Capture Image",
             tooltip: "Click to create a local png of the given marine in the game folder.",
         }),
+        capture_company: new UnitButtonObject({
+            style: "pixel",
+            label: "Capture Chapter",
+            tooltip: "Click to create a local png of your whole chapter in the game folder.",
+        }),
         company_namer: new TextBarArea(800, 98, 600, false),
     };
 }

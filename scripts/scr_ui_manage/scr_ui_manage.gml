@@ -1509,3 +1509,485 @@ function draw_manage_selection_buttons() {
         draw_selection_filter_group(button, "All Vehicles", "vehicle", sel_veh, top_x, _filter_next_y + 4, _filter_right);
     }
 }
+
+#macro SPLASH_MARGIN 40
+#macro SPLASH_TITLE_HEIGHT 64
+#macro SPLASH_CELL_W 57
+#macro SPLASH_CELL_H 89
+#macro SPLASH_UNIT_SCALE 0.32
+#macro SPLASH_CAPTAIN_SCALE 0.42
+#macro SPLASH_HEAD_SCALE 0.42
+#macro SPLASH_MASTER_SCALE 1.28
+#macro SPLASH_SQUAD_COLUMNS 5
+#macro SPLASH_SPECIALIST_COLUMNS 3
+#macro SPLASH_COMPANIES_PER_ROW 3
+#macro SPLASH_COMPANY_GAP 24
+#macro SPLASH_BLOCK_PAD 12
+#macro SPLASH_SQUAD_GAP 12
+#macro SPLASH_SECTION_GAP 28
+#macro SPLASH_SPECIALIST_GAP 16
+#macro SPLASH_ICON_SIZE 150
+#macro SPLASH_MAX_SURFACE 8192
+#macro SPLASH_BACKGROUND #0b0d0c
+
+/// @desc Renders every marine of the chapter, organised by company and squad, into a PNG splash.
+/// @returns {String} Path to the saved image, or an empty string if the capture failed.
+function chapter_splash_capture() {
+    var _splash = new ChapterSplash();
+    _splash.collect();
+    _splash.build_layout();
+    return _splash.save();
+}
+
+/// @desc Collects and lays out the chapter roster so it can be rendered as one image.
+function ChapterSplash() constructor {
+    chapter_master = undefined;
+    specialist_groups = [];
+    honour_guard = [];
+    headquarters = [];
+    companies = [];
+
+    items = [];
+    labels = [];
+
+    design_width = 0;
+    design_height = 0;
+    layout_scale = 1;
+    pixel_width = 0;
+    pixel_height = 0;
+
+    static collect = function() {
+        var _headquarters = collect_company(0);
+
+        chapter_master = _headquarters.get_from({role: eROLE.CHAPTERMASTER}, true, true).units[0];
+
+        var _departments = [
+            {
+                key: SPECIALISTS_APOTHECARIES,
+                label: localize("Apothecarion"),
+                head_role: eROLE.MASTERAPOTHECARY,
+            },
+            {
+                key: SPECIALISTS_CHAPLAINS,
+                label: localize("Reclusium"),
+                head_role: eROLE.MASTERCHAPLAIN,
+            },
+            {
+                key: SPECIALISTS_LIBRARIANS,
+                label: localize("Librarium"),
+                head_role: eROLE.CHIEFLIBRARIAN,
+            },
+            {
+                key: SPECIALISTS_TECHS,
+                label: localize("Armamentarium"),
+                head_role: eROLE.FORGEMASTER,
+            },
+        ];
+
+        for (var i = 0; i < array_length(_departments); i++) {
+            var _department = _departments[i];
+            var _group = _headquarters.get_from({group: _department.key}, true, true);
+            var _head = _group.get_from({role: _department.head_role}, true, true);
+            array_push(specialist_groups, {
+                label: _department.label,
+                head: _head.units[0],
+                members: _group.units,
+            });
+        }
+
+        honour_guard = _headquarters.get_from({role: eROLE.HONOURGUARD}, true, true).units;
+        headquarters = _headquarters.units;
+
+        for (var company = 1; company <= obj_ini.companies; company++) {
+            array_push(companies, collect_company_record(company));
+        }
+    };
+
+    static collect_company_record = function(_company) {
+        var _units = collect_company(_company);
+        var _record = {
+            index: _company,
+            title: company_title(_company),
+            captain: undefined,
+            squads: [],
+            remaining: [],
+        };
+
+        var _squad_uids = _units.count_squads("all", true);
+        var _command_squads = [];
+        var _other_squads = [];
+        for (var i = 0; i < array_length(_squad_uids); i++) {
+            if (fetch_squad(_squad_uids[i]).type == "command_squad") {
+                array_push(_command_squads, _squad_uids[i]);
+            } else {
+                array_push(_other_squads, _squad_uids[i]);
+            }
+        }
+        _squad_uids = array_concat(_command_squads, _other_squads);
+
+        for (var i = 0; i < array_length(_squad_uids); i++) {
+            var _squad = fetch_squad(_squad_uids[i]);
+            _squad.update_fulfilment();
+            _squad.determine_leader();
+
+            var _is_command = _squad.type == "command_squad";
+            var _squad_units = _units.get_from({squad: _squad_uids[i]}, true, true);
+            var _leader = _squad.squad_leader;
+
+            if (_is_command) {
+                var _captains = _squad_units.get_from({role: eROLE.CAPTAIN}, true, true);
+                if (_captains.number() > 0) {
+                    _record.captain = _captains.units[0];
+                    _leader = undefined;
+                } else {
+                    _record.captain = _leader;
+                }
+            }
+
+            array_push(_record.squads, {
+                uid: _squad_uids[i],
+                type: _squad.type,
+                leader: _is_command ? undefined : _leader,
+                members: without_unit(_squad_units.units, _leader),
+            });
+        }
+
+        if (!is_struct(_record.captain)) {
+            var _captains = _units.get_from({role: eROLE.CAPTAIN}, true, true);
+            _record.captain = _captains.units[0];
+        }
+
+        _record.remaining = _units.units;
+        return _record;
+    };
+
+    static without_unit = function(_units, _unit) {
+        if (!is_struct(_unit)) {
+            return _units;
+        }
+
+        var _kept = [];
+        for (var i = 0; i < array_length(_units); i++) {
+            if (_units[i] != _unit) {
+                array_push(_kept, _units[i]);
+            }
+        }
+        return _kept;
+    };
+
+    static company_title = function(_company) {
+        var _title = obj_ini.company_title[_company];
+        if (is_string(_title) && _title != "") {
+            return _title;
+        }
+        return localize("{0} Company", [int_to_roman(_company)]);
+    };
+
+    static add_item = function(_unit, _x, _y, _scale) {
+        if (!is_struct(_unit)) {
+            return;
+        }
+        array_push(items, {unit: _unit, x: _x, y: _y, scale: _scale});
+    };
+
+    static add_label = function(_text, _x, _y, _scale, _font, _colour = CM_GREEN_COLOR) {
+        array_push(labels, {text: _text, x: _x, y: _y, scale: _scale, font: _font, colour: _colour});
+    };
+
+    static unit_offset_x = function(_scale) {
+        return (SPLASH_CELL_W - UNIT_IMAGE_BODY_W * _scale) / 2;
+    };
+
+    static layout_unit_rows = function(_units, _x, _y, _columns) {
+        var _count = array_length(_units);
+        for (var i = 0; i < _count; i++) {
+            var _row = i div _columns;
+            var _column = i mod _columns;
+            add_item(_units[i], _x + _column * SPLASH_CELL_W + unit_offset_x(SPLASH_UNIT_SCALE), _y + _row * SPLASH_CELL_H, SPLASH_UNIT_SCALE);
+        }
+        return ceil(_count / _columns) * SPLASH_CELL_H;
+    };
+
+    static layout_centered_rows = function(_units, _center_x, _y, _max_columns) {
+        var _columns = min(array_length(_units), _max_columns);
+        return layout_unit_rows(_units, _center_x - (_columns * SPLASH_CELL_W) / 2, _y, _columns);
+    };
+
+    static layout_specialist_column = function(_group, _x, _y) {
+        var _column_width = SPLASH_SPECIALIST_COLUMNS * SPLASH_CELL_W;
+        var _height = 0;
+
+        add_label(_group.label, _x + _column_width / 2, _y, 0.7, fnt_40k_30b, c_gray);
+        _height += 22;
+
+        if (is_struct(_group.head)) {
+            add_item(_group.head, _x + (_column_width - UNIT_IMAGE_BODY_W * SPLASH_HEAD_SCALE) / 2, _y + _height, SPLASH_HEAD_SCALE);
+            _height += UNIT_IMAGE_BODY_H * SPLASH_HEAD_SCALE + 6;
+        }
+
+        var _member_count = array_length(_group.members);
+        for (var i = 0; i < _member_count; i++) {
+            var _row = i div SPLASH_SPECIALIST_COLUMNS;
+            var _column = i mod SPLASH_SPECIALIST_COLUMNS;
+            add_item(_group.members[i], _x + _column * SPLASH_CELL_W + unit_offset_x(SPLASH_UNIT_SCALE), _y + _height + _row * SPLASH_CELL_H, SPLASH_UNIT_SCALE);
+        }
+        _height += ceil(_member_count / SPLASH_SPECIALIST_COLUMNS) * SPLASH_CELL_H;
+
+        return _height;
+    };
+
+    static layout_squad_column = function(_squads, _x, _y) {
+        var _squad_width = SPLASH_SQUAD_COLUMNS * SPLASH_CELL_W;
+        var _cursor = _y;
+
+        for (var i = 0; i < array_length(_squads); i++) {
+            var _squad = _squads[i];
+            if (is_struct(_squad.leader)) {
+                add_item(_squad.leader, _x + (_squad_width - UNIT_IMAGE_BODY_W * SPLASH_UNIT_SCALE) / 2, _cursor, SPLASH_UNIT_SCALE);
+                _cursor += SPLASH_CELL_H;
+            }
+
+            var _member_count = array_length(_squad.members);
+            for (var m = 0; m < _member_count; m++) {
+                var _row = m div SPLASH_SQUAD_COLUMNS;
+                var _column = m mod SPLASH_SQUAD_COLUMNS;
+                add_item(_squad.members[m], _x + _column * SPLASH_CELL_W + unit_offset_x(SPLASH_UNIT_SCALE), _cursor + _row * SPLASH_CELL_H, SPLASH_UNIT_SCALE);
+            }
+            _cursor += ceil(_member_count / SPLASH_SQUAD_COLUMNS) * SPLASH_CELL_H + SPLASH_SQUAD_GAP;
+        }
+
+        return _cursor - _y;
+    };
+
+    static layout_company = function(_company, _x, _y, _width) {
+        add_label(_company.title, _x + _width / 2, _y, 1.1, fnt_40k_30b);
+
+        var _content_y = _y + 40;
+        var _squad_width = SPLASH_SQUAD_COLUMNS * SPLASH_CELL_W;
+        var _left_x = _x + SPLASH_BLOCK_PAD;
+        var _right_x = _x + _width - SPLASH_BLOCK_PAD - _squad_width;
+        var _center_x = _left_x + _squad_width;
+        var _center_width = _right_x - _center_x;
+
+        var _center_height = 0;
+        if (is_struct(_company.captain)) {
+            _center_height = UNIT_IMAGE_BODY_H * SPLASH_CAPTAIN_SCALE;
+            add_item(_company.captain, _center_x + (_center_width - UNIT_IMAGE_BODY_W * SPLASH_CAPTAIN_SCALE) / 2, _content_y, SPLASH_CAPTAIN_SCALE);
+        }
+
+        var _left_squads = [];
+        var _right_squads = [];
+        for (var i = 0; i < array_length(_company.squads); i++) {
+            if (i mod 2 == 0) {
+                array_push(_left_squads, _company.squads[i]);
+            } else {
+                array_push(_right_squads, _company.squads[i]);
+            }
+        }
+
+        var _squads_height = max(
+            layout_squad_column(_left_squads, _left_x, _content_y),
+            layout_squad_column(_right_squads, _right_x, _content_y),
+            _center_height
+        );
+
+        var _bottom = _content_y + _squads_height;
+        if (array_length(_company.remaining) > 0) {
+            var _columns = floor((_width - SPLASH_BLOCK_PAD * 2) / SPLASH_CELL_W);
+            _bottom += SPLASH_SECTION_GAP;
+            _bottom += layout_unit_rows(_company.remaining, _x + SPLASH_BLOCK_PAD, _bottom, _columns);
+        }
+
+        return _bottom - _y + SPLASH_BLOCK_PAD;
+    };
+
+    static build_layout = function() {
+        items = [];
+        labels = [];
+
+        var _departments = [];
+        for (var i = 0; i < array_length(specialist_groups); i++) {
+            var _group = specialist_groups[i];
+            if (is_struct(_group.head) || array_length(_group.members) > 0) {
+                array_push(_departments, _group);
+            }
+        }
+
+        var _specialist_column_width = SPLASH_SPECIALIST_COLUMNS * SPLASH_CELL_W;
+        var _left_count = floor(array_length(_departments) / 2);
+        var _right_count = array_length(_departments) - _left_count;
+        var _left_width = _left_count > 0 ? _left_count * _specialist_column_width + (_left_count - 1) * SPLASH_SPECIALIST_GAP : 0;
+        var _right_width = _right_count > 0 ? _right_count * _specialist_column_width + (_right_count - 1) * SPLASH_SPECIALIST_GAP : 0;
+        var _left_gap = _left_count > 0 ? SPLASH_SPECIALIST_GAP : 0;
+        var _right_gap = _right_count > 0 ? SPLASH_SPECIALIST_GAP : 0;
+
+        var _master_width = UNIT_IMAGE_BODY_W * SPLASH_MASTER_SCALE;
+        var _master_height = UNIT_IMAGE_BODY_H * SPLASH_MASTER_SCALE;
+        var _top_width = _left_width + _master_width + _right_width + _left_gap + _right_gap;
+
+        var _squad_width = SPLASH_SQUAD_COLUMNS * SPLASH_CELL_W;
+        var _company_width = _squad_width * 2 + SPLASH_CELL_W * 2 + SPLASH_BLOCK_PAD * 2;
+        var _companies_width = SPLASH_COMPANIES_PER_ROW * _company_width + (SPLASH_COMPANIES_PER_ROW - 1) * SPLASH_COMPANY_GAP;
+
+        design_width = max(_top_width, _companies_width) + SPLASH_MARGIN * 2;
+
+        var _y = SPLASH_MARGIN;
+        add_label(localize("{0} Chapter", [global.chapter_name]), design_width / 2, _y, 2.2, fnt_fancy);
+        _y += SPLASH_TITLE_HEIGHT;
+
+        var _top_y = _y;
+        var _specialist_y = _top_y + 40;
+        var _top_start_x = (design_width - _top_width) / 2;
+
+        var _left_height = 0;
+        var _column_x = _top_start_x;
+        for (var i = 0; i < _left_count; i++) {
+            _left_height = max(_left_height, layout_specialist_column(_departments[i], _column_x, _specialist_y));
+            _column_x += _specialist_column_width + SPLASH_SPECIALIST_GAP;
+        }
+
+        var _master_x = _top_start_x + _left_width + _left_gap;
+        add_item(chapter_master, _master_x, _top_y, SPLASH_MASTER_SCALE);
+
+        var _right_height = 0;
+        _column_x = _master_x + _master_width + _right_gap;
+        for (var i = _left_count; i < array_length(_departments); i++) {
+            _right_height = max(_right_height, layout_specialist_column(_departments[i], _column_x, _specialist_y));
+            _column_x += _specialist_column_width + SPLASH_SPECIALIST_GAP;
+        }
+
+        var _specialist_height = _specialist_y - _top_y + max(_left_height, _right_height);
+        _y = _top_y + max(_master_height, _specialist_height) + SPLASH_SECTION_GAP;
+
+        if (array_length(honour_guard) > 0) {
+            add_label(localize("Honour Guard"), design_width / 2, _y, 1.1, fnt_40k_30b, c_gray);
+            _y += 36;
+            _y += layout_centered_rows(honour_guard, design_width / 2, _y, 10);
+            _y += SPLASH_SECTION_GAP;
+        }
+
+        if (array_length(headquarters) > 0) {
+            add_label(localize("Headquarters"), design_width / 2, _y, 1.1, fnt_40k_30b, c_gray);
+            _y += 36;
+            _y += layout_centered_rows(headquarters, design_width / 2, _y, 10);
+            _y += SPLASH_SECTION_GAP;
+        }
+
+        var _companies_start_x = (design_width - _companies_width) / 2;
+        var _row_height = 0;
+        for (var i = 0; i < array_length(companies); i++) {
+            var _slot = i mod SPLASH_COMPANIES_PER_ROW;
+            if (_slot == 0) {
+                if (i > 0) {
+                    _y += _row_height + SPLASH_COMPANY_GAP;
+                }
+                _row_height = 0;
+            }
+
+            var _company_x = _companies_start_x + _slot * (_company_width + SPLASH_COMPANY_GAP);
+            if (i == array_length(companies) - 1 && _slot == 0) {
+                _company_x = (design_width - _company_width) / 2;
+            }
+            _row_height = max(_row_height, layout_company(companies[i], _company_x, _y, _company_width));
+        }
+        _y += _row_height;
+
+        design_height = _y + SPLASH_MARGIN;
+
+        for (var i = 0; i < array_length(items); i++) {
+            design_height = max(design_height, items[i].y + UNIT_IMAGE_BODY_H * items[i].scale + SPLASH_MARGIN);
+        }
+
+        layout_scale = min(1, SPLASH_MAX_SURFACE / design_width, SPLASH_MAX_SURFACE / design_height);
+        pixel_width = min(SPLASH_MAX_SURFACE, ceil(design_width * layout_scale));
+        pixel_height = min(SPLASH_MAX_SURFACE, ceil(design_height * layout_scale));
+    };
+
+    static save = function() {
+        var _surface = surface_create(pixel_width, pixel_height);
+        if (!surface_exists(_surface)) {
+            LOGGER.error($"Failed to create chapter splash surface ({pixel_width}x{pixel_height})");
+            return "";
+        }
+
+        if (!surface_set_target(_surface)) {
+            LOGGER.error($"Failed to target chapter splash surface ({pixel_width}x{pixel_height})");
+            surface_free(_surface);
+            return "";
+        }
+
+        try {
+            draw_clear(SPLASH_BACKGROUND);
+
+            var _background_width = sprite_get_width(spr_rock_bg);
+            var _background_height = sprite_get_height(spr_rock_bg);
+            for (var _bg_x = 0; _bg_x < pixel_width; _bg_x += _background_width) {
+                for (var _bg_y = 0; _bg_y < pixel_height; _bg_y += _background_height) {
+                    draw_sprite(spr_rock_bg, 0, _bg_x, _bg_y);
+                }
+            }
+
+            if (sprite_exists(global.chapter_icon.sprite)) {
+                var _icon_size = SPLASH_ICON_SIZE * layout_scale;
+                var _icon_margin = SPLASH_MARGIN * layout_scale;
+                draw_sprite_stretched(global.chapter_icon.sprite, 0, _icon_margin, _icon_margin, _icon_size, _icon_size);
+                draw_sprite_stretched(global.chapter_icon.sprite, 0, pixel_width - _icon_margin - _icon_size, _icon_margin, _icon_size, _icon_size);
+            }
+
+            surface_reset_target();
+
+            // Each capture is a runtime sprite; generating and freeing them one at a time keeps a full chapter out of texture memory.
+            for (var i = 0; i < array_length(items); i++) {
+                var _item = items[i];
+                var _image = _item.unit.draw_unit_image();
+                if (_image.unit_sprite != spr_none && sprite_exists(_image.unit_sprite)) {
+                    surface_set_target(_surface);
+                    _image.draw_enlarged(_item.x * layout_scale, _item.y * layout_scale, _item.scale * layout_scale);
+                    surface_reset_target();
+                }
+                _image.destroy_image();
+            }
+
+            surface_set_target(_surface);
+            for (var i = 0; i < array_length(labels); i++) {
+                var _label = labels[i];
+                draw_set_alpha(1);
+                draw_set_font(cjk_font(_label.font));
+                draw_set_halign(fa_center);
+                draw_set_valign(fa_top);
+                draw_set_color(_label.colour);
+                draw_text_transformed(_label.x * layout_scale, _label.y * layout_scale, string_hash_to_newline(_label.text), _label.scale * layout_scale, _label.scale * layout_scale, 0);
+            }
+            surface_reset_target();
+        } catch (_exception) {
+            if (surface_get_target() == _surface) {
+                surface_reset_target();
+            }
+            surface_free(_surface);
+            ERROR_HANDLER.handle_exception(_exception);
+            return "";
+        }
+
+        var _directory = working_directory + "/Screenshots";
+        file_ensure_directory(_directory);
+        var _base_name = _directory + $"/chapter_capture_{global.chapter_name}";
+        var _path = "";
+        for (var i = 0; i <= 1000; i++) {
+            _path = _base_name + string(i) + ".png";
+            if (!file_exists(_path)) {
+                break;
+            }
+        }
+
+        surface_save(_surface, _path);
+        surface_free(_surface);
+
+        if (file_exists(_path)) {
+            LOGGER.debug($"Chapter image saved to: {_path}");
+            return _path;
+        }
+
+        LOGGER.error($"Failed to save chapter image to: {_path}");
+        return "";
+    };
+}

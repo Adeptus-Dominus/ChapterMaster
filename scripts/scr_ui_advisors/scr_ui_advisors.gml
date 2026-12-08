@@ -498,6 +498,14 @@ function scr_ui_advisors() {
         draw_set_font(cjk_font(fnt_40k_30b));
         draw_set_halign(fa_center);
         draw_set_color(c_gray);
+        var _capture = management_buttons.capture_company;
+        _capture.update({x1: xx + 800, y1: yy + 44, bind_scope: obj_ini, bind_method: chapter_splash_capture});
+        _capture.draw();
+
+        draw_set_font(cjk_font(fnt_40k_30b));
+        draw_set_halign(fa_center);
+        draw_set_valign(fa_top);
+        draw_set_color(c_gray);
         draw_text(xx + 800, yy + 74, localize("{0} Chapter Organization", [global.chapter_name]));
     }
 }

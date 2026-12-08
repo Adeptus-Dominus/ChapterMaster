@@ -1537,6 +1537,7 @@ function ComplexSet(_unit) constructor {
         surface_reset_target();
         var prep_surface = surface_create(600, 600);
         surface_set_target(prep_surface);
+        draw_clear_alpha(c_black, 0);
 
         var _texture_draws = setup_complex_livery_shader(draw_unit.role(), draw_unit);
 
