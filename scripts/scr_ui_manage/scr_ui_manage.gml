@@ -773,28 +773,28 @@ function scr_ui_manage() {
             draw_sprite_ext(spr_arrow, 0, xx + 429, yy + 70, 2, 2, 0, c_white, 1); // Left
             draw_sprite_ext(spr_arrow, 1, xx + 1110, yy + 70, 2, 2, 0, c_white, 1); // Right
         }
-         var _right_ui_block = {
+        management_objects.right_ui_block = {
             x1: xx + 1008,
             y1: yy + 141,
             w: 568,
             h: 681,
         };
-        _right_ui_block.x2 = _right_ui_block.x1 + _right_ui_block.w;
-        _right_ui_block.y2 = _right_ui_block.y1 + _right_ui_block.h;
+        management_objects.right_ui_block.x2 = management_objects.right_ui_block.x1 + management_objects.right_ui_block.w;
+        management_objects.right_ui_block.y2 = management_objects.right_ui_block.y1 + management_objects.right_ui_block.h;
 
-        var _actions_block = {
-            x1: _right_ui_block.x1,
+        management_objects.actions_block = {
+            x1: management_objects.right_ui_block.x1,
             y1: yy + 520,
             w: 569,
             h: 302,
         };
-        _actions_block.x2 = _actions_block.x1 + _actions_block.w;
-        _actions_block.y2 = _actions_block.y1 + _actions_block.h;
+        management_objects.actions_block.x2 = management_objects.actions_block.x1 + management_objects.actions_block.w;
+        management_objects.actions_block.y2 = management_objects.actions_block.y1 + management_objects.actions_block.h;
 
-        draw_sprite_stretched(spr_data_slate_back, 0, _actions_block.x1, _actions_block.y1, _actions_block.w, _actions_block.h);
-        draw_rectangle_color_simple(_actions_block.x1, _actions_block.y1, _actions_block.x2, _actions_block.y2, 1, c_gray);
-        draw_rectangle_color_simple(_actions_block.x1 + 1, _actions_block.y1 + 1, _actions_block.x2 - 1, _actions_block.y2 - 1, 1, c_black);
-        draw_rectangle_color_simple(_actions_block.x1 + 2, _actions_block.y1 + 2, _actions_block.x2 - 2, _actions_block.y2 - 2, 1, c_gray);
+        draw_sprite_stretched(spr_data_slate_back, 0, management_objects.actions_block.x1, management_objects.actions_block.y1, management_objects.actions_block.w, management_objects.actions_block.h);
+        draw_rectangle_color_simple(management_objects.actions_block.x1, management_objects.actions_block.y1, management_objects.actions_block.x2, management_objects.actions_block.y2, 1, c_gray);
+        draw_rectangle_color_simple(management_objects.actions_block.x1 + 1, management_objects.actions_block.y1 + 1, management_objects.actions_block.x2 - 1, management_objects.actions_block.y2 - 1, 1, c_black);
+        draw_rectangle_color_simple(management_objects.actions_block.x1 + 2, management_objects.actions_block.y1 + 2, management_objects.actions_block.x2 - 2, management_objects.actions_block.y2 - 2, 1, c_gray);
 
         draw_set_color(c_white);
         // Back
@@ -1261,8 +1261,8 @@ function draw_manage_selection_buttons() {
     var _load_row_total_h = (_load_button_h * 2) + _load_button_h_gap; // Load + gap + Reload
 
     button.h = 30;
-    var action_button_bottom_y = _right_ui_block.y2 - 6 - 30 - _load_row_total_h - _load_button_h_gap;
-    var action_button_x = _right_ui_block.x1 + 26;
+    var action_button_bottom_y = management_objects.right_ui_block.y2 - 6 - 30 - _load_row_total_h - _load_button_h_gap;
+    var action_button_x = management_objects.right_ui_block.x1 + 26;
     button.x1 = action_button_x;
     button.y1 = action_button_bottom_y;
     button.x2 = button.x1 + button.w;
@@ -1325,7 +1325,7 @@ function draw_manage_selection_buttons() {
     }
 
     var action_button_top_y = action_button_bottom_y - (button.h + button.v_gap);
-    action_button_x = _right_ui_block.x1 + 26;
+    action_button_x = management_objects.right_ui_block.x1 + 26;
     button.y1 = action_button_top_y;
 
     // // Designate as boarder unit
@@ -1410,7 +1410,7 @@ function draw_manage_selection_buttons() {
         }
     }
     button.h = _load_button_h;
-    button.x1 = _right_ui_block.x1 + 26;
+    button.x1 = management_objects.right_ui_block.x1 + 26;
     button.y1 = action_button_bottom_y + 30 + _load_button_h_gap;
     button.x2 = button.x1 + button.w;
     button.y2 = button.y1 + button.h;
@@ -1454,22 +1454,22 @@ function draw_manage_selection_buttons() {
         button.draw(false);
     }
 
-    var top_x = _actions_block.x1 + 26;
-    var top_y = _actions_block.y1 + 70;
+    var top_x = management_objects.actions_block.x1 + 26;
+    var top_y = management_objects.actions_block.y1 + 70;
 
-    var _filter_right = _actions_block.x2 - 26;
+    var _filter_right = management_objects.actions_block.x2 - 26;
     var _filter_next_y = top_y;
 
     if (sel_uni[1] != "") {
         // How much space the selected unit takes
         draw_set_font(cjk_font(fnt_40k_30b));
-        draw_text_transformed(_actions_block.x1 + 26, _actions_block.y1 + 6, localize("Selection: {0} space", [man_size]), 0.5, 0.5, 0);
+        draw_text_transformed(management_objects.actions_block.x1 + 26, management_objects.actions_block.y1 + 6, localize("Selection: {0} space", [man_size]), 0.5, 0.5, 0);
         // List of selected units
         draw_set_font(cjk_font(fnt_40k_14));
-        draw_text_ext(_actions_block.x1 + 26, _actions_block.y1 + 30, selecting_dudes, -1, 550);
+        draw_text_ext(management_objects.actions_block.x1 + 26, management_objects.actions_block.y1 + 30, selecting_dudes, -1, 550);
         // Options for the selected unit
         // draw_set_font(cjk_font(fnt_40k_30b));
-        // draw_text_transformed(_actions_block.x1 + 4, _actions_block.x1 + 64,"Options:",0.5,0.5,0);
+        // draw_text_transformed(management_objects.actions_block.x1 + 4, management_objects.actions_block.x1 + 64,"Options:",0.5,0.5,0);
 
         // Select all units button
         // button reset code

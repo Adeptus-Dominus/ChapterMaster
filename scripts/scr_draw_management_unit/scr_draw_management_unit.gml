@@ -198,8 +198,7 @@ function scr_draw_management_unit(selected, yy = 0, xx = 0, draw = true, click_l
                         _draw_coords[0] + _circle_radius,
                         _draw_coords[1] + _circle_radius,
                     ];
-                    var _specialistdir = management_objects.specialistdir
-                    _specialistdir = _unit.specialist_tooltips(_data.name, _data.min_exp);
+                    management_objects.specialistdir = _unit.specialist_tooltips(_data.name, _data.min_exp);
 
                     if (scr_hit(_draw_coords_mouse)) {
                         draw_set_alpha(0.8);
