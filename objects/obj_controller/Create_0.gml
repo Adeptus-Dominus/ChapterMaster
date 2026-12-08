@@ -93,7 +93,8 @@ map_scale = 1;
 scale_mod = 1;
 unit_manage_constants = {};
 unit_manage_constants.current_data = "";
-management_buttons = false;
+management_objects = false;
+recruit_view_variables = {};
 display_unit = undefined;
 
 camera_moved_this_turn = true;
@@ -1036,10 +1037,12 @@ serialize = function() {
         "armamentarium",
         "lair_styles",
         "reclusiam_vars",
-        "management_buttons",
+        "management_objects",
         "settings_buttons_ui_components",
         "camera_moved_this_turn",
         "jailed_marines",
+        "diplo_buttons",
+        "recruit_view_variables"
     ];
     var _excluded_from_save_start = ["restart_"];
 

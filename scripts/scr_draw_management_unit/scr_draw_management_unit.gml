@@ -198,7 +198,8 @@ function scr_draw_management_unit(selected, yy = 0, xx = 0, draw = true, click_l
                         _draw_coords[0] + _circle_radius,
                         _draw_coords[1] + _circle_radius,
                     ];
-                    specialistdir = _unit.specialist_tooltips(_data.name, _data.min_exp);
+                    var _specialistdir = management_objects.specialistdir
+                    _specialistdir = _unit.specialist_tooltips(_data.name, _data.min_exp);
 
                     if (scr_hit(_draw_coords_mouse)) {
                         draw_set_alpha(0.8);
@@ -220,9 +221,9 @@ function scr_draw_management_unit(selected, yy = 0, xx = 0, draw = true, click_l
                         }
                     }
 
-                    draw_circle_colour(_draw_coords[0], _draw_coords[1], _circle_radius, specialistdir.colors[0], specialistdir.colors[1], 0);
+                    draw_circle_colour(_draw_coords[0], _draw_coords[1], _circle_radius, management_objects.specialistdir.colors[0], management_objects.specialistdir.colors[1], 0);
                     draw_set_alpha(1.0);
-                    array_push(potential_tooltip, [specialistdir.spec_tip, _draw_coords_mouse]);
+                    array_push(management_objects.potential_tooltip, [management_objects.specialistdir.spec_tip, _draw_coords_mouse]);
                 }
             }
         }
@@ -321,14 +322,14 @@ function scr_draw_management_unit(selected, yy = 0, xx = 0, draw = true, click_l
         if (man[selected] == "man") {
             if (ma_health[selected] <= 0) {
                 hpColor = c_red;
-                array_push(health_tooltip, [localize("Critical Health State! Bionic augmentation is required!"), [xx + 250, yy + 64, xx + 300, yy + 85]]);
+                array_push(management_objects.health_tooltip, [localize("Critical Health State! Bionic augmentation is required!"), [xx + 250, yy + 64, xx + 300, yy + 85]]);
             } else if (ma_health[selected] <= 15) {
                 hpColor = c_yellow;
             }
 
             if (ma_promote[selected] > 0 && !unit_specialist && obj_controller.command_set[2] != 0) {
                 xpColor = c_yellow;
-                array_push(promotion_tooltip, [localize("Promotion Recommended"), [xx + 335, yy + 64, xx + 385, yy + 85]]);
+                array_push(management_objects.promotion_tooltip, [localize("Promotion Recommended"), [xx + 335, yy + 64, xx + 385, yy + 85]]);
             }
 
             draw_text_color(xpText[0], xpText[1], xpText[2], xpColor, xpColor, xpColor, xpColor, 1);
