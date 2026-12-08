@@ -346,7 +346,7 @@ function ValueShifter(value_text, data = {}) constructor {
 
     static update = function(data = {}) {
         move_data_to_current_scope(data, true);
-        reactive_string.update({x1, y1, text: $"{string_tag}:{current_value}"});
+        reactive_string.update({x1, y1, text: $"{localize_button_text(string_tag)}:{current_value}"});
 
         var _react_width_diff = (reactive_string.w / 2) + 10;
         decrease_button.update({x1: x1 - _react_width_diff - decrease_button.w, y1: y1});
@@ -1295,11 +1295,16 @@ function add_ui_title(title_param) {
     // title is now either a ReactiveString instance or noone
     title = noone;
     if (is_string(title_param) && title_param != "") {
-        title = new ReactiveString(title_param, x1, y1);
+        title = new ReactiveString(localize_button_text(title_param), x1, y1);
     } else if (is_struct(title_param)) {
-        // entire title_param struct becomes the ReactiveString's data packet;
-        // text_param is left as "" since the struct's own "text" value will set it via update()/move_data_to_current_scope
-        title = new ReactiveString("", x1, y1, title_param);
+        // clone the data packet, localize its text/tooltip, then let
+        // ReactiveString pick up the remaining fields via update()
+        var _title_data = variable_clone(title_param);
+        _title_data[$ LANG_ENTRY_TEXT] = localize_button_text(title_param);
+        if (struct_exists(_title_data, "tooltip")) {
+            _title_data.tooltip = localize_button_text(_title_data.tooltip);
+        }
+        title = new ReactiveString("", x1, y1, _title_data);
     }
 }
 

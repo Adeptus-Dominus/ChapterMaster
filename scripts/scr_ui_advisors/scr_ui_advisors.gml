@@ -501,6 +501,24 @@ function scr_ui_advisors() {
         draw_set_font(cjk_font(fnt_40k_30b));
         draw_set_halign(fa_center);
         draw_set_color(c_gray);
-        draw_text(xx + 800, yy + 74, localize("{0} Chapter Organization", [global.chapter_name]));
+        if (!is_struct(management_buttons)) {
+            init_manage_buttons();
+        }
+        var _title = management_buttons.chapter_organization;
+        _title.update({
+            x1: xx + 800,
+            y1: yy + 74,
+            text: localize("{0} Chapter Organization", [global.chapter_name]),
+        });
+        _title.draw();
+
+        var _capture = management_buttons.capture_company;
+        _capture.update({
+            x1: _title.x1 + _title.w / 2 + 10,
+            y1: yy + 74 + (_title.h - _capture.h) / 2,
+            bind_scope: obj_ini,
+            bind_method: chapter_splash_capture,
+        });
+        _capture.draw();
     }
 }

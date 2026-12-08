@@ -201,6 +201,7 @@ function HelpfulPlaces() constructor {
     main_panel = new DataSlate({
         draggable: true,
         cherub: true,
+        belong_to_gui : true
     });
     var _imperial_help_requests = stars_with_help_requests();
 
@@ -238,8 +239,8 @@ function HelpfulPlaces() constructor {
     main_panel.XX = x1;
     main_panel.YY = y1;
 
-    static entered = function() {
-        return main_panel.entered();
+    static hit = function() {
+        return main_panel.hit();
     };
 
     help_table = new Table({

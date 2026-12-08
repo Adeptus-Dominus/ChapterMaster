@@ -144,17 +144,17 @@ buttons = {
             {
                 str1: "Secluded",
                 font: fnt_40k_14b,
-                tooltip: "Your home system is logistically secluded with no major warp routes",
+                tooltip: "SETUP_HOME_SECLUDED",
             },
             {
                 str1: "Connected",
                 font: fnt_40k_14b,
-                tooltip: "Your home system is connected to the larger imperium and system by warp routes",
+                tooltip: "SETUP_HOME_CONNECTED",
             },
             {
                 str1: "Warp Hub",
                 font: fnt_40k_14b,
-                tooltip: "Your home system is in a very stable warp area, accessible by several warp lanes",
+                tooltip: "SETUP_HOME_WARP_HUB",
             },
         ],
         "Home warp access",
@@ -245,8 +245,8 @@ buttons = {
         min_clamp: 0,
         shift_value: 100,
     }),
-    game_date: new ReactiveString("Game Date", 0, 0, {
-        tooltip: "edit the date your playthrough takes place in",
+    game_date: new ReactiveString(localize("Game Date"), 0, 0, {
+        tooltip: localize("SETUP_GAME_DATE_TOOLTIP"),
     }),
 };
 
