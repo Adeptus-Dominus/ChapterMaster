@@ -204,6 +204,7 @@ serialize = function() {
         "chapter_squad_arrangement",
         "artifact_map",
         "sector_handler",
+        "default_role_data"
     ];
 
     copy_serializable_fields(id, save_data, excluded_from_save);

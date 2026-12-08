@@ -584,7 +584,7 @@ function scr_ui_settings() {
 
 function scr_select_company_settings_ui() {
     // Company Settings
-    var _comp_buttons = settings_buttons_ui_components._company_settings_selection_buttons;
+    var _comp_buttons = settings_buttons_ui_components.company_settings_selection_buttons;
 
     // start at 1 to exclude HQ
     for (var i = 1; i < array_length(_comp_buttons); i++) {
