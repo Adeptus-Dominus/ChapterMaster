@@ -272,14 +272,14 @@ function setup_ui_chapter_settings() {
     ];
     _sets.paint_shine_radio = new RadioSet(_5_opt_radio, {
         text: "Paint Shine",
-        tooltip: "How shiny the majority of marine paint and components will be drawn",
+        tooltip: "SETUP_PAINT_SHINE_TOOLTIP",
     });
 
     _sets.paint_shine_radio.current_selection = obj_controller.paint_shine - 1;
 
     _sets.metallic_shine_radio = new RadioSet(_5_opt_radio, {
         text: "Metallic Shine",
-        tooltip: "How shiny the trim and metallic components of marines will be drawn",
+        tooltip: "SETUP_METALLIC_SHINE_TOOLTIP",
     });
 
     _sets.metallic_shine_radio.current_selection = obj_controller.metallic_shine - 1;

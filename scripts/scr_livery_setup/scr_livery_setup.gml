@@ -27,7 +27,7 @@ function scr_livery_setup() {
     company_radio.draw_title = false;
 
     draw_set_halign(fa_left);
-    draw_text_transformed(580, 118, "Battle Cry:", 0.6, 0.6, 0);
+    draw_text_transformed(580, 118, localize("Battle Cry:"), 0.6, 0.6, 0);
     draw_set_font(cjk_font(fnt_40k_14b));
     battle_cry = text_bars.battle_cry.draw(battle_cry);
 
@@ -45,9 +45,9 @@ function scr_livery_setup() {
             livery_picker.new_colour_pick(_col_areas.selection_val("area_id"));
         }
     } else if (_cur_colouring_options == eLIVERY_COLOURING_OPTIONS.BULK) {
-        var _updater = draw_unit_buttons([500, preview_box.y1 + 20], "Update Sprite");
+        var _updater = draw_unit_buttons([500, preview_box.y1 + 20], localize("Update Sprite"));
         if (scr_hit(_updater)) {
-            tooltip_draw("Click to Update Marine colour picker with Colour settings, warning this will overide Existing colour selections");
+            tooltip_draw(localize("LIVERY_UPDATE_SPRITE_TOOLTIP"));
         }
 
         if (point_and_click(_updater)) {
@@ -144,10 +144,11 @@ function scr_livery_setup() {
     draw_set_font(cjk_font(fnt_40k_30b));
     draw_set_halign(fa_center);
     if (_livery_type != 2) {
-        var liv_string = $"Full Livery \n{livery_picker.role_set == 0 ? "default" : player_role_data[livery_picker.role_set].role}";
+        var _role_name = livery_picker.role_set == 0 ? "default" : player_role_data[livery_picker.role_set].role;
+        var liv_string = $"{localize("Full Livery")} \n{localize(_role_name)}";
         draw_text(160, 100, liv_string);
     } else {
-        draw_text(160, 100, "Company Livery");
+        draw_text(160, 100, localize("Company Livery"));
     }
 
     draw_set_font(cjk_font(fnt_40k_14b));
