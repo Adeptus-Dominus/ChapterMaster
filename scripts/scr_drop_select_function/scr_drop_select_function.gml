@@ -256,10 +256,7 @@ function drop_select_unit_selection() {
                 remove_planet_problem(planet_number, "chaos_lord_meeting", p_target);
             }
 
-            instance_create(0, 0, obj_ncombat);
-            obj_ncombat.battle_object = p_target;
-            obj_ncombat.battle_loc = p_target.name;
-            obj_ncombat.battle_id = planet_number;
+            var _combat = _p_data.new_combat(planet_number)
             obj_ncombat.dropping = 1 - attack;
             obj_ncombat.attacking = attack;
             obj_ncombat.enemy = attacking;
@@ -413,17 +410,13 @@ function chaos_fuck_up_purge() {
                         instance_deactivate_all_safe();
                         instance_activate_object(obj_drop_select);
 
-                        instance_create(0, 0, obj_ncombat);
-                        obj_ncombat.battle_object = obj_drop_select.p_target;
-                        obj_ncombat.battle_loc = obj_drop_select.p_target.name;
-                        obj_ncombat.battle_id = obj_controller.selecting_planet;
-                        obj_ncombat.dropping = 0;
-                        obj_ncombat.attacking = 10;
-                        obj_ncombat.enemy = eFACTION.CHAOS;
-                        obj_ncombat.formation_set = 2;
-                        obj_ncombat.leader = 1;
-                        obj_ncombat.threat = 5;
-                        obj_ncombat.battle_special = "WL10_reveal";
+                        var _combat = p_target.get_planet_data(obj_controller.selecting_planet).new_combat();
+                        _combat.attacking = 10;
+                        _combat.enemy = eFACTION.CHAOS;
+                        _combat.formation_set = 2;
+                        _combat.leader = 1;
+                        _combat.threat = 5;
+                        _combat.battle_special = "WL10_reveal";
                         scr_battle_allies();
                         setup_battle_formations();
                         roster.add_to_battle();

@@ -184,6 +184,7 @@ function scr_purge_world(action_type, action_score) {
             }
         }
         if (has_feature(eP_FEATURES.WARLORD10) && obj_controller.known[10] >= 2 && obj_controller.faction_gender[10] == 1) {
+            var _combat = new_combat();
             with (obj_drop_select) {
                 attacking = 10;
                 obj_controller.cooldown = 30;
@@ -192,18 +193,14 @@ function scr_purge_world(action_type, action_score) {
                 instance_deactivate_all_safe();
                 instance_activate_object(obj_drop_select);
 
-                instance_create(0, 0, obj_ncombat);
-                obj_ncombat.battle_object = p_target;
-                obj_ncombat.battle_loc = p_target.name;
-                obj_ncombat.battle_id = obj_controller.selecting_planet;
-                obj_ncombat.dropping = 0;
-                obj_ncombat.attacking = 10;
-                obj_ncombat.enemy = eFACTION.CHAOS;
-                obj_ncombat.formation_set = 1;
+                _combat.dropping = 0;
+                _combat.attacking = 10;
+                _combat.enemy = eFACTION.CHAOS;
+                _combat.formation_set = 1;
 
-                obj_ncombat.leader = 1;
-                obj_ncombat.threat = 5;
-                obj_ncombat.battle_special = "WL10_later";
+                _combat.leader = 1;
+                _combat.threat = 5;
+                _combat.battle_special = "WL10_later";
                 scr_battle_allies();
                 setup_battle_formations();
                 roster.add_to_battle();

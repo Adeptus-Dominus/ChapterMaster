@@ -247,11 +247,8 @@ function PlanetProblem(_name, _timer, _data, _planet_data) : Problem(_name, _tim
     };
 
     static new_battle = function(battle_opponent_id, special_id = p_id) {
-        var _battle = instance_create(0, 0, obj_ncombat);
+        var _battle = p_data.new_combat();
         _battle.enemy = battle_opponent_id;
-        _battle.battle_object = system;
-        _battle.battle_loc = system.name;
-        _battle.battle_id = planet;
         _battle.battle_special = special_id;
         _battle.special_feature = self;
         return _battle;

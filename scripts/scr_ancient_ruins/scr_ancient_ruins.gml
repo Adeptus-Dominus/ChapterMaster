@@ -24,9 +24,8 @@ function scr_ruins_suprise_attack_player() {
         instance_activate_object(obj_ground_mission);
         var _star = find_star_by_name(obj_ground_mission.loc);
         var _planet = obj_ground_mission.num;
+        var _combat = _star.get_planet_data(_planet).new_combat();
         var _units = obj_ground_mission.display_unit;
-
-        instance_create(0, 0, obj_ncombat);
 
         obj_ncombat.man_size_limit = man_size_limit;
 
@@ -44,10 +43,7 @@ function scr_ruins_suprise_attack_player() {
             }
         }
 
-        obj_ncombat.battle_object = _star;
-        obj_ncombat.battle_loc = _star.name;
         instance_deactivate_object(obj_star);
-        obj_ncombat.battle_id = _planet;
         obj_ncombat.battle_special = "ruins";
         if (obj_ground_mission.ruins_race == 6) {
             obj_ncombat.battle_special = "ruins_eldar";
