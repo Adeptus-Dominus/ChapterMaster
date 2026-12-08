@@ -592,7 +592,7 @@ if (obj_ini.omophagea) {
     if ((enemy == eFACTION.NECRONS) || (enemy == eFACTION.TYRANIDS) || (battle_special == "ship_demon")) {
         eatme += 100;
     }
-    if ((enemy == eFACTION.CHAOS) && (battle_object.p_chaos[battle_id] == 7)) {
+    if ((enemy == eFACTION.CHAOS) && (p_data != noone && p_data.planet_forces[eFACTION.CHAOS] >= 7)) {
         eatme += 200;
     }
 
