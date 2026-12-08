@@ -424,7 +424,7 @@ function PlanetData(_planet, _system) constructor {
         return _new_val;
     };
 
-    static new_combat(){
+    static new_combat = function(){
         var _combat = instance_create_depth(system.x, system.y, object_get_depth(obj_ncombat), obj_ncombat);
         _combat.battle_object = system;
         _combat.battle_loc = system.name;

@@ -256,7 +256,7 @@ function drop_select_unit_selection() {
                 remove_planet_problem(planet_number, "chaos_lord_meeting", p_target);
             }
 
-            var _combat = _p_data.new_combat(planet_number)
+            var _combat = _p_data.new_combat();
             obj_ncombat.dropping = 1 - attack;
             obj_ncombat.attacking = attack;
             obj_ncombat.enemy = attacking;
