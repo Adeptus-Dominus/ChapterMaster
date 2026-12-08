@@ -419,11 +419,11 @@ function ColourItem(_xx, _yy) constructor {
     colours_radio = new RadioSet(_radio_opts);
 
     livery_buttons = {
-        right_trim: new UnitButtonObject({ label: "R Trim", font: fnt_40k_14b }),
-        eye_lense: new UnitButtonObject({ label: "Lenses", font: fnt_40k_14b }),
-        weapon_primary: new UnitButtonObject({ label: "Weapon\nPrimary", font: fnt_40k_14b }),
-        weapon_secondary: new UnitButtonObject({ label: "Weapon\nSecondary", font: fnt_40k_14b }),
-        left_trim: new UnitButtonObject({ label: "L Trim", font: fnt_40k_14b }),
+        right_trim: new UnitButtonObject({ label: "R Trim", font: fnt_40k_14b, color: c_gray }),
+        eye_lense: new UnitButtonObject({ label: "Lenses", font: fnt_40k_14b, color: c_gray }),
+        weapon_primary: new UnitButtonObject({ label: "Weapon\nPrimary", font: fnt_40k_14b, color: c_gray }),
+        weapon_secondary: new UnitButtonObject({ label: "Weapon\nSecondary", font: fnt_40k_14b, color: c_gray }),
+        left_trim: new UnitButtonObject({ label: "L Trim", font: fnt_40k_14b, color: c_gray }),
         freeze: new UnitButtonObject({
             label: "Freeze",
             font: fnt_40k_14b,
@@ -434,7 +434,7 @@ function ColourItem(_xx, _yy) constructor {
             font: fnt_40k_14b,
             tooltip: "LIVERY_SHUFFLE_TOOLTIP",
         }),
-        company_marks: new UnitButtonObject({ label: "Company Marks", font: fnt_40k_14b }),
+        company_marks: new UnitButtonObject({ label: "Company Marks", font: fnt_40k_14b, color: c_gray }),
     };
 
     static lower_left = [
