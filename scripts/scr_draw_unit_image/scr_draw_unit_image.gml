@@ -34,6 +34,20 @@ enum eARMOUR_TYPE {
     NONE,
 }
 
+#macro UNIT_IMAGE_SURFACE_SIZE 600
+#macro UNIT_IMAGE_BODY_X 200
+#macro UNIT_IMAGE_BODY_Y 110
+#macro UNIT_IMAGE_BODY_W 166
+#macro UNIT_IMAGE_BODY_H 271
+#macro UNIT_IMAGE_ANCHOR_Y 90
+#macro UNIT_IMAGE_CROP_X 140
+#macro UNIT_IMAGE_CROP_Y 16
+#macro UNIT_IMAGE_CROP_W 360
+#macro UNIT_IMAGE_CROP_H 360
+#macro UNIT_IMAGE_BODY_LOCAL_X (UNIT_IMAGE_BODY_X - UNIT_IMAGE_CROP_X)
+#macro UNIT_IMAGE_BODY_LOCAL_Y (UNIT_IMAGE_BODY_Y - UNIT_IMAGE_CROP_Y)
+#macro UNIT_IMAGE_ANCHOR_LOCAL_Y (UNIT_IMAGE_ANCHOR_Y - UNIT_IMAGE_CROP_Y)
+
 function surface_clear_and_free(_surface) {
     surface_set_target(_surface);
     draw_clear_alpha(c_black, 0);
@@ -51,14 +65,24 @@ function UnitImage(_unit_sprite) constructor {
 
     static draw = function(xx, yy, _background = false, xscale = 1, yscale = 1, rot = 0, col = c_white, alpha = 1) {
         if (_background) {
-            draw_rectangle_color_simple(xx - 1, yy - 1, xx + 1 + 166, yy + 271 + 1, 0, c_black);
-            draw_rectangle_color_simple(xx - 1, yy - 1, xx + 166 + 1, yy + 271 + 1, 1, c_gray);
-            draw_rectangle_color_simple(xx - 2, yy - 2, xx + 166 + 2, yy + 2 + 271, 1, c_black);
-            draw_rectangle_color_simple(xx - 3, yy - 3, xx + 166 + 3, yy + 3 + 271, 1, c_gray);
+            draw_rectangle_color_simple(xx - 1, yy - 1, xx + 1 + UNIT_IMAGE_BODY_W, yy + UNIT_IMAGE_BODY_H + 1, 0, c_black);
+            draw_rectangle_color_simple(xx - 1, yy - 1, xx + UNIT_IMAGE_BODY_W + 1, yy + UNIT_IMAGE_BODY_H + 1, 1, c_gray);
+            draw_rectangle_color_simple(xx - 2, yy - 2, xx + UNIT_IMAGE_BODY_W + 2, yy + 2 + UNIT_IMAGE_BODY_H, 1, c_black);
+            draw_rectangle_color_simple(xx - 3, yy - 3, xx + UNIT_IMAGE_BODY_W + 3, yy + 3 + UNIT_IMAGE_BODY_H, 1, c_gray);
         }
         if (sprite_exists(unit_sprite)) {
-            draw_sprite_ext(unit_sprite, 0, xx - 200, yy - 90, xscale, yscale, rot, col, alpha);
+            draw_sprite_ext(unit_sprite, 0, xx - UNIT_IMAGE_BODY_LOCAL_X, yy - UNIT_IMAGE_ANCHOR_LOCAL_Y, xscale, yscale, rot, col, alpha);
         }
+    };
+
+    /// @desc Draws the image with the marine's frame anchored at the given top-left corner.
+    /// @param {Real} _x Left edge of the frame.
+    /// @param {Real} _y Top edge of the frame.
+    /// @param {Real} _scale Scale relative to the captured image.
+    /// @param {Real} _col Colour tint.
+    /// @param {Real} _alpha Alpha.
+    static draw_enlarged = function(_x, _y, _scale, _col = c_white, _alpha = 1) {
+        draw(_x + UNIT_IMAGE_BODY_LOCAL_X * (1 - _scale), _y + UNIT_IMAGE_ANCHOR_LOCAL_Y - UNIT_IMAGE_BODY_LOCAL_Y * _scale, false, _scale, _scale, 0, _col, _alpha);
     };
 
     static draw_part = function(xx, yy, left, top, width, height, _background = false, xscale = 1, yscale = 1, rot = 0, col = c_white, alpha = 1) {
@@ -69,7 +93,7 @@ function UnitImage(_unit_sprite) constructor {
             draw_rectangle_color_simple(xx - 3 + left, yy - 3 + top, xx + width + 3, yy + 3 + height, 1, c_gray);
         }
         if (sprite_exists(unit_sprite)) {
-            draw_sprite_part(unit_sprite, 0, left + 200, top + 90, width, height, xx, yy);
+            draw_sprite_part(unit_sprite, 0, left + UNIT_IMAGE_BODY_LOCAL_X, top + UNIT_IMAGE_ANCHOR_LOCAL_Y, width, height, xx, yy);
         }
         x1 = xx;
         y1 = yy;
@@ -91,6 +115,9 @@ function UnitImage(_unit_sprite) constructor {
     };
 
     static destroy_image = function() {
+        if (unit_sprite == spr_none) {
+            return;
+        }
         if (sprite_exists(unit_sprite)) {
             sprite_delete(unit_sprite);
         }
@@ -199,8 +226,8 @@ function set_shader_array(shader_array) {
 function scr_draw_unit_image(_background = false) {
     var _role = active_roles();
     var complex_set = {};
-    var x_surface_offset = 200;
-    var y_surface_offset = 110;
+    var x_surface_offset = UNIT_IMAGE_BODY_X;
+    var y_surface_offset = UNIT_IMAGE_BODY_Y;
 
     var xx = camera_get_view_x(view_camera[0]);
     var yy = camera_get_view_y(view_camera[0]);
@@ -209,7 +236,7 @@ function scr_draw_unit_image(_background = false) {
     var _controller = instance_exists(obj_controller);
     var _creation = instance_exists(obj_creation);
 
-    var unit_surface = surface_create(600, 600);
+    var unit_surface = surface_create(UNIT_IMAGE_SURFACE_SIZE, UNIT_IMAGE_SURFACE_SIZE);
     surface_set_target(unit_surface);
     draw_clear_alpha(c_black, 0); //RESET surface
     draw_set_font(fnt_40k_14b);
@@ -511,7 +538,7 @@ function scr_draw_unit_image(_background = false) {
         return new UnitImage(spr_none);
     }
 
-    var _complete_sprite = sprite_create_from_surface(unit_surface, 0, 0, 600, 600, true, false, 0, 0);
+    var _complete_sprite = sprite_create_from_surface(unit_surface, UNIT_IMAGE_CROP_X, UNIT_IMAGE_CROP_Y, UNIT_IMAGE_CROP_W, UNIT_IMAGE_CROP_H, true, false, 0, 0);
     surface_clear_and_free(unit_surface);
 
     return new UnitImage(_complete_sprite);
