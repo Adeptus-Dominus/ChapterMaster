@@ -498,6 +498,9 @@ function scr_ui_advisors() {
         draw_set_font(cjk_font(fnt_40k_30b));
         draw_set_halign(fa_center);
         draw_set_color(c_gray);
+        if (!is_struct(management_buttons)) {
+            init_manage_buttons();
+        }
         var _title = management_buttons.chapter_organization;
         _title.update({
             x1: xx + 800,
