@@ -1511,23 +1511,35 @@ function draw_manage_selection_buttons() {
 }
 
 #macro SPLASH_MARGIN 40
-#macro SPLASH_TITLE_HEIGHT 64
+#macro SPLASH_TITLE_HEIGHT 68
+#macro SPLASH_CHAPTER_TITLE_SCALE 3.0
+#macro SPLASH_COMPANY_TITLE_SCALE 1.6
+#macro SPLASH_COMPANY_TITLE_HEIGHT 54
+#macro SPLASH_SECTION_TITLE_SCALE 1.5
+#macro SPLASH_SECTION_TITLE_HEIGHT 50
+#macro SPLASH_DEPARTMENT_TITLE_SCALE 1.0
+#macro SPLASH_DEPARTMENT_TITLE_HEIGHT 34
 #macro SPLASH_CELL_W 57
 #macro SPLASH_CELL_H 89
 #macro SPLASH_UNIT_SCALE 0.32
 #macro SPLASH_CAPTAIN_SCALE 0.42
 #macro SPLASH_HEAD_SCALE 0.42
 #macro SPLASH_MASTER_SCALE 1.28
+#macro SPLASH_DREADNOUGHT_SCALE (SPLASH_UNIT_SCALE * 2.5)
 #macro SPLASH_SQUAD_COLUMNS 5
-#macro SPLASH_SPECIALIST_COLUMNS 3
-#macro SPLASH_COMPANIES_PER_ROW 3
+#macro SPLASH_SQUAD_COLUMNS_PER_COMPANY 3
+#macro SPLASH_SQUAD_COLUMN_GAP 20
+#macro SPLASH_SPECIALIST_COLUMNS 4
+#macro SPLASH_COMPANIES_PER_ROW 4
 #macro SPLASH_COMPANY_GAP 24
 #macro SPLASH_BLOCK_PAD 12
 #macro SPLASH_SQUAD_GAP 12
+#macro SPLASH_COMMAND_CAPTAIN_GAP 8
 #macro SPLASH_SECTION_GAP 28
 #macro SPLASH_SPECIALIST_GAP 16
 #macro SPLASH_ICON_SIZE 150
 #macro SPLASH_MAX_SURFACE 8192
+#macro SPLASH_MAX_SCALE 1.6
 #macro SPLASH_BACKGROUND #0b0d0c
 
 /// @desc Renders every marine of the chapter, organised by company and squad, into a PNG splash.
@@ -1610,6 +1622,7 @@ function ChapterSplash() constructor {
             title: company_title(_company),
             captain: undefined,
             squads: [],
+            dreadnoughts: [],
             remaining: [],
         };
 
@@ -1657,7 +1670,15 @@ function ChapterSplash() constructor {
             _record.captain = _captains.units[0];
         }
 
-        _record.remaining = _units.units;
+        for (var i = 0; i < array_length(_units.units); i++) {
+            var _unit = _units.units[i];
+            if (_unit.has_role(eROLE.DREADNOUGHT) || _unit.is_dreadnought()) {
+                array_push(_record.dreadnoughts, _unit);
+            } else {
+                array_push(_record.remaining, _unit);
+            }
+        }
+
         return _record;
     };
 
@@ -1717,8 +1738,8 @@ function ChapterSplash() constructor {
         var _column_width = SPLASH_SPECIALIST_COLUMNS * SPLASH_CELL_W;
         var _height = 0;
 
-        add_label(_group.label, _x + _column_width / 2, _y, 0.7, fnt_40k_30b, c_gray);
-        _height += 22;
+        add_label(_group.label, _x + _column_width / 2, _y, SPLASH_DEPARTMENT_TITLE_SCALE, fnt_40k_30b, c_gray);
+        _height += SPLASH_DEPARTMENT_TITLE_HEIGHT;
 
         if (is_struct(_group.head)) {
             add_item(_group.head, _x + (_column_width - UNIT_IMAGE_BODY_W * SPLASH_HEAD_SCALE) / 2, _y + _height, SPLASH_HEAD_SCALE);
@@ -1736,62 +1757,115 @@ function ChapterSplash() constructor {
         return _height;
     };
 
-    static layout_squad_column = function(_squads, _x, _y) {
+    static squad_block_height = function(_squad) {
+        var _leader_height = is_struct(_squad.leader) ? SPLASH_CELL_H : 0;
+        var _member_rows = ceil(array_length(_squad.members) / SPLASH_SQUAD_COLUMNS);
+        return _leader_height + _member_rows * SPLASH_CELL_H + SPLASH_SQUAD_GAP;
+    };
+
+    static layout_squad_block = function(_squad, _x, _y) {
         var _squad_width = SPLASH_SQUAD_COLUMNS * SPLASH_CELL_W;
         var _cursor = _y;
 
-        for (var i = 0; i < array_length(_squads); i++) {
-            var _squad = _squads[i];
-            if (is_struct(_squad.leader)) {
-                add_item(_squad.leader, _x + (_squad_width - UNIT_IMAGE_BODY_W * SPLASH_UNIT_SCALE) / 2, _cursor, SPLASH_UNIT_SCALE);
-                _cursor += SPLASH_CELL_H;
-            }
-
-            var _member_count = array_length(_squad.members);
-            for (var m = 0; m < _member_count; m++) {
-                var _row = m div SPLASH_SQUAD_COLUMNS;
-                var _column = m mod SPLASH_SQUAD_COLUMNS;
-                add_item(_squad.members[m], _x + _column * SPLASH_CELL_W + unit_offset_x(SPLASH_UNIT_SCALE), _cursor + _row * SPLASH_CELL_H, SPLASH_UNIT_SCALE);
-            }
-            _cursor += ceil(_member_count / SPLASH_SQUAD_COLUMNS) * SPLASH_CELL_H + SPLASH_SQUAD_GAP;
+        if (is_struct(_squad.leader)) {
+            add_item(_squad.leader, _x + (_squad_width - UNIT_IMAGE_BODY_W * SPLASH_UNIT_SCALE) / 2, _cursor, SPLASH_UNIT_SCALE);
+            _cursor += SPLASH_CELL_H;
         }
+
+        var _member_count = array_length(_squad.members);
+        for (var m = 0; m < _member_count; m++) {
+            var _row = m div SPLASH_SQUAD_COLUMNS;
+            var _column = m mod SPLASH_SQUAD_COLUMNS;
+            add_item(_squad.members[m], _x + _column * SPLASH_CELL_W + unit_offset_x(SPLASH_UNIT_SCALE), _cursor + _row * SPLASH_CELL_H, SPLASH_UNIT_SCALE);
+        }
+        _cursor += ceil(_member_count / SPLASH_SQUAD_COLUMNS) * SPLASH_CELL_H + SPLASH_SQUAD_GAP;
 
         return _cursor - _y;
     };
 
-    static layout_company = function(_company, _x, _y, _width) {
-        add_label(_company.title, _x + _width / 2, _y, 1.1, fnt_40k_30b);
-
-        var _content_y = _y + 40;
-        var _squad_width = SPLASH_SQUAD_COLUMNS * SPLASH_CELL_W;
-        var _left_x = _x + SPLASH_BLOCK_PAD;
-        var _right_x = _x + _width - SPLASH_BLOCK_PAD - _squad_width;
-        var _center_x = _left_x + _squad_width;
-        var _center_width = _right_x - _center_x;
-
-        var _center_height = 0;
-        if (is_struct(_company.captain)) {
-            _center_height = UNIT_IMAGE_BODY_H * SPLASH_CAPTAIN_SCALE;
-            add_item(_company.captain, _center_x + (_center_width - UNIT_IMAGE_BODY_W * SPLASH_CAPTAIN_SCALE) / 2, _content_y, SPLASH_CAPTAIN_SCALE);
+    static layout_squad_column = function(_squads, _x, _y) {
+        var _cursor = _y;
+        for (var i = 0; i < array_length(_squads); i++) {
+            _cursor += layout_squad_block(_squads[i], _x, _cursor);
         }
+        return _cursor - _y;
+    };
 
-        var _left_squads = [];
-        var _right_squads = [];
+    static layout_company = function(_company, _x, _y, _width) {
+        add_label(_company.title, _x + _width / 2, _y, SPLASH_COMPANY_TITLE_SCALE, fnt_40k_30b);
+
+        var _content_y = _y + SPLASH_COMPANY_TITLE_HEIGHT;
+        var _squad_width = SPLASH_SQUAD_COLUMNS * SPLASH_CELL_W;
+        var _squad_columns_width = _squad_width * SPLASH_SQUAD_COLUMNS_PER_COMPANY + SPLASH_SQUAD_COLUMN_GAP * (SPLASH_SQUAD_COLUMNS_PER_COMPANY - 1);
+        var _start_x = _x + (_width - _squad_columns_width) / 2;
+
+        var _command_squad = undefined;
+        var _other_squads = [];
         for (var i = 0; i < array_length(_company.squads); i++) {
-            if (i mod 2 == 0) {
-                array_push(_left_squads, _company.squads[i]);
+            var _squad = _company.squads[i];
+            if (!is_struct(_command_squad) && _squad.type == "command_squad") {
+                _command_squad = _squad;
             } else {
-                array_push(_right_squads, _company.squads[i]);
+                array_push(_other_squads, _squad);
             }
         }
 
-        var _squads_height = max(
-            layout_squad_column(_left_squads, _left_x, _content_y),
-            layout_squad_column(_right_squads, _right_x, _content_y),
-            _center_height
-        );
+        var _middle_pre_height = 0;
+        if (is_struct(_company.captain)) {
+            _middle_pre_height += UNIT_IMAGE_BODY_H * SPLASH_CAPTAIN_SCALE + SPLASH_COMMAND_CAPTAIN_GAP;
+        }
+        if (is_struct(_command_squad)) {
+            _middle_pre_height += squad_block_height(_command_squad);
+        }
+        for (var i = 0; i < array_length(_company.dreadnoughts); i++) {
+            _middle_pre_height += UNIT_IMAGE_BODY_H * SPLASH_DREADNOUGHT_SCALE + SPLASH_SQUAD_GAP;
+        }
 
-        var _bottom = _content_y + _squads_height;
+        var _left_squads = [];
+        var _middle_squads = [];
+        var _right_squads = [];
+        var _left_estimate = 0;
+        var _middle_estimate = _middle_pre_height;
+        var _right_estimate = 0;
+        for (var i = 0; i < array_length(_other_squads); i++) {
+            var _squad = _other_squads[i];
+            var _squad_height = squad_block_height(_squad);
+            if (_middle_estimate <= _left_estimate && _middle_estimate <= _right_estimate) {
+                array_push(_middle_squads, _squad);
+                _middle_estimate += _squad_height;
+            } else if (_left_estimate <= _right_estimate) {
+                array_push(_left_squads, _squad);
+                _left_estimate += _squad_height;
+            } else {
+                array_push(_right_squads, _squad);
+                _right_estimate += _squad_height;
+            }
+        }
+
+        var _left_x = _start_x;
+        var _middle_x = _left_x + _squad_width + SPLASH_SQUAD_COLUMN_GAP;
+        var _right_x = _middle_x + _squad_width + SPLASH_SQUAD_COLUMN_GAP;
+
+        var _left_height = layout_squad_column(_left_squads, _left_x, _content_y);
+        var _right_height = layout_squad_column(_right_squads, _right_x, _content_y);
+
+        var _middle_cursor = _content_y;
+        if (is_struct(_company.captain)) {
+            add_item(_company.captain, _middle_x + (_squad_width - UNIT_IMAGE_BODY_W * SPLASH_CAPTAIN_SCALE) / 2, _middle_cursor, SPLASH_CAPTAIN_SCALE);
+            _middle_cursor += UNIT_IMAGE_BODY_H * SPLASH_CAPTAIN_SCALE + SPLASH_COMMAND_CAPTAIN_GAP;
+        }
+        if (is_struct(_command_squad)) {
+            _middle_cursor += layout_squad_block(_command_squad, _middle_x, _middle_cursor);
+        }
+        for (var i = 0; i < array_length(_company.dreadnoughts); i++) {
+            add_item(_company.dreadnoughts[i], _middle_x + (_squad_width - UNIT_IMAGE_BODY_W * SPLASH_DREADNOUGHT_SCALE) / 2, _middle_cursor, SPLASH_DREADNOUGHT_SCALE);
+            _middle_cursor += UNIT_IMAGE_BODY_H * SPLASH_DREADNOUGHT_SCALE + SPLASH_SQUAD_GAP;
+        }
+        _middle_cursor += layout_squad_column(_middle_squads, _middle_x, _middle_cursor);
+        var _middle_height = _middle_cursor - _content_y;
+
+        var _content_height = max(_left_height, _middle_height, _right_height);
+        var _bottom = _content_y + _content_height;
         if (array_length(_company.remaining) > 0) {
             var _columns = floor((_width - SPLASH_BLOCK_PAD * 2) / SPLASH_CELL_W);
             _bottom += SPLASH_SECTION_GAP;
@@ -1826,13 +1900,13 @@ function ChapterSplash() constructor {
         var _top_width = _left_width + _master_width + _right_width + _left_gap + _right_gap;
 
         var _squad_width = SPLASH_SQUAD_COLUMNS * SPLASH_CELL_W;
-        var _company_width = _squad_width * 2 + SPLASH_CELL_W * 2 + SPLASH_BLOCK_PAD * 2;
+        var _company_width = _squad_width * SPLASH_SQUAD_COLUMNS_PER_COMPANY + SPLASH_SQUAD_COLUMN_GAP * (SPLASH_SQUAD_COLUMNS_PER_COMPANY - 1) + SPLASH_BLOCK_PAD * 2;
         var _companies_width = SPLASH_COMPANIES_PER_ROW * _company_width + (SPLASH_COMPANIES_PER_ROW - 1) * SPLASH_COMPANY_GAP;
 
         design_width = max(_top_width, _companies_width) + SPLASH_MARGIN * 2;
 
         var _y = SPLASH_MARGIN;
-        add_label(localize("{0} Chapter", [global.chapter_name]), design_width / 2, _y, 2.2, fnt_fancy);
+        add_label(localize("{0} Chapter", [global.chapter_name]), design_width / 2, _y, SPLASH_CHAPTER_TITLE_SCALE, fnt_fancy);
         _y += SPLASH_TITLE_HEIGHT;
 
         var _top_y = _y;
@@ -1860,37 +1934,37 @@ function ChapterSplash() constructor {
         _y = _top_y + max(_master_height, _specialist_height) + SPLASH_SECTION_GAP;
 
         if (array_length(honour_guard) > 0) {
-            add_label(localize("Honour Guard"), design_width / 2, _y, 1.1, fnt_40k_30b, c_gray);
-            _y += 36;
+            add_label(localize("Honour Guard"), design_width / 2, _y, SPLASH_SECTION_TITLE_SCALE, fnt_40k_30b, c_gray);
+            _y += SPLASH_SECTION_TITLE_HEIGHT;
             _y += layout_centered_rows(honour_guard, design_width / 2, _y, 10);
             _y += SPLASH_SECTION_GAP;
         }
 
         if (array_length(headquarters) > 0) {
-            add_label(localize("Headquarters"), design_width / 2, _y, 1.1, fnt_40k_30b, c_gray);
-            _y += 36;
+            add_label(localize("Headquarters"), design_width / 2, _y, SPLASH_SECTION_TITLE_SCALE, fnt_40k_30b, c_gray);
+            _y += SPLASH_SECTION_TITLE_HEIGHT;
             _y += layout_centered_rows(headquarters, design_width / 2, _y, 10);
             _y += SPLASH_SECTION_GAP;
         }
 
-        var _companies_start_x = (design_width - _companies_width) / 2;
-        var _row_height = 0;
-        for (var i = 0; i < array_length(companies); i++) {
-            var _slot = i mod SPLASH_COMPANIES_PER_ROW;
-            if (_slot == 0) {
-                if (i > 0) {
-                    _y += _row_height + SPLASH_COMPANY_GAP;
-                }
-                _row_height = 0;
+        var _company_index = 0;
+        var _first_row = true;
+        while (_company_index < array_length(companies)) {
+            if (!_first_row) {
+                _y += SPLASH_COMPANY_GAP;
             }
-
-            var _company_x = _companies_start_x + _slot * (_company_width + SPLASH_COMPANY_GAP);
-            if (i == array_length(companies) - 1 && _slot == 0) {
-                _company_x = (design_width - _company_width) / 2;
+            var _row_count = min(SPLASH_COMPANIES_PER_ROW, array_length(companies) - _company_index);
+            var _row_width = _row_count * _company_width + (_row_count - 1) * SPLASH_COMPANY_GAP;
+            var _row_x = (design_width - _row_width) / 2;
+            var _row_height = 0;
+            for (var i = 0; i < _row_count; i++) {
+                var _company_x = _row_x + i * (_company_width + SPLASH_COMPANY_GAP);
+                _row_height = max(_row_height, layout_company(companies[_company_index + i], _company_x, _y, _company_width));
             }
-            _row_height = max(_row_height, layout_company(companies[i], _company_x, _y, _company_width));
+            _y += _row_height;
+            _company_index += _row_count;
+            _first_row = false;
         }
-        _y += _row_height;
 
         design_height = _y + SPLASH_MARGIN;
 
@@ -1898,7 +1972,7 @@ function ChapterSplash() constructor {
             design_height = max(design_height, items[i].y + UNIT_IMAGE_BODY_H * items[i].scale + SPLASH_MARGIN);
         }
 
-        layout_scale = min(1, SPLASH_MAX_SURFACE / design_width, SPLASH_MAX_SURFACE / design_height);
+        layout_scale = min(SPLASH_MAX_SCALE, SPLASH_MAX_SURFACE / design_width, SPLASH_MAX_SURFACE / design_height);
         pixel_width = min(SPLASH_MAX_SURFACE, ceil(design_width * layout_scale));
         pixel_height = min(SPLASH_MAX_SURFACE, ceil(design_height * layout_scale));
     };
