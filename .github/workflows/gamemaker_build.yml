@@ -230,6 +230,33 @@ jobs:
 
           gm-cli package --target "${{ matrix.target }}" --runtime $env:RUNTIME --toolchain gms2 --output $outputName --verbose $yypPath
 
+      - name: Bundle legacy OpenSSL libraries (Linux)
+        if: matrix.target == 'linux'
+        shell: bash
+        working-directory: ${{ steps.find_yyp.outputs.yyp-dir }}
+        run: |
+          set -euo pipefail
+
+          LIBSSL_DEB="libssl1.0.0_1.0.1-4ubuntu5.45+steamrt1.2+srt1_amd64.deb"
+          LIBSSL_URL="https://repo.steampowered.com/steamrt/pool/main/o/openssl/libssl1.0.0_1.0.1-4ubuntu5.45%2Bsteamrt1.2%2Bsrt1_amd64.deb"
+          LIBSSL_DEB_SHA256="d5e5d8caee471a0c62363626dec2b72aaae15db756aa80af1b0151ff31c0b98f"
+
+          curl -fsSL -o "$LIBSSL_DEB" "$LIBSSL_URL"
+          echo "${LIBSSL_DEB_SHA256}  ${LIBSSL_DEB}" | sha256sum -c -
+
+          mkdir -p openssl-legacy
+          dpkg-deb -x "$LIBSSL_DEB" openssl-legacy
+
+          ZIP="$PWD/ChapterMaster-${{ steps.version_info.outputs.suffix }}-Linux.zip"
+          (cd openssl-legacy/lib/x86_64-linux-gnu && \
+              zip -j "$ZIP" libcrypto.so.1.0.0 libssl.so.1.0.0)
+
+          unzip -Z1 "$ZIP" | grep -F 'libcrypto.so.1.0.0' > /dev/null
+          unzip -Z1 "$ZIP" | grep -F 'libssl.so.1.0.0' > /dev/null
+
+          rm -rf openssl-legacy "$LIBSSL_DEB"
+
+
       - name: Upload artifact
         uses: actions/upload-artifact@v7
         with:
