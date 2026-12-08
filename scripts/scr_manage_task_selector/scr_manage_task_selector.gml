@@ -1,6 +1,6 @@
 /// @self Asset.GMObject.obj_controller
 function scr_manage_task_selector() {
-    if (exit_button.draw_shutter(400, 70, "Exit", 0.5, true)) {
+    if (management_objects.exit_button.draw_shutter(400, 70, "Exit", 0.5, true)) {
         if (selection_data.purpose_code == "artifact_equip") {
             scr_toggle_lib();
             obj_controller.menu_artifact = selection_data.artifact;
@@ -27,8 +27,8 @@ function scr_manage_task_selector() {
     }
     if (selection_data.purpose_code != "manage") {
         if (_man_count == 0 || _man_count > selection_data.number) {
-            proceed_button.draw_shutter(1110, 70, "Proceed", 0.5, false);
-        } else if (proceed_button.draw_shutter(1110, 70, "Proceed", 0.5, true)) {
+            management_objects.proceed_button.draw_shutter(1110, 70, "Proceed", 0.5, false);
+        } else if (management_objects.proceed_button.draw_shutter(1110, 70, "Proceed", 0.5, true)) {
             if (selection_data.select_type == eMISSION_SELECT_TYPE.UNITS) {
                 task_selector_man_manage();
             } else {

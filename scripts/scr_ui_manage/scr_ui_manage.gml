@@ -403,7 +403,7 @@ function company_specific_management() {
     // Draw the company followed by chapters name
     draw_text(800, 64, localize("{0}, {1}", [_company_name, global.chapter_name]));
     if (managing <= 10) {
-        var _text_input = management_buttons.company_namer;
+        var _text_input = management_objects.company_namer;
 
         obj_ini.company_title[managing] = _text_input.draw(obj_ini.company_title[managing]);
         _allow_shorts = !_text_input.allow_input;
@@ -418,11 +418,11 @@ function company_specific_management() {
 
 /// @self Asset.GMObject.obj_controller
 function alternative_manage_views(x1, y1) {
-    //for some reason management_buttons keeps dying so hopefully this will solve the issue until something better can be found
-    if (!is_struct(management_buttons)) {
+    //for some reason management_objects keeps dying so hopefully this will solve the issue until something better can be found
+    if (!is_struct(management_objects) || !array_length(struct_get_names(management_objects))) {
         init_manage_buttons();
     }
-    var _squad_button = management_buttons.squad_toggle;
+    var _squad_button = management_objects.squad_toggle;
     _squad_button.update({x1: x1 + 5, y1: y1 + 6, label: !obj_controller.view_squad && !obj_controller.company_report ? "Squad View" : "Company View", keystroke: keyboard_check_pressed(ord("S")) && allow_shortcuts});
 
     if (company_data.has_squads) {
@@ -435,14 +435,14 @@ function alternative_manage_views(x1, y1) {
     }
 
     if (!view_squad) {
-        var _profile_toggle = management_buttons.profile_toggle;
+        var _profile_toggle = management_objects.profile_toggle;
         _profile_toggle.update({label: !unit_profile ? "Show Profile" : "Hide Profile", x1: _squad_button.x2, y1: _squad_button.y1, keystroke: keyboard_check_pressed(ord("P")) && allow_shortcuts});
         if (_profile_toggle.draw(!text_bar)) {
             unit_profile = !unit_profile;
         }
 
         if (unit_profile) {
-            var bio_toggle = management_buttons.bio_toggle;
+            var bio_toggle = management_objects.bio_toggle;
             bio_toggle.update({label: !unit_bio ? "Show Bio" : "Hide Bio", x1: _profile_toggle.x2, y1: _profile_toggle.y1, keystroke: keyboard_check_pressed(ord("B")) && allow_shortcuts});
             if (bio_toggle.draw(!text_bar)) {
                 unit_bio = !unit_bio;
@@ -455,17 +455,17 @@ function alternative_manage_views(x1, y1) {
 
     // if profile is visible, place after profile toggle
     if (!view_squad) {
-        _last_button_x = management_buttons.profile_toggle.x2;
-        _last_button_y = management_buttons.profile_toggle.y1;
+        _last_button_x = management_objects.profile_toggle.x2;
+        _last_button_y = management_objects.profile_toggle.y1;
 
         // if bio visible, place after bio toggle
         if (unit_profile) {
-            _last_button_x = management_buttons.bio_toggle.x2;
-            _last_button_y = management_buttons.bio_toggle.y1;
+            _last_button_x = management_objects.bio_toggle.x2;
+            _last_button_y = management_objects.bio_toggle.y1;
         }
     }
 
-    var _capture_button = management_buttons.capture_image;
+    var _capture_button = management_objects.capture_image;
     _capture_button.update({x1: _last_button_x, y1: _last_button_y});
 
     if (is_struct(obj_controller.unit_focus) && _capture_button.draw(!text_bar)) {
@@ -773,28 +773,28 @@ function scr_ui_manage() {
             draw_sprite_ext(spr_arrow, 0, xx + 429, yy + 70, 2, 2, 0, c_white, 1); // Left
             draw_sprite_ext(spr_arrow, 1, xx + 1110, yy + 70, 2, 2, 0, c_white, 1); // Right
         }
-        right_ui_block = {
+        management_objects.right_ui_block = {
             x1: xx + 1008,
             y1: yy + 141,
             w: 568,
             h: 681,
         };
-        right_ui_block.x2 = right_ui_block.x1 + right_ui_block.w;
-        right_ui_block.y2 = right_ui_block.y1 + right_ui_block.h;
+        management_objects.right_ui_block.x2 = management_objects.right_ui_block.x1 + management_objects.right_ui_block.w;
+        management_objects.right_ui_block.y2 = management_objects.right_ui_block.y1 + management_objects.right_ui_block.h;
 
-        actions_block = {
-            x1: right_ui_block.x1,
+        management_objects.actions_block = {
+            x1: management_objects.right_ui_block.x1,
             y1: yy + 520,
             w: 569,
             h: 302,
         };
-        actions_block.x2 = actions_block.x1 + actions_block.w;
-        actions_block.y2 = actions_block.y1 + actions_block.h;
+        management_objects.actions_block.x2 = management_objects.actions_block.x1 + management_objects.actions_block.w;
+        management_objects.actions_block.y2 = management_objects.actions_block.y1 + management_objects.actions_block.h;
 
-        draw_sprite_stretched(spr_data_slate_back, 0, actions_block.x1, actions_block.y1, actions_block.w, actions_block.h);
-        draw_rectangle_color_simple(actions_block.x1, actions_block.y1, actions_block.x2, actions_block.y2, 1, c_gray);
-        draw_rectangle_color_simple(actions_block.x1 + 1, actions_block.y1 + 1, actions_block.x2 - 1, actions_block.y2 - 1, 1, c_black);
-        draw_rectangle_color_simple(actions_block.x1 + 2, actions_block.y1 + 2, actions_block.x2 - 2, actions_block.y2 - 2, 1, c_gray);
+        draw_sprite_stretched(spr_data_slate_back, 0, management_objects.actions_block.x1, management_objects.actions_block.y1, management_objects.actions_block.w, management_objects.actions_block.h);
+        draw_rectangle_color_simple(management_objects.actions_block.x1, management_objects.actions_block.y1, management_objects.actions_block.x2, management_objects.actions_block.y2, 1, c_gray);
+        draw_rectangle_color_simple(management_objects.actions_block.x1 + 1, management_objects.actions_block.y1 + 1, management_objects.actions_block.x2 - 1, management_objects.actions_block.y2 - 1, 1, c_black);
+        draw_rectangle_color_simple(management_objects.actions_block.x1 + 2, management_objects.actions_block.y1 + 2, management_objects.actions_block.x2 - 2, management_objects.actions_block.y2 - 2, 1, c_gray);
 
         draw_set_color(c_white);
         // Back
@@ -805,9 +805,9 @@ function scr_ui_manage() {
         yy += 77;
 
         //TODO store these in global tooltip storage
-        potential_tooltip = [];
-        health_tooltip = [];
-        promotion_tooltip = [];
+        management_objects.potential_tooltip = [];
+        management_objects.health_tooltip = [];
+        management_objects.promotion_tooltip = [];
 
         //tooltip text to tell you if a unit is eligible for special roles
 
@@ -1247,9 +1247,9 @@ function draw_manage_selection_buttons() {
             }
         }
     }
-    gen_tooltip(potential_tooltip);
-    gen_tooltip(promotion_tooltip);
-    gen_tooltip(health_tooltip);
+    gen_tooltip(management_objects.potential_tooltip);
+    gen_tooltip(management_objects.promotion_tooltip);
+    gen_tooltip(management_objects.health_tooltip);
 
     // Draw interaction and selection buttons
     draw_set_font(cjk_font(fnt_40k_14b));
@@ -1261,8 +1261,8 @@ function draw_manage_selection_buttons() {
     var _load_row_total_h = (_load_button_h * 2) + _load_button_h_gap; // Load + gap + Reload
 
     button.h = 30;
-    var action_button_bottom_y = right_ui_block.y2 - 6 - 30 - _load_row_total_h - _load_button_h_gap;
-    var action_button_x = right_ui_block.x1 + 26;
+    var action_button_bottom_y = management_objects.right_ui_block.y2 - 6 - 30 - _load_row_total_h - _load_button_h_gap;
+    var action_button_x = management_objects.right_ui_block.x1 + 26;
     button.x1 = action_button_x;
     button.y1 = action_button_bottom_y;
     button.x2 = button.x1 + button.w;
@@ -1325,7 +1325,7 @@ function draw_manage_selection_buttons() {
     }
 
     var action_button_top_y = action_button_bottom_y - (button.h + button.v_gap);
-    action_button_x = right_ui_block.x1 + 26;
+    action_button_x = management_objects.right_ui_block.x1 + 26;
     button.y1 = action_button_top_y;
 
     // // Designate as boarder unit
@@ -1410,7 +1410,7 @@ function draw_manage_selection_buttons() {
         }
     }
     button.h = _load_button_h;
-    button.x1 = right_ui_block.x1 + 26;
+    button.x1 = management_objects.right_ui_block.x1 + 26;
     button.y1 = action_button_bottom_y + 30 + _load_button_h_gap;
     button.x2 = button.x1 + button.w;
     button.y2 = button.y1 + button.h;
@@ -1454,22 +1454,22 @@ function draw_manage_selection_buttons() {
         button.draw(false);
     }
 
-    var top_x = actions_block.x1 + 26;
-    var top_y = actions_block.y1 + 70;
+    var top_x = management_objects.actions_block.x1 + 26;
+    var top_y = management_objects.actions_block.y1 + 70;
 
-    var _filter_right = actions_block.x2 - 26;
+    var _filter_right = management_objects.actions_block.x2 - 26;
     var _filter_next_y = top_y;
 
     if (sel_uni[1] != "") {
         // How much space the selected unit takes
         draw_set_font(cjk_font(fnt_40k_30b));
-        draw_text_transformed(actions_block.x1 + 26, actions_block.y1 + 6, localize("Selection: {0} space", [man_size]), 0.5, 0.5, 0);
+        draw_text_transformed(management_objects.actions_block.x1 + 26, management_objects.actions_block.y1 + 6, localize("Selection: {0} space", [man_size]), 0.5, 0.5, 0);
         // List of selected units
         draw_set_font(cjk_font(fnt_40k_14));
-        draw_text_ext(actions_block.x1 + 26, actions_block.y1 + 30, selecting_dudes, -1, 550);
+        draw_text_ext(management_objects.actions_block.x1 + 26, management_objects.actions_block.y1 + 30, selecting_dudes, -1, 550);
         // Options for the selected unit
         // draw_set_font(cjk_font(fnt_40k_30b));
-        // draw_text_transformed(actions_block.x1 + 4, actions_block.x1 + 64,"Options:",0.5,0.5,0);
+        // draw_text_transformed(management_objects.actions_block.x1 + 4, management_objects.actions_block.x1 + 64,"Options:",0.5,0.5,0);
 
         // Select all units button
         // button reset code

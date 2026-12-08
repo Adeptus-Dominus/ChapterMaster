@@ -156,7 +156,7 @@ function basic_manage_settings() {
 }
 
 function init_manage_buttons() {
-    management_buttons = {
+    management_objects = {
         squad_toggle: new UnitButtonObject({
             style: "pixel",
             label: "Squad View",

@@ -833,8 +833,9 @@ function set_up_recruitment_view() {
         onceh = 1;
         cooldown = 8000;
         click = 1;
-        recruit_list_pane = new DataSlate();
-        recruit_list_pane.inside_method = function() {
+        recruit_view_variables = {};
+        recruit_view_variables.recruit_list_pane = new DataSlate();
+        recruit_view_variables.recruit_list_pane.inside_method = function() {
             var xx = camera_get_view_x(view_camera[0]);
             var yy = camera_get_view_y(view_camera[0]) + 60;
             draw_set_font(cjk_font(fnt_40k_30b));
@@ -857,8 +858,8 @@ function set_up_recruitment_view() {
                 }
             }
         };
-        left_panel = new DataSlate();
-        middle_panel = new DataSlate();
+        recruit_view_variables.left_panel = new DataSlate();
+        recruit_view_variables.middle_panel = new DataSlate();
     }
 }
 
@@ -1080,21 +1081,21 @@ function scr_draw_recruit_advisor() {
 
     draw_sprite(spr_arrow, 0, xx + 494, yy + 515);
     draw_sprite(spr_arrow, 1, xx + 717, yy + 515);
-    recruit_list_pane.draw(xx + 940, yy + 66, 0.72);
-    left_panel.inside_method = function() {
+    recruit_view_variables.recruit_list_pane.draw(xx + 940, yy + 66, 0.72);
+    recruit_view_variables.left_panel.inside_method = function() {
         var xx = camera_get_view_x(view_camera[0]);
         var yy = camera_get_view_y(view_camera[0]);
         draw_set_halign(fa_left);
         draw_set_font(cjk_font(fnt_40k_14));
-        if (left_panel.percent_cut > 90) {
+        if (recruit_view_variables.left_panel.percent_cut > 90) {
             var trial_data = scr_trial_data();
             var cur_trial = trial_data[recruit_trial];
             draw_text_ext(xx + 20 + 16, yy + 120, string_hash_to_newline(scr_compile_trial_bonus_string(cur_trial)), -1, 280);
         }
     };
     if (scr_hit(lower_middle_box)) {
-        left_panel.percent_mod_draw_cut(xx + 10, yy + 38, 0.38, 1, 6);
+        recruit_view_variables.left_panel.percent_mod_draw_cut(xx + 10, yy + 38, 0.38, 1, 6);
     } else {
-        left_panel.percent_mod_draw_cut(xx + 10, yy + 38, 0.38, 1, -6);
+        recruit_view_variables.left_panel.percent_mod_draw_cut(xx + 10, yy + 38, 0.38, 1, -6);
     }
 }
