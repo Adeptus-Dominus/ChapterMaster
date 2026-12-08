@@ -734,52 +734,43 @@ function ColourItem(_xx, _yy) constructor {
                 }
             }
             var _btns = livery_buttons;
-            _btns.right_trim.x1 = xx - 90;
-            _btns.right_trim.y1 = yy + 31;
+            _btns.right_trim.update({x1: xx - 90, y1: yy + 31});
             _btns.right_trim.draw(false);
             image_location_maps.right_trim = move_location_relative(
                 [_btns.right_trim.x1, _btns.right_trim.y1, _btns.right_trim.x2, _btns.right_trim.y2], -xx, -yy);
-            _btns.eye_lense.x1 = xx - 90;
-            _btns.eye_lense.y1 = yy + image_location_maps.right_trim[3];
+            _btns.eye_lense.update({x1: xx - 90, y1: yy + image_location_maps.right_trim[3]});
             _btns.eye_lense.draw(false);
             image_location_maps.eye_lense = move_location_relative(
                 [_btns.eye_lense.x1, _btns.eye_lense.y1, _btns.eye_lense.x2, _btns.eye_lense.y2], -xx, -yy);
-            _btns.weapon_primary.x1 = xx - 90;
-            _btns.weapon_primary.y1 = yy + image_location_maps.eye_lense[3];
+            _btns.weapon_primary.update({x1: xx - 90, y1: yy + image_location_maps.eye_lense[3]});
             _btns.weapon_primary.draw(false);
             image_location_maps.weapon_primary = move_location_relative(
                 [_btns.weapon_primary.x1, _btns.weapon_primary.y1, _btns.weapon_primary.x2, _btns.weapon_primary.y2], -xx, -yy);
-            _btns.weapon_secondary.x1 = xx - 90;
-            _btns.weapon_secondary.y1 = yy + image_location_maps.weapon_primary[3];
+            _btns.weapon_secondary.update({x1: xx - 90, y1: yy + image_location_maps.weapon_primary[3]});
             _btns.weapon_secondary.draw(false);
             image_location_maps.weapon_secondary = move_location_relative(
                 [_btns.weapon_secondary.x1, _btns.weapon_secondary.y1, _btns.weapon_secondary.x2, _btns.weapon_secondary.y2], -xx, -yy);
-            _btns.left_trim.x1 = xx + 150;
-            _btns.left_trim.y1 = yy + 31;
+            _btns.left_trim.update({x1: xx + 150, y1: yy + 31});
             _btns.left_trim.draw(false);
             image_location_maps.left_trim = move_location_relative(
                 [_btns.left_trim.x1, _btns.left_trim.y1, _btns.left_trim.x2, _btns.left_trim.y2], -xx, -yy);
             var _freeze = _btns.freeze;
-            _freeze.x1 = xx + 150;
-            _freeze.y1 = yy + image_location_maps.left_trim[3];
+            _freeze.update({x1: xx + 150, y1: yy + image_location_maps.left_trim[3]});
             _freeze.color = freeze_armour ? c_green : c_red;
             if (_freeze.draw(true)) {
                 freeze_armour = !freeze_armour;
             }
             var _shuffle = _btns.shuffle;
-            _shuffle.x1 = xx + 150;
-            _shuffle.y1 = _freeze.y2;
+            _shuffle.update({x1: xx + 150, y1: _freeze.y2});
             _shuffle.color = c_green;
             if (_shuffle.draw(true)) {
                 freeze_armour = !freeze_armour;
                 shuffle_dummy();
                 reset_image();
             }
-            _btns.company_marks.x1 = xx - 30;
-            _btns.company_marks.y1 = yy - 40;
+            _btns.company_marks.update({x1: xx - 30, y1: yy - 40});
             _btns.company_marks.draw(false);
-            image_location_maps.company_marks = move_location_relative(
-                [_btns.company_marks.x1, _btns.company_marks.y1, _btns.company_marks.x2, _btns.company_marks.y2], -xx, -yy);
+            image_location_maps.company_marks = move_location_relative([_btns.company_marks.x1, _btns.company_marks.y1, _btns.company_marks.x2, _btns.company_marks.y2], -xx, -yy);
             if (dummy_marine ?? true) {
                 dummy_marine = new DummyMarine();
             }
