@@ -1019,6 +1019,7 @@
     {"id":{"name":"TooltipBuilder","path":"scripts/TooltipBuilder/TooltipBuilder.yy",},},
     {"id":{"name":"turn_towards_point","path":"scripts/turn_towards_point/turn_towards_point.yy",},},
     {"id":{"name":"UIComponents","path":"scripts/UIComponents/UIComponents.yy",},},
+    {"id":{"name":"UIContainer","path":"scripts/UIContainer/UIContainer.yy",},},
     {"id":{"name":"UINodeScripts","path":"scripts/UINodeScripts/UINodeScripts.yy",},},
     {"id":{"name":"UIRenderComponents","path":"scripts/UIRenderComponents/UIRenderComponents.yy",},},
     {"id":{"name":"UpdateChecker","path":"scripts/UpdateChecker/UpdateChecker.yy",},},

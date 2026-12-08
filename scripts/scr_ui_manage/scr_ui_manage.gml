@@ -1268,9 +1268,13 @@ function draw_manage_selection_buttons() {
     button.x2 = button.x1 + button.w;
     button.y2 = button.y1 + button.h;
 
+    var equip_possible = !_non_control_loc && man_size > 0;
+    management_objects.update_child("re_equip", {active : equip_possible})
+    management_objects.main_manage_buttons_row_1.update(action_button_x, action_button_bottom_y);
+    management_objects.draw();
+
     // // Re equip button
     button.label = localize("Re-equip");
-    var equip_possible = !_non_control_loc && man_size > 0;
     button.alpha = equip_possible ? 1 : 0.5;
     button.keystroke = keyboard_check(vk_shift) && keyboard_check_pressed(ord("E"));
     button.tooltip = localize("Press Shift E");

@@ -188,7 +188,21 @@ function init_manage_buttons() {
             colour: c_gray,
         }),
         company_namer: new TextBarArea(800, 98, 600, false),
+
+        main_manage_buttons: nnew UIContainer();
     };
+
+    var _container = management_objects.main_manage_buttons_row_1;
+    _container.add({
+        label : "Re-equip",
+        tooltip : "Press Shift E",
+        bind_method : set_up_equip_popup,
+        bind_scope : obj_controller,
+        keystroke : {
+            hold : [vk_shift],
+            press : [ord("E")]
+        },
+    }, "re_equip");
 }
 
 function scr_toggle_manage() {

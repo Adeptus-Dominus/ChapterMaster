@@ -48,6 +48,22 @@ global.virtual_keys_list = [
     vk_decimal,
 ];
 
+function validate_keystroke_data(_data){
+    if (struct_exists(_data, "hold")){
+        for (var i = 0; i < arary_length(_data.hold); i++){
+            if (!keyboard_check(_data.hold[i])){
+                return false;
+            }
+        }
+    }
+    if (struct_exists(_data, "press")){
+        if (!keyboard_check_pressed(_data.press)){
+            return false;
+        }
+    }
+    return true;
+}
+
 // vk_lshift,vk_lcontrol,vk_lalt,vk_rshift,vk_rcontrol,vk_ralt these ones can cause issues
 
 /// @function press_exclusive

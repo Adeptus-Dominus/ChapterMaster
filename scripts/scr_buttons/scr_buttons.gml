@@ -185,12 +185,12 @@ function list_traveler(list, cur_val, move_up_coords, move_down_coords) {
 /// @constructor
 /// @category UI
 /// @description A simple drawable box
-function Box(data) constructor {
+function Box(_data) constructor {
     standard_loc_data();
     colour = CM_GREEN_COLOR;
 
-    static update = function(data) {
-        move_data_to_current_scope(data, true);
+    static update = function(_data) {
+        move_data_to_current_scope(_data, true);
 
         if (w == 0 && x2 > 0) {
             w = x2 - x1;
@@ -203,7 +203,7 @@ function Box(data) constructor {
         x2 = x1 + w;
     };
 
-    update(data);
+    update(_data);
 
     static hit = function() {
         return scr_hit(x1, y1, x2, y2);
@@ -656,8 +656,8 @@ function UnitButtonObject(data = {}) constructor {
         }
 
         if (allow_click && active) {
-            var clicked = point_and_click(_button_click_area) || keystroke;
-            if (clicked) {
+            var _clicked = point_and_click(_button_click_area) || (is_struct(keystroke) && validate_keystroke_data(keystroke));
+            if (_clicked) {
                 if (is_callable(bind_method)) {
                     if (bind_scope != false) {
                         var _method = bind_method;
@@ -670,7 +670,7 @@ function UnitButtonObject(data = {}) constructor {
                 }
             }
             pop_draw_return_values();
-            return clicked;
+            return _clicked;
         } else {
             pop_draw_return_values();
             return false;
