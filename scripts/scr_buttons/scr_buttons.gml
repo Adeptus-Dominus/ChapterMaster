@@ -656,7 +656,8 @@ function UnitButtonObject(data = {}) constructor {
         }
 
         if (allow_click && active) {
-            var _clicked = point_and_click(_button_click_area) || (is_struct(keystroke) && validate_keystroke_data(keystroke));
+            var _keystroke_clicked = is_struct(keystroke) ? validate_keystroke_data(keystroke) : keystroke;
+            var _clicked = point_and_click(_button_click_area) || _keystroke_clicked;
             if (_clicked) {
                 if (is_callable(bind_method)) {
                     if (bind_scope != false) {

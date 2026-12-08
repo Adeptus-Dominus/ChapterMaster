@@ -1255,208 +1255,54 @@ function draw_manage_selection_buttons() {
     draw_set_font(cjk_font(fnt_40k_14b));
     draw_set_color(#50a076);
     var button = new UnitButtonObject();
-    //new load/unload having its own row now, calculated from Y first
-    var _load_button_h = 15;
-    var _load_button_h_gap = 4;
-    var _load_row_total_h = (_load_button_h * 2) + _load_button_h_gap; // Load + gap + Reload
-
-    button.h = 30;
-    var action_button_bottom_y = management_objects.right_ui_block.y2 - 6 - 30 - _load_row_total_h - _load_button_h_gap;
-    var action_button_x = management_objects.right_ui_block.x1 + 26;
-    button.x1 = action_button_x;
-    button.y1 = action_button_bottom_y;
-    button.x2 = button.x1 + button.w;
-    button.y2 = button.y1 + button.h;
 
     var equip_possible = !_non_control_loc && man_size > 0;
-    management_objects.update_child("re_equip", {active : equip_possible})
-    management_objects.main_manage_buttons_row_1.update(action_button_x, action_button_bottom_y);
-    management_objects.draw();
-
-    // // Re equip button
-    button.label = localize("Re-equip");
-    button.alpha = equip_possible ? 1 : 0.5;
-    button.keystroke = keyboard_check(vk_shift) && keyboard_check_pressed(ord("E"));
-    button.tooltip = localize("Press Shift E");
-
-    if (button.draw() && equip_possible) {
-        set_up_equip_popup();
-    }
-    action_button_x += button.w + button.h_gap;
-
-    // // Promote button
-    button.x1 = action_button_x;
-    button.label = localize("Promote");
-    button.keystroke = keyboard_check(vk_shift) && keyboard_check_pressed(ord("P"));
-    button.tooltip = localize("Press Shift P");
     var promote_possible = sel_promoting > 0 && managing > 0 && !_non_control_loc && man_size > 0;
-    button.alpha = promote_possible ? 1 : 0.5;
-    if (button.draw()) {
-        if (promote_possible) {
-            setup_promotion_popup();
-        }
-    }
-    action_button_x += button.w + button.h_gap;
-
-    // // Put in jail button
-    button.x1 = action_button_x;
-    button.label = localize("Jail");
-    button.keystroke = keyboard_check(vk_shift) && keyboard_check_pressed(ord("J"));
-    button.tooltip = localize("Press Shift J");
     var jail_possible = man_size > 0;
-    button.alpha = jail_possible ? 1 : 0.5;
-    if (button.draw()) {
-        if (jail_possible) {
-            jail_selection();
-        }
-    }
-    action_button_x += button.w + button.h_gap;
-
-    // // Add bionics button
-    button.x1 = action_button_x;
-    button.label = localize("Add Bionics");
-    button.keystroke = keyboard_check(vk_shift) && keyboard_check_pressed(ord("B"));
-    button.tooltip = localize("Press Shift B");
     var bionics_possible = man_size > 0;
-    button.alpha = bionics_possible ? 1 : 0.5;
-    if (button.draw()) {
-        if (bionics_possible) {
-            add_bionics_selection();
-            if (is_struct(_unit_focus)) {
-                reset_manage_unit_constants(_unit_focus);
-            }
-        }
-    }
-
-    var action_button_top_y = action_button_bottom_y - (button.h + button.v_gap);
-    action_button_x = management_objects.right_ui_block.x1 + 26;
-    button.y1 = action_button_top_y;
-
-    // // Designate as boarder unit
-    button.x1 = action_button_x;
-    button.label = localize("Set Boarder");
-    button.keystroke = keyboard_check(vk_shift) && keyboard_check_pressed(ord("Q"));
-    button.tooltip = localize("Press Shift Q");
     var boarder_possible = sel_loading != -1 && man_size > 0;
-    button.alpha = boarder_possible ? 1 : 0.5;
-    if (button.draw() && boarder_possible) {
-        if (boarder_possible) {
-            toggle_selection_borders();
-        }
-    }
-    action_button_x += button.w + button.h_gap;
-
-    // // Reset changes button
-    button.x1 = action_button_x;
-    button.label = localize("Reset");
-    button.keystroke = keyboard_check(vk_shift) && keyboard_check_pressed(ord("R"));
-    button.tooltip = localize("Press Shift R");
     var reset_possible = !_non_control_loc && man_size > 0;
-    if (reset_possible) {
-        button.alpha = 1;
-        if (button.draw()) {
-            reset_selection_equipment();
-            if (is_struct(_unit_focus)) {
-                reset_manage_unit_constants(_unit_focus);
-            }
-        }
-    } else {
-        button.alpha = 0.5;
-        button.draw(false);
-    }
-    action_button_x += button.w + button.h_gap;
-
-    // // Transfer to another company button
-    button.x1 = action_button_x;
-    button.label = localize("Transfer");
-    button.keystroke = keyboard_check(vk_shift) && keyboard_check_pressed(ord("T"));
-    button.tooltip = localize("Press Shift T");
     var transfer_possible = !_non_control_loc && man_size > 0;
-    if (transfer_possible) {
-        button.alpha = 1;
-        if (button.draw()) {
-            set_up_transfer_popup();
-        }
-    } else {
-        button.alpha = 0.5;
-        button.draw(false);
-    }
-    action_button_x += button.w + button.h_gap;
-
-    // // Move Ship button
-    button.x1 = action_button_x;
-    button.label = localize("Move Ship");
-    button.keystroke = keyboard_check(vk_shift) && keyboard_check_pressed(ord("M"));
-    button.tooltip = localize("Press Shift M");
-    var moveship_possible = !_non_control_loc && man_size > 0 && selecting_ship > -1;
-    if (moveship_possible) {
-        button.alpha = 1;
-        if (button.draw()) {
-            load_selection();
-        }
-    } else {
-        button.alpha = 0.5;
-        button.draw(false);
-    }
-    action_button_x += button.w + button.h_gap;
-
-    // // Manage Tags button
-    button.x1 = action_button_x;
-    button.label = localize("Manage Tags");
-    button.keystroke = keyboard_check(vk_shift) && keyboard_check_pressed(ord("F"));
-    button.tooltip = localize("Press Shift F"); //Press Shift F";
-    button.alpha = 1;
-    if (button.draw()) {
-        if (!instance_exists(obj_popup)) {
-            set_up_tag_manager();
-        } else if (obj_popup.type == ePOPUP_TYPE.ADD_TAGS) {
-            instance_destroy(obj_popup);
-        }
-    }
-    button.h = _load_button_h;
-    button.x1 = management_objects.right_ui_block.x1 + 26;
-    button.y1 = action_button_bottom_y + 30 + _load_button_h_gap;
-    button.x2 = button.x1 + button.w;
-    button.y2 = button.y1 + button.h;
-    button.label = localize("Load");
+    var moveship_possible = !_non_control_loc && man_size > 0 && sel_loading > -1;
     var load_unload_possible = man_size > 0;
-    button.keystroke = keyboard_check(vk_shift) && keyboard_check_pressed(ord("L"));
-    button.tooltip = localize("Press Shift L");
-    if (load_unload_possible) {
-        button.alpha = 1;
-        if (sel_loading == -1) {
-            if (button.draw()) {
-                load_selection();
-            }
-        } else if (sel_loading != -1) {
-            button.label = localize("Unload");
-            if (button.draw()) {
-                unload_selection();
-            }
-        }
-    } else {
-        button.alpha = 0.5;
-        button.draw(false);
-    }
+    var reload_possible = man_size > 0 && sel_loading == -1;
 
-    button.move("right", true);
+    var _action_row_1 = management_objects.main_manage_buttons_row_1;
+    _action_row_1.update_child("re_equip", {active: equip_possible});
+    _action_row_1.update_child("promote", {active: promote_possible});
+    _action_row_1.update_child("jail", {active: jail_possible});
+    _action_row_1.update_child("add_bionics", {active: bionics_possible});
 
-    button.label = localize("Reload");
-    button.keystroke = false;
-    if (instance_exists(obj_controller) && is_struct(_unit_focus)) {
-        button.tooltip = $"{_unit_focus.last_ship.name}";
-    }
-    reload_possible = man_size > 0 && sel_loading == -1;
-    if (reload_possible) {
-        button.alpha = 1;
-        if (button.draw()) {
-            scr_company_load(selecting_location);
-            load_marines_into_ship(selecting_location, sh_ide, display_unit, true);
-        }
-    } else {
-        button.alpha = 0.5;
-        button.draw(false);
-    }
+    var _action_row_2 = management_objects.main_manage_buttons_row_2;
+    var _load_reload_stack = _action_row_2.get_child("load_reload");
+    _action_row_2.update_child("set_boarder", {active: boarder_possible});
+    _action_row_2.update_child("reset", {active: reset_possible});
+    _action_row_2.update_child("transfer", {active: transfer_possible});
+    _action_row_2.update_child("move_ship", {active: moveship_possible});
+    _load_reload_stack.update_child("load_unload", {
+        active: load_unload_possible,
+        label: sel_loading == -1 ? "Load" : "Unload",
+    });
+    _load_reload_stack.update_child("reload", {
+        active: reload_possible,
+        tooltip: is_struct(_unit_focus) ? _unit_focus.last_ship.name : "",
+    });
+
+    var action_button_x = management_objects.right_ui_block.x1 + 26;
+    // Measure both rows, then anchor the second row to the bottom of the block.
+    _action_row_1.update({x1: action_button_x, y1: 0});
+    _action_row_2.update({x1: action_button_x, y1: 0});
+    _action_row_2.update({
+        x1: action_button_x,
+        y1: management_objects.right_ui_block.y2 - 6 - _action_row_2.h,
+    });
+    _action_row_1.update({
+        x1: action_button_x,
+        y1: _action_row_2.y1 - (_action_row_1.h + _action_row_1.gap),
+    });
+
+    _action_row_1.draw();
+    _action_row_2.draw();
 
     var top_x = management_objects.actions_block.x1 + 26;
     var top_y = management_objects.actions_block.y1 + 70;

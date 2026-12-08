@@ -48,17 +48,25 @@ global.virtual_keys_list = [
     vk_decimal,
 ];
 
-function validate_keystroke_data(_data){
-    if (struct_exists(_data, "hold")){
-        for (var i = 0; i < arary_length(_data.hold); i++){
-            if (!keyboard_check(_data.hold[i])){
+/// @function validate_keystroke_data(_data)
+/// @description Returns true when every key in the "hold" array is held and every key in the "press" array was pressed this frame.
+/// @param {Struct} _data Struct with optional "hold" and "press" arrays of virtual key codes.
+/// @returns {Bool}
+function validate_keystroke_data(_data) {
+    if (struct_exists(_data, "hold")) {
+        var _hold = _data.hold;
+        for (var i = 0; i < array_length(_hold); i++) {
+            if (!keyboard_check(_hold[i])) {
                 return false;
             }
         }
     }
-    if (struct_exists(_data, "press")){
-        if (!keyboard_check_pressed(_data.press)){
-            return false;
+    if (struct_exists(_data, "press")) {
+        var _press = _data.press;
+        for (var i = 0; i < array_length(_press); i++) {
+            if (!keyboard_check_pressed(_press[i])) {
+                return false;
+            }
         }
     }
     return true;

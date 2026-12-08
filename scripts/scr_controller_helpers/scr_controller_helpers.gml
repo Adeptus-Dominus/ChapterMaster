@@ -189,20 +189,158 @@ function init_manage_buttons() {
         }),
         company_namer: new TextBarArea(800, 98, 600, false),
 
-        main_manage_buttons: nnew UIContainer();
+        main_manage_buttons_row_1: new UIContainer({gap: 4}),
+        main_manage_buttons_row_2: new UIContainer({gap: 4}),
     };
 
-    var _container = management_objects.main_manage_buttons_row_1;
-    _container.add({
-        label : "Re-equip",
-        tooltip : "Press Shift E",
-        bind_method : set_up_equip_popup,
-        bind_scope : obj_controller,
-        keystroke : {
-            hold : [vk_shift],
-            press : [ord("E")]
+    var _row_1 = management_objects.main_manage_buttons_row_1;
+    _row_1.add(new UnitButtonObject({
+        label: "Re-equip",
+        tooltip: "Press Shift E",
+        bind_method: set_up_equip_popup,
+        bind_scope: obj_controller,
+        keystroke: {
+            hold: [vk_shift],
+            press: [ord("E")],
         },
-    }, "re_equip");
+    }), "re_equip");
+    _row_1.add(new UnitButtonObject({
+        label: "Promote",
+        tooltip: "Press Shift P",
+        bind_method: setup_promotion_popup,
+        bind_scope: obj_controller,
+        keystroke: {
+            hold: [vk_shift],
+            press: [ord("P")],
+        },
+    }), "promote");
+    _row_1.add(new UnitButtonObject({
+        label: "Jail",
+        tooltip: "Press Shift J",
+        bind_method: jail_selection,
+        bind_scope: obj_controller,
+        keystroke: {
+            hold: [vk_shift],
+            press: [ord("J")],
+        },
+    }), "jail");
+
+    var _bind_add_bionics = function() {
+        add_bionics_selection();
+        if (is_struct(obj_controller.unit_focus)) {
+            reset_manage_unit_constants(obj_controller.unit_focus);
+        }
+    };
+    _row_1.add(new UnitButtonObject({
+        label: "Add Bionics",
+        tooltip: "Press Shift B",
+        bind_method: _bind_add_bionics,
+        bind_scope: obj_controller,
+        keystroke: {
+            hold: [vk_shift],
+            press: [ord("B")],
+        },
+    }), "add_bionics");
+
+    var _row_2 = management_objects.main_manage_buttons_row_2;
+    _row_2.add(new UnitButtonObject({
+        label: "Set Boarder",
+        tooltip: "Press Shift Q",
+        bind_method: toggle_selection_borders,
+        bind_scope: obj_controller,
+        keystroke: {
+            hold: [vk_shift],
+            press: [ord("Q")],
+        },
+    }), "set_boarder");
+
+    var _bind_reset = function() {
+        reset_selection_equipment();
+        if (is_struct(obj_controller.unit_focus)) {
+            reset_manage_unit_constants(obj_controller.unit_focus);
+        }
+    };
+    _row_2.add(new UnitButtonObject({
+        label: "Reset",
+        tooltip: "Press Shift R",
+        bind_method: _bind_reset,
+        bind_scope: obj_controller,
+        keystroke: {
+            hold: [vk_shift],
+            press: [ord("R")],
+        },
+    }), "reset");
+    _row_2.add(new UnitButtonObject({
+        label: "Transfer",
+        tooltip: "Press Shift T",
+        bind_method: set_up_transfer_popup,
+        bind_scope: obj_controller,
+        keystroke: {
+            hold: [vk_shift],
+            press: [ord("T")],
+        },
+    }), "transfer");
+    _row_2.add(new UnitButtonObject({
+        label: "Move Ship",
+        tooltip: "Press Shift M",
+        bind_method: load_selection,
+        bind_scope: obj_controller,
+        keystroke: {
+            hold: [vk_shift],
+            press: [ord("M")],
+        },
+    }), "move_ship");
+
+    var _bind_manage_tags = function() {
+        if (!instance_exists(obj_popup)) {
+            set_up_tag_manager();
+        } else if (obj_popup.type == ePOPUP_TYPE.ADD_TAGS) {
+            instance_destroy(obj_popup);
+        }
+    };
+    _row_2.add(new UnitButtonObject({
+        label: "Manage Tags",
+        tooltip: "Press Shift F",
+        bind_method: _bind_manage_tags,
+        bind_scope: obj_controller,
+        keystroke: {
+            hold: [vk_shift],
+            press: [ord("F")],
+        },
+    }), "manage_tags");
+
+    var _bind_load_unload = function() {
+        if (obj_controller.selecting_ship == -1) {
+            load_selection();
+        } else {
+            unload_selection();
+        }
+    };
+    var _bind_reload = function() {
+        scr_company_load(selecting_location);
+        load_marines_into_ship(selecting_location, sh_ide, display_unit, true);
+    };
+
+    var _load_reload_stack = new UIContainer({
+        flex_direction: "vertical",
+        gap: 4,
+    });
+    _load_reload_stack.add(new UnitButtonObject({
+        label: "Load",
+        tooltip: "Press Shift L",
+        bind_method: _bind_load_unload,
+        bind_scope: obj_controller,
+        keystroke: {
+            hold: [vk_shift],
+            press: [ord("L")],
+        },
+    }), "load_unload");
+    _load_reload_stack.add(new UnitButtonObject({
+        label: "Reload",
+        bind_method: _bind_reload,
+        bind_scope: obj_controller,
+    }), "reload");
+    _row_2.add(_load_reload_stack, "load_reload");
 }
 
 function scr_toggle_manage() {
