@@ -34,6 +34,12 @@ ACCESS_POLICIES = {
 
 
 @dataclass(frozen=True)
+class TaskDef:
+    command: str
+    skip_if_typed: bool = False
+
+
+@dataclass(frozen=True)
 class CommandDef:
     # Registry invariant: each def.agent equals its COMMANDS key.
     agent: str
@@ -42,6 +48,7 @@ class CommandDef:
     sync: Callable[[Runtime], None]
     target: str = "any"
     require_request: bool = False
+    tasks: tuple[TaskDef, ...] = ()
 
 
 COMMANDS = {
@@ -72,12 +79,15 @@ COMMANDS = {
         build_context=issue_sections,
         sync=task_triage,
         target="issue",
+        tasks=(TaskDef("triage", skip_if_typed=True),),
     ),
     "investigate": CommandDef(
         agent="investigate",
-        min_access="read",
+        min_access="triage",
         build_context=issue_sections,
         sync=task_investigate,
+        target="issue",
+        tasks=(TaskDef("triage", skip_if_typed=True), TaskDef("investigate")),
     ),
 }
 

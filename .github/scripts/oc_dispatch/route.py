@@ -2,12 +2,16 @@
 
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 from typing import NamedTuple
 
-from oc_dispatch.registry import ACCESS_POLICIES, COMMANDS
+from oc_dispatch.registry import ACCESS_POLICIES, COMMANDS, TaskDef
 from oc_dispatch.validation import fail, parse_positive_int
+
+
+TRUSTED_ASSOCIATIONS = {"OWNER", "MEMBER", "COLLABORATOR"}
 
 
 class ParsedEvent(NamedTuple):
@@ -73,7 +77,28 @@ def _parse_pull_request_target(payload):
 
 
 def _parse_issues(payload):
-    return ParsedEvent("triage", str(payload["issue"]["number"]), False, "", True)
+    issue = payload["issue"]
+    trusted = issue.get("author_association") in TRUSTED_ASSOCIATIONS
+    return ParsedEvent("triage", str(issue["number"]), False, "", trusted)
+
+
+def _issue_type(runtime, number):
+    result = runtime.github.run(
+        [
+            "gh",
+            "issue",
+            "view",
+            number,
+            "--json",
+            "issueType",
+            "--jq",
+            ".issueType.name // empty",
+        ],
+        check=False,
+    )
+    if result.returncode != 0:
+        return None
+    return result.stdout.strip()
 
 
 def route(runtime):
@@ -150,6 +175,24 @@ def route(runtime):
     if not agent_file.exists():
         fail(f"No agent file for /{command}: {agent_file}")
 
+    tasks = spec.tasks or (TaskDef(command),)
+    for task in tasks:
+        if task.command not in COMMANDS:
+            fail(f"unknown task command {task.command!r}")
+    if any(task.skip_if_typed for task in tasks):
+        issue_type = _issue_type(runtime, number)
+        if issue_type is None:
+            print("::warning::could not read the issue type; running all queued tasks")
+        elif issue_type:
+            tasks = tuple(task for task in tasks if not task.skip_if_typed)
+    if not tasks:
+        runtime.io.skip("the issue already has a type")
+        return
+    queue = [
+        {"idx": idx, "command": task.command, "agent": COMMANDS[task.command].agent}
+        for idx, task in enumerate(tasks)
+    ]
+
     runtime.io.output_result(
         run="true",
         agent=spec.agent,
@@ -158,5 +201,6 @@ def route(runtime):
         is_pr=is_pr,
         notice="",
         request=request,
+        tasks=json.dumps(queue),
     )
     print(f"Routing /{command} to agent {spec.agent} for #{number}.")

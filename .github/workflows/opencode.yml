@@ -55,6 +55,7 @@ jobs:
       notice: ${{ steps.route.outputs.notice }}
       request: ${{ steps.route.outputs.request }}
       trusted_sha: ${{ steps.trusted.outputs.sha }}
+      tasks: ${{ steps.route.outputs.tasks }}
 
     steps:
       - name: Mint Permission Token
@@ -64,6 +65,7 @@ jobs:
           client-id: ${{ secrets.LYRA_CLIENT_ID }}
           private-key: ${{ secrets.LYRA_PRIVATE_KEY }}
           permission-administration: read
+          permission-issues: read
           permission-pull-requests: read
 
       - name: Mint Issues Token
@@ -121,233 +123,33 @@ jobs:
           gh issue comment "${{ steps.route.outputs.number }}" --body \
             "Usage: \`/ask <question>\`, \`/do <request>\`, \`/review\`, \`/triage [hint]\`, or \`/investigate\`."
 
-  agent:
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
+  run_tasks:
     needs: route
-    if: needs.route.outputs.run == 'true'
-    concurrency:
-      group: oc-${{ github.event.issue.number || github.event.pull_request.number || github.run_id }}
-      cancel-in-progress: true
-    outputs:
-      branch: ${{ steps.workspace.outputs.branch }}
-      base_sha: ${{ steps.workspace.outputs.base_sha }}
-      fork: ${{ steps.workspace.outputs.fork }}
-      skip: ${{ steps.context.outputs.skip }}
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v6
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-
-      - name: Prepare workspace
-        id: workspace
-        env:
-          GH_TOKEN: ${{ github.token }}
-          IS_PR: ${{ needs.route.outputs.is_pr }}
-          NUMBER: ${{ needs.route.outputs.number }}
-        run: |
-          TRUSTED_SHA="${{ needs.route.outputs.trusted_sha }}"
-
-          if [ "$IS_PR" = "true" ] && [ -n "$NUMBER" ]; then
-            gh pr checkout "$NUMBER"
-            # Agent discovery still scans .opencode for the location even when
-            # project config is disabled. Strip untrusted project config and
-            # agents from the worktree before OpenCode starts.
-            git sparse-checkout init --no-cone
-            git sparse-checkout set '/*' '!/.opencode' '!/.opencode/**' '!/opencode.json' '!/opencode.jsonc'
-          elif [ -n "$NUMBER" ]; then
-            BRANCH="automation/issue-$NUMBER"
-            git fetch origin "$BRANCH" 2>/dev/null || true
-            if git show-ref --verify --quiet "refs/remotes/origin/$BRANCH"; then
-              git checkout -b "$BRANCH" "origin/$BRANCH"
-            else
-              git checkout -b "$BRANCH"
-            fi
-          else
-            git checkout -b "automation/dispatch-$(date +%s)"
-          fi
-
-          # Keep trusted tooling in the global XDG location. Project config
-          # is disabled, but agent discovery still scans the worktree, hence
-          # the sparse checkout above.
-          OC_HOME="$RUNNER_TEMP/xdg/opencode"
-          mkdir -p "$OC_HOME/agents"
-          git show "$TRUSTED_SHA:opencode.jsonc" > "$OC_HOME/opencode.jsonc"
-          sed -i "s|\"docs/|\"$OC_HOME/docs/|g" "$OC_HOME/opencode.jsonc"
-          git archive "$TRUSTED_SHA" .opencode/agents \
-            | tar -x -C "$OC_HOME/agents" --strip-components=2
-          git archive "$TRUSTED_SHA" docs | tar -x -C "$OC_HOME"
-
-          BRANCH=$(git rev-parse --abbrev-ref HEAD)
-          echo "branch=$BRANCH" >> "$GITHUB_OUTPUT"
-          echo "base_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-
-          FORK="false"
-          if [ "$IS_PR" = "true" ] && [ -n "$NUMBER" ]; then
-            if [ "$(gh pr view "$NUMBER" --json isCrossRepository --jq .isCrossRepository)" = "true" ]; then
-              FORK="true"
-            fi
-          fi
-          echo "fork=$FORK" >> "$GITHUB_OUTPUT"
-
-      - name: Build context
-        id: context
-        env:
-          GH_TOKEN: ${{ github.token }}
-          COMMAND: ${{ needs.route.outputs.command }}
-          AGENT: ${{ needs.route.outputs.agent }}
-          NUMBER: ${{ needs.route.outputs.number }}
-          IS_PR: ${{ needs.route.outputs.is_pr }}
-          BRANCH: ${{ steps.workspace.outputs.branch }}
-          LYRA_SLUG: ${{ vars.LYRA_SLUG }}
-          REQUEST_TEXT: ${{ needs.route.outputs.request }}
-        run: |
-          git archive "${{ needs.route.outputs.trusted_sha }}" .github/scripts | tar -x -C "$RUNNER_TEMP"
-          python3 "$RUNNER_TEMP/.github/scripts/oc.py" context
-
-      - name: Install OpenCode
-        if: steps.context.outputs.skip != 'true'
-        env:
-          VERSION: 2.0.27
-        run: curl -fsSL https://opencode.ai/v2/install | bash
-
-      - name: Run OpenCode
-        id: opencode
-        if: steps.context.outputs.skip != 'true'
-        env:
-          OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
-          OPENCODE_MAIN_MODEL: ${{ vars.OPENCODE_MAIN_MODEL }}
-          OPENCODE_VARIANT: ${{ vars.OPENCODE_VARIANT || 'xhigh' }}
-          XDG_CONFIG_HOME: ${{ runner.temp }}/xdg
-          OPENCODE_DISABLE_PROJECT_CONFIG: 'true'
-          GH_TOKEN: ${{ github.token }}
-          GITHUB_TOKEN: ${{ github.token }}
-        run: |
-          MODEL="$OPENCODE_MAIN_MODEL"
-          if [ -n "${OPENCODE_VARIANT:-}" ]; then
-            MODEL="${MODEL%%#*}#$OPENCODE_VARIANT"
-          fi
-          timeout 20m opencode run -m "$MODEL" --agent "${{ needs.route.outputs.agent }}" < /tmp/prompt.txt
-
-      - name: Prepare artifact
-        if: steps.context.outputs.skip != 'true' && steps.opencode.outcome == 'success'
-        run: |
-          mkdir -p "$RUNNER_TEMP/artifact"
-          for f in /tmp/result.json /tmp/review.json; do
-            if [ -f "$f" ]; then
-              cp "$f" "$RUNNER_TEMP/artifact/"
-            fi
-          done
-          if [ "${{ needs.route.outputs.command }}" = "do" ]; then
-            git -c core.hooksPath=/dev/null -c core.fsmonitor=false add -A
-            git -c core.hooksPath=/dev/null -c core.fsmonitor=false diff "${{ steps.workspace.outputs.base_sha }}" --binary > "$RUNNER_TEMP/artifact/changes.patch"
-          fi
-
-      - name: Upload artifacts
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: oc-${{ github.run_id }}-${{ needs.route.outputs.command }}
-          path: ${{ runner.temp }}/artifact
-          if-no-files-found: ignore
-          retention-days: 1
-
-  sync:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    needs: [route, agent]
-    if: needs.route.outputs.run == 'true' && needs.agent.result == 'success' && needs.agent.outputs.skip != 'true'
-    concurrency:
-      group: oc-sync-${{ github.event.issue.number || github.event.pull_request.number || github.run_id }}
-      cancel-in-progress: false
-
-    steps:
-      - name: Mint Issues Token
-        id: issues-token
-        uses: actions/create-github-app-token@v3.2.0
-        with:
-          client-id: ${{ secrets.LYRA_CLIENT_ID }}
-          private-key: ${{ secrets.LYRA_PRIVATE_KEY }}
-          permission-issues: write
-          permission-pull-requests: write
-          permission-contents: read
-
-      - name: Mint Contents Token
-        id: contents-token
-        if: needs.route.outputs.command == 'do'
-        uses: actions/create-github-app-token@v3.2.0
-        with:
-          client-id: ${{ secrets.LYRA_CLIENT_ID }}
-          private-key: ${{ secrets.LYRA_PRIVATE_KEY }}
-          permission-contents: write
-
-      - name: Checkout repository
-        uses: actions/checkout@v6
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-
-      - name: Download artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: oc-${{ github.run_id }}-${{ needs.route.outputs.command }}
-          path: ${{ runner.temp }}/artifact
-
-      - name: Prepare sync workspace
-        env:
-          GH_TOKEN: ${{ steps.issues-token.outputs.token }}
-          IS_PR: ${{ needs.route.outputs.is_pr }}
-          NUMBER: ${{ needs.route.outputs.number }}
-          BRANCH: ${{ needs.agent.outputs.branch }}
-          BASE_SHA: ${{ needs.agent.outputs.base_sha }}
-          SLUG: ${{ steps.issues-token.outputs.app-slug }}
-        run: |
-          if [ "$IS_PR" = "true" ] && [ -n "$NUMBER" ]; then
-            gh pr checkout "$NUMBER"
-          elif [ -n "$NUMBER" ]; then
-            git fetch origin "automation/issue-$NUMBER" 2>/dev/null || true
-          else
-            git checkout -b "automation/dispatch-$(date +%s)"
-          fi
-
-          git fetch origin "$BASE_SHA" 2>/dev/null || true
-          git checkout -B "$BRANCH" "$BASE_SHA"
-
-          BOT_NAME="${SLUG}[bot]"
-          BOT_ID=$(gh api "users/${BOT_NAME}" --jq .id)
-          git config user.name "$BOT_NAME"
-          git config user.email "${BOT_ID}+${BOT_NAME}@users.noreply.github.com"
-
-      - name: Sync
-        env:
-          GH_TOKEN: ${{ steps.issues-token.outputs.token }}
-          PUSH_TOKEN: ${{ steps.contents-token.outputs.token }}
-          AGENT: ${{ needs.route.outputs.agent }}
-          COMMAND: ${{ needs.route.outputs.command }}
-          NUMBER: ${{ needs.route.outputs.number }}
-          IS_PR: ${{ needs.route.outputs.is_pr }}
-          BRANCH: ${{ needs.agent.outputs.branch }}
-          BASE_SHA: ${{ needs.agent.outputs.base_sha }}
-          FORK: ${{ needs.agent.outputs.fork }}
-          REVIEW_SHA: ${{ needs.agent.outputs.base_sha }}
-          PATCH_FILE: ${{ runner.temp }}/artifact/changes.patch
-          DRY_RUN: ${{ inputs.dry_run || 'false' }}
-        run: |
-          for f in result.json review.json; do
-            if [ -f "${{ runner.temp }}/artifact/$f" ]; then
-              cp "${{ runner.temp }}/artifact/$f" "/tmp/$f"
-            fi
-          done
-          git archive "${{ needs.route.outputs.trusted_sha }}" .github/scripts | tar -x -C "$RUNNER_TEMP"
-          python3 "$RUNNER_TEMP/.github/scripts/oc.py" sync
+    if: needs.route.outputs.run == 'true' && needs.route.outputs.tasks != '[]'
+    strategy:
+      max-parallel: 1
+      fail-fast: true
+      matrix:
+        task: ${{ fromJson(needs.route.outputs.tasks) }}
+    uses: ./.github/workflows/opencode-task.yml
+    with:
+      task_index: ${{ matrix.task.idx }}
+      command: ${{ matrix.task.command }}
+      agent: ${{ matrix.task.agent }}
+      number: ${{ needs.route.outputs.number }}
+      is_pr: ${{ needs.route.outputs.is_pr }}
+      request: ${{ needs.route.outputs.request }}
+      trusted_sha: ${{ needs.route.outputs.trusted_sha }}
+      dry_run: ${{ inputs.dry_run || false }}
+      lyra_slug: ${{ vars.LYRA_SLUG }}
+      model: ${{ vars.OPENCODE_MAIN_MODEL }}
+      variant: ${{ vars.OPENCODE_VARIANT }}
+    secrets: inherit
 
   cleanup:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    needs: [route, agent, sync]
+    needs: [route, run_tasks]
     if: always() && (needs.route.outputs.run == 'true' || needs.route.result == 'failure')
 
     steps:
