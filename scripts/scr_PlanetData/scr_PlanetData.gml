@@ -1,4 +1,4 @@
-#macro MAX_PLANET_FORTIFICATION 5;
+#macro MAX_PLANET_FORTIFICATION 6
 
 /// @self Asset.GMObject.obj_star
 /// @param {Real} _planet
