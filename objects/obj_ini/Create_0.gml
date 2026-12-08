@@ -238,6 +238,7 @@ deserialize = function(save_data) {
         "sector_handler",
         "company_lengths",
         "player_role_data",
+        "default_role_data"
     ]; // skip automatic setting of certain vars, handle explicitly later
 
     // Automatic var setting

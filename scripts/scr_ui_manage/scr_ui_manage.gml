@@ -419,7 +419,7 @@ function company_specific_management() {
 /// @self Asset.GMObject.obj_controller
 function alternative_manage_views(x1, y1) {
     //for some reason management_objects keeps dying so hopefully this will solve the issue until something better can be found
-    if (!is_struct(management_objects)) {
+    if (!is_struct(management_objects) || !array_length(struct_get_names(management_objects))) {
         init_manage_buttons();
     }
     var _squad_button = management_objects.squad_toggle;
