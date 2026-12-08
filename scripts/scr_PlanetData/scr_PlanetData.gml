@@ -429,6 +429,7 @@ function PlanetData(_planet, _system) constructor {
         _combat.battle_object = system;
         _combat.battle_loc = system.name;
         _combat.battle_id = planet;
+        return _combat;
     }
 
     static assasinate_governor = function(assaination_type, discovery_modifier) {

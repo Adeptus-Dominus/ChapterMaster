@@ -189,6 +189,8 @@ function scr_purge_world(action_type, action_score) {
             with (obj_drop_select) {
                 instance_deactivate_all_safe();
                 instance_activate_object(obj_drop_select);
+                instance_activate_object(obj_ncombat);
+                instance_activate_object(obj_ncombat.battle_object);
                 attacking = 10;
                 obj_controller.cooldown = 30;
                 combating = 1; // Start battle here
