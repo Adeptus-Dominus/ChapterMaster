@@ -48,6 +48,46 @@ function planet_data_game_start_data() {
         system.warp_lanes = [];
         system.x2 = 0;
     }
+
+    planet_data_setup_dock();
+}
+
+/// @self Struct.PlanetData
+function planet_data_setup_dock() {
+    if (has_feature(eP_FEATURES.SHIP_DOCK)) {
+        return;
+    }
+
+    var _size = 0;
+    switch (planet_type) {
+        case "Forge":
+            _size = 3;
+            break;
+        case "Hive":
+        case "Temperate":
+        case "Shrine":
+            if (irandom(1) == 0) {
+                _size = choose(1, 2);
+            }
+            break;
+        case "Feudal":
+        case "Desert":
+        case "Agri":
+        case "Ice":
+            if (irandom(3) == 0) {
+                _size = 1;
+            }
+            break;
+        case "Lava":
+            if (irandom(4) == 0) {
+                _size = 1;
+            }
+            break;
+    }
+
+    if (_size > 0) {
+        add_feature(eP_FEATURES.SHIP_DOCK, {size: _size});
+    }
 }
 
 /// @self Struct.PlanetData

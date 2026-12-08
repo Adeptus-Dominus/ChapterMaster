@@ -27,11 +27,13 @@ enum eP_FEATURES {
     GENE_STEALER_CULT,
     MISSION,
     ORKSTRONGHOLD,
+    SHIP_DOCK,
 }
 
 // Function creates a new struct planet feature of a  specified type
 function PlanetFeature(_feature_type, _other_data = {}) constructor {
     f_type = _feature_type;
+    uid = scr_uuid_generate();
 
     static reveal_to_player = function() {
         if (player_hidden == 1) {
@@ -108,12 +110,39 @@ function PlanetFeature(_feature_type, _other_data = {}) constructor {
             recruit_type = 0;
             recruit_cost = 0;
             break;
+        case eP_FEATURES.SHIP_DOCK:
+            player_hidden = 0;
+            size = 1;
+            move_data_to_current_scope(_other_data);
+            switch (size) {
+                case 1:
+                    capacity = 3;
+                    break;
+                case 2:
+                    capacity = 9;
+                    break;
+                case 3:
+                    capacity = 20;
+                    break;
+            }
+            space_taken = 0;
+            static has_dock_space = function(dock_space_wanted) {
+                if (size < dock_space_wanted) {
+                    return false;
+                }
+                return capacity - space_taken >= dock_space_wanted;
+            };
+            planet_display = "Docks";
+            break;
         case eP_FEATURES.CHAOSWARBAND:
             if (!struct_exists(_other_data, "patron")) {
                 patron = choose("slaanesh", "tzeentch", "khorne", "nurgle", "undivided");
             } else {
                 self.patron = _other_data.patron;
             }
+            player_hidden = 1;
+            planet_display = 0;
+            break;
         default:
             player_hidden = 1;
             planet_display = 0;

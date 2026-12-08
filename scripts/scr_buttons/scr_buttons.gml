@@ -306,7 +306,7 @@ function ReactiveString(text_param, x1_param = 0, y1_param = 0, data = {}) const
         } else {
             draw_text_outline(x1, y1, text, c_black, colour);
         }
-        if (hit()) {
+        if (tooltip != "" && hit()) {
             tooltip_draw(tooltip);
         }
         pop_draw_return_values();
@@ -479,11 +479,15 @@ function SpriteButton(data) constructor {
     sound_click = SFX_CLICK;
     tooltip_text = "";
     tooltip_w = 300;
+    relative_x = 0;
+    relative_y = 0;
+    bind_method = undefined;
+    bind_scope = false;
 
     is_hovered = false;
     is_clicked = false;
 
-    static update = function(data) {
+    static update = function(data = {}) {
         move_data_to_current_scope(data, true);
         width = sprite_get_width(sprite);
         height = sprite_get_height(sprite);
@@ -493,10 +497,13 @@ function SpriteButton(data) constructor {
 
     /// @desc Updates interaction state and draws the button.
     /// @param {bool} _enabled If false, interaction is disabled and the button appears faded.
+    /// @returns {Bool}
     static draw = function(_enabled = true) {
         add_draw_return_values();
 
-        is_hovered = sr_hit_struct();
+        var _draw_x = x1 + relative_x;
+        var _draw_y = y1 + relative_y;
+        is_hovered = scr_hit(_draw_x, _draw_y, _draw_x + (width * scale_x), _draw_y + (height * scale_y));
         is_clicked = _enabled && is_hovered && mouse_button_clicked();
 
         if (is_hovered) {
@@ -509,12 +516,24 @@ function SpriteButton(data) constructor {
             }
         }
 
+        if (is_clicked && is_callable(bind_method)) {
+            if (bind_scope != false) {
+                var _method = bind_method;
+                with (bind_scope) {
+                    _method();
+                }
+            } else {
+                bind_method();
+            }
+        }
+
         var _draw_sprite = (_enabled && is_hovered && hover_sprite != undefined) ? hover_sprite : sprite;
         var _draw_alpha = _enabled ? (is_hovered ? alpha_hover : alpha_idle) : alpha_disabled;
 
         draw_index = cycle_index ? draw_index + 1 : draw_index;
-        draw_sprite_ext(_draw_sprite, draw_index, x1, y1, scale_x, scale_y, 0, c_white, _draw_alpha);
+        draw_sprite_ext(_draw_sprite, draw_index, _draw_x, _draw_y, scale_x, scale_y, 0, c_white, _draw_alpha);
         pop_draw_return_values();
+        return is_clicked;
     };
 
     update(data);

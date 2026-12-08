@@ -557,7 +557,7 @@ function collect_local_units() {
 
                     ship_use[i] = 0;
                     tump = sh_target.capital_num[i];
-                    ship_max[i] = obj_ini.ship_carrying[tump];
+                    ship_max[i] = fetch_ship(tump).carrying;
                     ship_ide[i] = tump;
 
                     ship_size[i] = 3;
@@ -577,7 +577,7 @@ function collect_local_units() {
 
                     ship_use[i] = 0;
                     tump = sh_target.frigate_num[q];
-                    ship_max[i] = obj_ini.ship_carrying[tump];
+                    ship_max[i] = fetch_ship(tump).carrying;
                     ship_ide[i] = tump;
 
                     ship_size[i] = 2;
@@ -591,13 +591,13 @@ function collect_local_units() {
             q = -1;
             repeat (sh_target.escort_number) {
                 q += 1;
-                if ((sh_target.escort[q] != "") && (obj_ini.ship_carrying[sh_target.escort_num[q]] > 0)) {
+                if ((sh_target.escort[q] != "") && (fetch_ship(sh_target.escort_num[q]).carrying > 0)) {
                     i += 1;
                     ship[i] = sh_target.escort[q];
 
                     ship_use[i] = 0;
                     tump = sh_target.escort_num[q];
-                    ship_max[i] = obj_ini.ship_carrying[tump];
+                    ship_max[i] = fetch_ship(tump).carrying;
                     ship_ide[i] = tump;
 
                     ship_size[i] = 1;

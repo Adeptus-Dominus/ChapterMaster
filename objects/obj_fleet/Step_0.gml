@@ -1,3 +1,9 @@
+lines_of_battle_timer -= 1;
+if (lines_of_battle_timer <= 0) {
+    lines_of_battle_timer = 30;
+    rebuild_lines_of_battle();
+}
+
 if (beg != 0) {
     if ((combat_end > -1) && (!instance_exists(obj_en_ship))) {
         combat_end -= 1;

@@ -114,7 +114,7 @@ arrive_at_waypoint = function() {
 
 full_ship_array = function(exclude_capitals = false, exclude_frigates = false, exclude_escorts = false) {
     var all_ships = [];
-    var _ship_count = array_length(obj_ini.ship);
+    var _ship_count = array_length(obj_ini.ship_data);
 
     if (!exclude_capitals) {
         for (var i = 0; i < array_length(capital_num); i++) {

@@ -77,7 +77,7 @@ function scr_special_view(command_group) {
             }
             if (_unit.ship_location > -1) {
                 var ham = _unit.ship_location;
-                if (obj_ini.ship_location[ham] == "Lost") {
+                if (fetch_ship(ham).location == "Lost") {
                     continue;
                 }
             }

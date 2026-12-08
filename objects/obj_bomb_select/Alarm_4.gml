@@ -19,7 +19,7 @@ for (var b = 0; b < sh_target.capital_number; b++) {
 
         ship_use[i] = 0;
         tump = sh_target.capital_num[i];
-        ship_max[i] = obj_ini.ship_carrying[tump];
+        ship_max[i] = fetch_ship(tump).carrying;
         ship_ide[i] = tump;
 
         bomb_a += 3;
@@ -34,7 +34,7 @@ for (var q = 0; q < sh_target.frigate_number; q++) {
 
         ship_use[i] = 0;
         tump = sh_target.frigate_num[q];
-        ship_max[i] = obj_ini.ship_carrying[tump];
+        ship_max[i] = fetch_ship(tump).carrying;
         ship_ide[i] = tump;
 
         bomb_a += 1;

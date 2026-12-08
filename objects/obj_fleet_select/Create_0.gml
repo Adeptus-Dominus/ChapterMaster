@@ -217,8 +217,8 @@ selection_window.inside_method = function() {
                     }
                 }
 
-                if (obj_ini.ship_maxhp[full_id] > 0) {
-                    ship_health = round((obj_ini.ship_hp[full_id] / obj_ini.ship_maxhp[full_id]) * 100);
+                if (fetch_ship(full_id).max_hp > 0) {
+                    ship_health = round((fetch_ship(full_id).hp / fetch_ship(full_id).max_hp) * 100);
                 }
 
                 if (ship_select == 0) {

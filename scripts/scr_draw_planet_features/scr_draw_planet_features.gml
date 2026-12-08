@@ -214,6 +214,30 @@ function FeatureSelected(_feature, _system, _planet) constructor {
                     body += "To increase recruit success chance more apothecaries will be required on the planet surface.";
                 }
                 break;
+            case eP_FEATURES.SHIP_DOCK:
+                generic = true;
+                title = "Ship Dock";
+                var _size_description = "";
+                var _size_literal = "";
+                var _monastery = planet_data.has_feature(eP_FEATURES.MONASTERY);
+                switch (feature.size) {
+                    case 1:
+                        _size_description = "are small and unsuited to working on medium and large vessels, mostly serving local traders";
+                        _size_literal = "Escort";
+                        break;
+                    case 2:
+                        _size_description = "are large establishments capable of working on a range of larger ships simultaneously";
+                        _size_literal = "Frigate";
+                        break;
+                    case 3:
+                        _size_description = "are huge facilities capable of working on all grades of ships";
+                        _size_literal = "Capital";
+                        break;
+                }
+                var _base_dock = _monastery ? "Your Fortress Monastery docks" : $"The Docks of {planet_data.name()}";
+                body = $"{_base_dock} {_size_description}\n\n";
+                body += $"The docks can berth {feature.capacity} ships up to {_size_literal} size. Ships being worked on cannot participate in combat and take time to recommission.";
+                break;
             case eP_FEATURES.MISSION:
                 feature.draw_data = {
                     x1: xx,

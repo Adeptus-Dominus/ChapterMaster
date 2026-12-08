@@ -17,7 +17,7 @@ if (sh_target != noone) {
 
             ship_use[i] = 0;
             var tump = sh_target.capital_num[s];
-            ship_max[i] = obj_ini.ship_carrying[tump];
+            ship_max[i] = fetch_ship(tump).carrying;
             ship_ide[i] = tump;
             ship_size[i] = 3;
 
@@ -33,7 +33,7 @@ if (sh_target != noone) {
 
             ship_use[i] = 0;
             var tump = sh_target.frigate_num[s];
-            ship_max[i] = obj_ini.ship_carrying[tump];
+            ship_max[i] = fetch_ship(tump).carrying;
             ship_ide[i] = tump;
             ship_size[i] = 2;
 
@@ -43,13 +43,13 @@ if (sh_target != noone) {
         }
     }
     for (var s = 1; s <= sh_target.escort_number; s++) {
-        if ((sh_target.escort[s] != "") && (obj_ini.ship_carrying[sh_target.escort_num[s]] > 0)) {
+        if ((sh_target.escort[s] != "") && (fetch_ship(sh_target.escort_num[s]).carrying > 0)) {
             i += 1;
             ship[i] = sh_target.escort[s];
 
             ship_use[i] = 0;
             var tump = sh_target.escort_num[s];
-            ship_max[i] = obj_ini.ship_carrying[tump];
+            ship_max[i] = fetch_ship(tump).carrying;
             ship_ide[i] = tump;
             ship_size[i] = 1;
 

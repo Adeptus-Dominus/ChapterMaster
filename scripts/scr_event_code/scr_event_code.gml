@@ -131,13 +131,13 @@ function event_end_turn_action() {
                     var last_ship = new_player_ship(new_ship_event, ship_spawn.system.name);
                     var _new_player_fleet = create_player_fleet(ship_spawn.system.x, ship_spawn.system.y, [last_ship]);
 
-                    // show_message(string(obj_ini.ship_class[last_ship])+":"+string(obj_ini.ship[last_ship]));
+                    // show_message(string(fetch_ship(last_ship).class)+":"+string(fetch_ship(last_ship).name));
 
-                    if (obj_ini.ship_size[last_ship] != 1) {
-                        scr_popup("Ship Constructed", $"Your new {obj_ini.ship_class[last_ship]} '{obj_ini.ship[last_ship]}' has finished being constructed.  It is orbiting {ship_spawn.system.name} and awaits its maiden voyage.", "shipyard", "");
+                    if (fetch_ship(last_ship).size != 1) {
+                        scr_popup("Ship Constructed", $"Your new {fetch_ship(last_ship).class} '{fetch_ship(last_ship).name}' has finished being constructed.  It is orbiting {ship_spawn.system.name} and awaits its maiden voyage.", "shipyard", "");
                     }
-                    if (obj_ini.ship_size[last_ship] == 1) {
-                        scr_popup("Ship Constructed", $"Your new {obj_ini.ship_class[last_ship]} Escort '{obj_ini.ship[last_ship]}' has finished being constructed.  It is orbiting {ship_spawn.system.name} and awaits its maiden voyage.", "shipyard", "");
+                    if (fetch_ship(last_ship).size == 1) {
+                        scr_popup("Ship Constructed", $"Your new {fetch_ship(last_ship).class} Escort '{fetch_ship(last_ship).name}' has finished being constructed.  It is orbiting {ship_spawn.system.name} and awaits its maiden voyage.", "shipyard", "");
                     }
                     var bob = instance_create(ship_spawn.system.x + 16, ship_spawn.system.y - 24, obj_star_event);
                     bob.image_alpha = 1;

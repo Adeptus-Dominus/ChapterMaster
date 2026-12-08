@@ -2,7 +2,7 @@ capital_max = capital;
 frigate_max = frigate;
 escort_max = escort;
 
-var x2 = 1200;
+var x2 = room_width - 1200;
 var man = noone;
 var yy = 0;
 
@@ -100,10 +100,10 @@ if ((enemy == eFACTION.ORK) || (enemy == eFACTION.CHAOS)) {
         if (en_column[i] != "") {
             for (s = 0; s < en_num[i]; s += 1) {
                 if (en_size[i] > 1) {
-                    man = instance_create(random_range(1200, 1400), round(random(860) + 50), obj_en_capital);
+                    man = instance_create(random_range(room_width - 1400, room_width - 1200), round(random(860) + 50), obj_en_capital);
                 }
                 if (en_size[i] == 1) {
-                    man = instance_create(random_range(1200, 1400), round(random(860) + 50), obj_en_cruiser);
+                    man = instance_create(random_range(room_width - 1400, room_width - 1200), round(random(860) + 50), obj_en_cruiser);
                 }
                 man.class = en_column[i];
             }

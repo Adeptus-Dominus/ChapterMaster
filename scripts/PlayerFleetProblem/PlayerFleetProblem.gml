@@ -221,7 +221,7 @@ function PlayerFleetProblem(_name, _timer = -1, _data = {}, _fleet = noone) : Fl
                 }
             }
             if (_dead) {
-                obj_ini.ship_carrying[_unit.ship_location] -= _unit.get_unit_size();
+                fetch_ship(_unit.ship_location).carrying -= _unit.get_unit_size();
                 if (_unit.IsSpecialist(SPECIALISTS_STANDARD, true)) {
                     obj_controller.command--;
                 } else {
@@ -268,7 +268,7 @@ function PlayerFleetProblem(_name, _timer = -1, _data = {}, _fleet = noone) : Fl
         if (_artifacts > 0) {
             var _ship = fleet.full_ship_array()[0];
             repeat (_artifacts) {
-                scr_add_artifact("random", "", 4, obj_ini.ship[_ship], _ship);
+                scr_add_artifact("random", "", 4, fetch_ship(_ship).name, _ship);
             }
         }
 

@@ -252,19 +252,19 @@ try {
 
         if (diceh <= 15) {
             var ship, ship_hp;
-            for (var i = 0; i < array_length(obj_ini.ship); i++) {
-                ship[i] = obj_ini.ship[i];
-                ship_hp[i] = obj_ini.ship_hp[i];
+            for (var i = 0; i < array_length(obj_ini.ship_data); i++) {
+                ship[i] = fetch_ship(i).name;
+                ship_hp[i] = fetch_ship(i).hp;
                 if (i == battle_id) {
-                    obj_ini.ship_hp[i] = -50;
-                    scr_recent("ship_destroyed", obj_ini.ship[i], i);
+                    fetch_ship(i).hp = -50;
+                    scr_recent("ship_destroyed", fetch_ship(i).name, i);
                 }
             }
             var _pop = instance_create(0, 0, obj_popup);
             _pop.image = "";
             _pop.title = "Ship Destroyed";
-            _pop.text = $"A handful of loyalist {global.chapter_name} make a fighting retreat to the engine of the vessel, '" + string(obj_ini.ship[battle_id]) + "', and then overload the main reactor.  Your ship explodes in a brilliant cloud of fire.";
-            scr_event_log("red", $"A handful of loyalist {global.chapter_name} overload the main reactor of your vessel '" + string(obj_ini.ship[battle_id]) + "'.");
+            _pop.text = $"A handful of loyalist {global.chapter_name} make a fighting retreat to the engine of the vessel, '" + string(fetch_ship(battle_id).name) + "', and then overload the main reactor.  Your ship explodes in a brilliant cloud of fire.";
+            scr_event_log("red", $"A handful of loyalist {global.chapter_name} overload the main reactor of your vessel '" + string(fetch_ship(battle_id).name) + "'.");
             _pop.mission = "loyalist_destroy_ship";
 
             scr_ini_ship_cleanup();
@@ -360,15 +360,15 @@ try {
         if (defeat == 1) {
             for (var i = 0; i <= 50; i++) {
                 if (i == battle_id) {
-                    obj_ini.ship_hp[i] = -50;
-                    scr_recent("ship_destroyed", obj_ini.ship[i], i);
+                    fetch_ship(i).hp = -50;
+                    scr_recent("ship_destroyed", fetch_ship(i).name, i);
                 }
             }
             var _pop = instance_create(0, 0, obj_popup);
             _pop.image = "";
             _pop.title = "Ship Destroyed";
-            _pop.text = "The daemon has slayed all of your marines onboard.  It works its way to the engine of the vessel, '" + string(obj_ini.ship[battle_id]) + "', and then tears into the main reactor.  Your ship explodes in a brilliant cloud of fire.";
-            scr_event_log("red", "A daemon unbound from an Artifact wreaks havoc upon and destroys your vessel '" + string(obj_ini.ship[battle_id]) + "'.");
+            _pop.text = "The daemon has slayed all of your marines onboard.  It works its way to the engine of the vessel, '" + string(fetch_ship(battle_id).name) + "', and then tears into the main reactor.  Your ship explodes in a brilliant cloud of fire.";
+            scr_event_log("red", "A daemon unbound from an Artifact wreaks havoc upon and destroys your vessel '" + string(fetch_ship(battle_id).name) + "'.");
 
             scr_ini_ship_cleanup();
         }

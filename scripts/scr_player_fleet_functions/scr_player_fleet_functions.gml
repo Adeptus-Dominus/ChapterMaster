@@ -161,7 +161,7 @@ function merge_player_fleets(main_fleet, merge_fleet) {
     var _merge_ships = merge_fleet.full_ship_array();
 
     for (var i = 0; i < array_length(_merge_ships); i++) {
-        if (_merge_ships[i] < array_length(obj_ini.ship)) {
+        if (_merge_ships[i] < array_length(obj_ini.ship_data)) {
             find_and_move_ship_between_fleets(merge_fleet, main_fleet, _merge_ships[i]);
         }
     }
@@ -296,23 +296,24 @@ function add_ship_to_fleet(index, fleet = noone) {
     var _frigates = ["Strike Cruiser"];
 
     if (fleet == noone) {
-        if (array_contains(_capitals, obj_ini.ship_class[index])) {
-            array_push(capital, obj_ini.ship[index]);
+        var _ship = fetch_ship(index);
+        if (array_contains(_capitals, _ship.class)) {
+            array_push(capital, _ship.name);
             array_push(capital_num, index);
             array_push(capital_sel, 0);
-            array_push(capital_uid, obj_ini.ship_uid[index]);
+            array_push(capital_uid, _ship.uid);
             capital_number++;
-        } else if (array_contains(_frigates, obj_ini.ship_class[index])) {
-            array_push(frigate, obj_ini.ship[index]);
+        } else if (array_contains(_frigates, _ship.class)) {
+            array_push(frigate, _ship.name);
             array_push(frigate_num, index);
             array_push(frigate_sel, 0);
-            array_push(frigate_uid, obj_ini.ship_uid[index]);
+            array_push(frigate_uid, _ship.uid);
             frigate_number++;
-        } else if (array_contains(_escorts, obj_ini.ship_class[index])) {
-            array_push(escort, obj_ini.ship[index]);
+        } else if (array_contains(_escorts, _ship.class)) {
+            array_push(escort, _ship.name);
             array_push(escort_num, index);
             array_push(escort_sel, 0);
-            array_push(escort_uid, obj_ini.ship_uid[index]);
+            array_push(escort_uid, _ship.uid);
             escort_number++;
         }
     } else {
@@ -389,7 +390,7 @@ function player_retreat_from_fleet_combat(destination_star = noone) {
                         var _num_arr = variable_instance_get(_p_fleet, $"{_tier.name}_num");
                         var _sid = array_random_element(_num_arr);
                         if (!array_contains(_ship_lost, _sid)) {
-                            obj_ini.ship_hp[_sid] = 0;
+                            fetch_ship(_sid).hp = 0;
                             variable_instance_set(_p_fleet, $"{_tier.name}_number", _number - 1);
                             array_push(_ship_lost, _sid);
                             _tier.lost += 1;
@@ -482,8 +483,16 @@ function set_fleet_location(location) {
     var fleet_ships = full_ship_array();
     for (var i = 0; i < array_length(fleet_ships); i++) {
         var temp = fleet_ships[i];
-        if (temp >= 0 && temp < array_length(obj_ini.ship_location)) {
-            obj_ini.ship_location[temp] = location;
+        if (temp >= 0 && temp < array_length(obj_ini.ship_data)) {
+            var _ship = fetch_ship(temp);
+            if (_ship.docked != false) {
+                var _dock = _ship.get_dock();
+                if (_dock != false) {
+                    _dock.space_taken -= _ship.size;
+                }
+                _ship.docked = false;
+            }
+            _ship.location = location;
         }
     }
     for (var co = 0; co <= obj_ini.companies; co++) {
@@ -621,8 +630,8 @@ function calculate_fleet_content_size(ship_array) {
     var total_content = 0;
     for (var i = 0; i < array_length(ship_array); i++) {
         var _ship_id = ship_array[i];
-        if (_ship_id < array_length(obj_ini.ship)) {
-            total_content += obj_ini.ship_carrying[_ship_id];
+        if (_ship_id < array_length(obj_ini.ship_data)) {
+            total_content += fetch_ship(_ship_id).carrying;
         }
     }
     return total_content;
@@ -632,7 +641,7 @@ function calculate_fleet_bombard_score(ship_array) {
     var bomb_score = 0;
     for (var i = 0; i < array_length(ship_array); i++) {
         var _ship_id = ship_array[i];
-        if (_ship_id < array_length(obj_ini.ship)) {
+        if (_ship_id < array_length(obj_ini.ship_data)) {
             bomb_score += ship_bombard_score(_ship_id);
         }
     }

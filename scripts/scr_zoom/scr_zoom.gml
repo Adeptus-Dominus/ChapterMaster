@@ -28,6 +28,25 @@ function set_zoom_to_default() {
     camera_set_view_size(view_camera[0], global.default_view_width, global.default_view_height);
 }
 
+/// @desc Starts fleet combat at the widest zoom that still fits the battle map.
+function fleet_combat_zoom_out() {
+    var _aspect = global.default_view_width / global.default_view_height;
+    var _view_width = max(room_width, room_height * _aspect);
+    var _view_height = _view_width / _aspect;
+
+    camera_set_view_size(view_camera[0], _view_width, _view_height);
+    camera_set_view_pos(view_camera[0], (room_width - _view_width) / 2, (room_height - _view_height) / 2);
+    obj_controller.x = room_width / 2;
+    obj_controller.y = room_height / 2;
+}
+
+/// @returns {Real} Minimum map scale used by fleet combat zoom.
+function fleet_combat_min_zoom() {
+    var _aspect = global.default_view_width / global.default_view_height;
+    var _view_width = max(room_width, room_height * _aspect);
+    return global.default_view_width / _view_width;
+}
+
 /// @function scr_zoom_keys
 /// @description This script will zoom in and out of the game view based on the keys pressed.
 /// @self obj_controller
@@ -36,6 +55,7 @@ function scr_zoom_keys() {
     static max_zoom = 2.5;
 
     var zoom_speed = 0.1;
+    var _min_zoom = instance_exists(obj_fleet) ? fleet_combat_min_zoom() : min_zoom;
 
     if (keyboard_check(vk_shift)) {
         zoom_speed *= 2;
@@ -44,7 +64,7 @@ function scr_zoom_keys() {
     //this is changes the zoom based on scolling but you can set it how ever you like
     var zoom_delta = 0;
     if (keyboard_check(vk_subtract) || keyboard_check(187) || keyboard_check(24) || mouse_wheel_down()) {
-        if (obj_controller.map_scale > min_zoom) {
+        if (obj_controller.map_scale > _min_zoom) {
             zoom_delta = -1;
             camera_moved_this_turn = true;
         }

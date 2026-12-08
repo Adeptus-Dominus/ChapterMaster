@@ -9,10 +9,10 @@ if (!instance_exists(obj_saveload)) {
     bomb_score = 0;
     for (var i = 0; i < array_length(ship_ide); i++) {
         if (ship_all[i] == 1) {
-            if (obj_ini.ship_class[ship_ide[i]] == "Battle Barge") {
+            if (fetch_ship(ship_ide[i]).class == "Battle Barge") {
                 bomb_score += 3;
             }
-            if (obj_ini.ship_class[ship_ide[i]] == "Strike Cruiser") {
+            if (fetch_ship(ship_ide[i]).class == "Strike Cruiser") {
                 bomb_score += 1;
             }
         }

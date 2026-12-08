@@ -17,7 +17,7 @@ try {
     if (instance_number(obj_en_ship) <= 0) {
         with (obj_p_ship) {
             if (hp <= 0) {
-                scr_recent("ship_destroyed", obj_ini.ship[ship_id], ship_id);
+                scr_recent("ship_destroyed", fetch_ship(ship_id).name, ship_id);
             }
         }
     }
