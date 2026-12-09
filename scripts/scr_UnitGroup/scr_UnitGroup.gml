@@ -1001,8 +1001,8 @@ function group_selection(group, selection_data = {}) {
                 basic_manage_settings();
             }
 
-            exit_button = new ShutterButton();
-            proceed_button = new ShutterButton();
+            management_objects.exit_button = new ShutterButton();
+            management_objects.proceed_button = new ShutterButton();
             selection_data.start_count = 0;
             instance_destroy(obj_managment_panel);
             if (!struct_exists(selection_data, "select_type")) {

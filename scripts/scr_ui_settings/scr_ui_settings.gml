@@ -94,7 +94,7 @@ function setup_ui_chapter_settings() {
 
     settings_buttons_ui_components.role_settings_selection_buttons = role_settings_selection_buttons;
 
-    company_settings_selection_buttons = [];
+    var _company_settings_selection_buttons = [];
     _but_x = 936;
     _but_y = 230;
     var romanNumerals = scr_roman_numerals();
@@ -114,10 +114,10 @@ function setup_ui_chapter_settings() {
         });
 
         _but_y += 30;
-        array_push(company_settings_selection_buttons, _button);
+        array_push(_company_settings_selection_buttons, _button);
     }
 
-    settings_buttons_ui_components.company_settings_selection_buttons = company_settings_selection_buttons;
+    settings_buttons_ui_components.company_settings_selection_buttons = _company_settings_selection_buttons;
 
     settings_buttons_ui_components.boarding_objectives = new ReactiveString("Boarding Objective", 110, 570, {
         tooltip: "Boarding Objective\nThe objective of your Astartes once they board an enemy ship.",

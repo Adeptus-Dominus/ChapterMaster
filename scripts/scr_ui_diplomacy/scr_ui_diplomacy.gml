@@ -350,7 +350,7 @@ function set_up_diplomacy_persons() {
     for (var i = 0; i < array_length(_shutters); i++) {
         var _button = _shutters[i];
         with (_button) {
-            management_buttons = {
+            management_objects = {
                 audience: new UnitButtonObject({
                     style: "pixel",
                     label: "Request Audience",
@@ -366,7 +366,7 @@ function set_up_diplomacy_persons() {
                 }),
                 screen_slate: new DataSlate(),
             };
-            var _screen_slate = management_buttons.screen_slate;
+            var _screen_slate = management_objects.screen_slate;
             _screen_slate.XX = XX + 10;
             _screen_slate.YY = YY + 141;
             _screen_slate.set_width = true;
@@ -383,7 +383,7 @@ function set_up_diplomacy_persons() {
                 draw_set_font(cjk_font(fnt_40k_14b));
                 draw_set_halign(fa_left);
                 draw_text(xx + 169, yy + 35, localize(obj_controller.faction[_faction_enum]));
-                management_buttons.screen_slate.draw_with_dimensions(xx + 5, yy + 5);
+                management_objects.screen_slate.draw_with_dimensions(xx + 5, yy + 5);
                 draw_set_font(cjk_font(fnt_40k_14));
                 draw_set_halign(fa_right);
                 draw_text_transformed(xx + 420, yy + 20, localize(obj_controller.faction_status[_faction_enum]), 0.7, 0.7, 0);
@@ -397,7 +397,7 @@ function set_up_diplomacy_persons() {
                 scr_draw_rainbow(xx + 250, yy + 66, xx + 400, yy + 76, (obj_controller.disposition[_faction_enum] / 200) + 0.5);
 
                 if (((obj_controller.known[_faction_enum] > 0.7) && (obj_controller.faction_defeated[_faction_enum] == 0)) || global.cheat_debug) {
-                    var _audience = management_buttons.audience;
+                    var _audience = management_objects.audience;
                     _audience.update({x1: xx + 169, y1: yy + 85});
                     _audience.bind_method = function() {
                         if ((obj_controller.known[_faction_enum] != 0 || global.cheat_debug) && (obj_controller.turns_ignored[_faction_enum] == 0)) {
@@ -406,7 +406,7 @@ function set_up_diplomacy_persons() {
                         }
                     };
                     _audience.draw();
-                    var _ignore_status = obj_controller.ignore[_faction_enum] < 1 ? management_buttons.ignore : management_buttons.unignore;
+                    var _ignore_status = obj_controller.ignore[_faction_enum] < 1 ? management_objects.ignore : management_objects.unignore;
 
                     _ignore_status.update({x1: _audience.x2 + 1, y1: yy + 85});
                     _ignore_status.draw();
