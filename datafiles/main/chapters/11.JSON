@@ -2,7 +2,7 @@
     "chapter": {
         "id": 11,
         "name": "Minotaurs",
-        "flavor": "Bronze-clad Astartes of unknown Founding, the Minotaurs prefer to channel their righteous fury in a massive storm of fire, with tanks and artillery. They could be considered the Inquisition’s attack dog, since they often attack fellow chapters suspected of heresy.",
+        "flavor": "CHAPTER_MINOTAURS_LORE",
         "origin": 2, // 1 - Founding, 2 - Successor, 3 - Other/non-canon/fanmade, 4 - Custom
         "points": 250,
         "founding": 10, // The id of the founding chapter, 0 for unknown or none, 10 for random

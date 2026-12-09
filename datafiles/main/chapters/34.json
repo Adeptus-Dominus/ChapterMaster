@@ -118,7 +118,7 @@
       "relmaster": "",
       "recruiter": "Akrasiel"
     },
-    "flavor": "The Flesh Tearers are a Second Founding chapter, created when the Blood Angels legion split up after the Horus Heresy in accordance with the Codex Astartes. They suffer from a mutation in their gene-seed, making them far more prone to suffer the Black Rage than other chapters with Blood Angels gene-seed. If no cure is found the chapter is likely to be extinct within the next two millennia. The Flesh Tearers are also ill-famed for their savageness and thirst for blood in battle",
+    "flavor": "CHAPTER_FLESH_TEARERS_LORE",
     "founding": 5.0,
     "successors": 0.0,
     "splash": 97.0,
