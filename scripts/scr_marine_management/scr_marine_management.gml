@@ -189,7 +189,7 @@ function unload_selection() {
 function add_tag_to_selection(new_tag) {
     for (var f = 0; f < array_length(display_unit); f++) {
         // If come across a man, set vih to 1
-        if ((man[f] == "man") && (man_sel[f] == 1)) {
+        if ((man[f] != "man") || !man_sel[f]) {
             continue;
         }
         if (is_struct(display_unit[f])) {
@@ -434,3 +434,5 @@ function init_manage_buttons() {
     }), "reload");
     _row_2.add(_load_reload_stack, "load_reload");
 }
+
+
