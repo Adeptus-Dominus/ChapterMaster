@@ -155,42 +155,6 @@ function basic_manage_settings() {
     }
 }
 
-function init_manage_buttons() {
-    management_objects = {
-        squad_toggle: new UnitButtonObject({
-            style: "pixel",
-            label: "Squad View",
-            tooltip: "Click here or press S to toggle Squad View.",
-        }),
-        profile_toggle: new UnitButtonObject({
-            style: "pixel",
-            label: "Show Profile",
-            tooltip: "Click here or press P to show unit profile.",
-        }),
-        bio_toggle: new UnitButtonObject({
-            style: "pixel",
-            label: "Show Bio",
-            tooltip: "Click here or press B to Toggle Unit Biography.",
-        }),
-        capture_image: new UnitButtonObject({
-            style: "pixel",
-            label: "Capture Image",
-            tooltip: "Click to create a local png of the given marine in the game folder.",
-        }),
-        capture_company: new UnitButtonObject({
-            style: "pixel",
-            label: "Capture Chapter",
-            tooltip: "Click to render the whole chapter to a png in the game folder. The game may pause while it renders.",
-        }),
-        chapter_organization: new ReactiveString("", 800, 74, {
-            font: fnt_40k_30b,
-            halign: fa_center,
-            colour: c_gray,
-        }),
-        company_namer: new TextBarArea(800, 98, 600, false),
-    };
-}
-
 function scr_toggle_manage() {
     scr_change_menu(eMENU.MANAGE, function() {
         with (obj_controller) {
