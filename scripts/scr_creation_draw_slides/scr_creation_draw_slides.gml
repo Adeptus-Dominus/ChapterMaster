@@ -380,10 +380,10 @@ function draw_chapter_select() {
             tooltip = localize("Randomize");
         }
         if (highlight == 1001) {
-            tooltip2 = localize("Create your own customized Chapter, deciding the origins, strength, and weaknesses.  Custom Chapters are weaker than Founding Chapters.");
+            tooltip2 = localize("CREATE_TYPE_CUSTOM_DESC");
         }
         if (highlight == 1002) {
-            tooltip2 = localize("Randomly generate a Chapter to play.  The origins, strength, and weaknesses are all random.  Random Chapters are normally weaker than Founding Chapters. ");
+            tooltip2 = localize("CREATE_TYPE_RANDOM_DESC");
         }
     }
 }
@@ -394,17 +394,17 @@ function setup_chapter_trait_select() {
         {
             str1: localize("Homeworld"),
             font: fnt_40k_14b,
-            tooltip: localize("Homeworld\nYour Chapter has a homeworld that they base on.  Contained upon it is a massive Fortress Monastery, which provides high levels of defense and automated weapons."),
+            tooltip: localize("CREATE_TYPE_HOMEWORLD_DESC"),
         },
         {
             str1: localize("Fleet Based"),
             font: fnt_40k_14b,
-            tooltip: localize("Fleet Based\nRather than a homeworld, your Chapter begins near their recruiting world.  The fleet includes a Battle Barge, which serves as a mobile base, and powerful ship."),
+            tooltip: localize("CREATE_TYPE_FLEET_DESC"),
         },
         {
             str1: localize("Penitent"),
             font: fnt_40k_14b,
-            tooltip: localize("Penitent\nAs with Fleet Based, but you must crusade and fight until your penitence meter runs out.  Note that recruiting is disabled until then."),
+            tooltip: localize("CREATE_TYPE_PENITENT_DESC"),
         },
     ], localize("Chapter Type"), {
         x1: 445,
@@ -547,19 +547,19 @@ function draw_chapter_trait_select() {
 
         if (scr_hit(505, 325, 800, 357)) {
             tooltip = localize("Strength");
-            tooltip2 = localize("How many Space Marines your Chapter has. \nFor every score below five a company will be removed; conversely, each score higher grants 50 additional Astartes.");
+            tooltip2 = localize("CREATE_STAT_STRENGTH_DESC");
         }
         if (scr_hit(505, 380, 800, 412)) {
             tooltip = localize("Cooperation");
-            tooltip2 = localize("How diplomatic your Chapter is. \nA low score will lower starting dispositions of Imperial factions and make disposition increases less likely to occur.");
+            tooltip2 = localize("CREATE_STAT_COOPERATION_DESC");
         }
         if (scr_hit(505, 435, 800, 467)) {
             tooltip = localize("Gene-Seed Purity");
-            tooltip2 = localize("How many inherent mutations your gene-seed has. \nEach score below ten requires one mutation to be chosen.");
+            tooltip2 = localize("CREATE_STAT_PURITY_DESC");
         }
         if (scr_hit(505, 490, 800, 522)) {
             tooltip = localize("Gene-Seed Stability");
-            tooltip2 = localize("How easily new mutations and corruption can occur with your Chapter's gene-seed. \nAffects the amount of random mutations your existing Space Marines have, and the amount new Aspirants get after the implantation is finished.");
+            tooltip2 = localize("CREATE_STAT_STABILITY_DESC");
         }
     }
 
@@ -578,11 +578,11 @@ function draw_chapter_trait_select() {
         draw_set_alpha(1);
         if (scr_hit(436, 564, 631, 583)) {
             tooltip = localize("Chapter Advantages");
-            tooltip2 = localize("Advantages cost points, and improve the performance of your Chapter in a specific domain. You can only have one trait of the same category, shown in brackets.");
+            tooltip2 = localize("CREATE_ADVANTAGE_DESC");
         }
         if (scr_hit(810, 564, 1030, 583)) {
             tooltip = localize("Chapter Disadvantages");
-            tooltip2 = localize("Disadvantages grant additional points, and penalize the performance of your Chapter. You can only have one trait of the same category, shown in brackets.");
+            tooltip2 = localize("CREATE_DISADVANTAGE_DESC");
         }
     } else if (popup == "icons") {
         draw_set_alpha(1);
