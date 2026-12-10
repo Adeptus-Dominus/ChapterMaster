@@ -1,17 +1,17 @@
 [
   {
     "name": "Ambushers",
-    "description": "Your Chapter is especially trained with ambushing foes; they have a bonus to attack during the start of a battle.",
+    "description": "TRAIT_AMBUSHERS_DESC",
     "points": 30
   },
   {
     "name": "Boarders",
-    "description": "Boarding other ships is the specialty of your Chapter. Your Chapter is more lethal when boarding ships, have dedicated boarding squads, and two extra strike cruisers.",
+    "description": "TRAIT_BOARDERS_DESC",
     "points": 30
   },
   {
     "name": "Bolter Drilling",
-    "description": "Bolter drills are sacred to your Chapter; all Space Marines have increased attack with Bolter weaponry.",
+    "description": "TRAIT_BOLTER_DRILLING_DESC",
     "points": 40,
     "meta": ["Weapon Specialty"],
     "equip_tag": {
@@ -24,12 +24,12 @@
   },
   {
     "name": "Retinue of Renown",
-    "description": "Your Chapter Master is guarded by renowned heroes of the Chapter. You start with a larger well-equipped Honour Guard.",
+    "description": "TRAIT_RETINUE_OF_RENOWN_DESC",
     "points": 20
   },
   {
     "name": "Crafters",
-    "description": "Your Chapter views artifacts as sacred; you start with better gear and maintain all equipment with more ease.",
+    "description": "TRAIT_CRAFTERS_DESC",
     "points": 40,
     "meta": ["Gear Quality"],
     "faction_disp_mods": [
@@ -42,7 +42,7 @@
   },
   {
     "name": "Ancient Armoury",
-    "description": "Your Chapter is dedicated to preserving ancient wargear and as such have substantially higher amounts of rare Heresy-era armour and weapons than normal.",
+    "description": "TRAIT_ANCIENT_ARMOURY_DESC",
     "points": 20,
     "meta": ["Gear Quality"],
     "faction_disp_mods": [
@@ -54,60 +54,60 @@
   },
   {
     "name": "Enemy: Eldar",
-    "description": "Eldar are particularly hated by your Chapter. When fighting Eldar damage is increased.",
+    "description": "TRAIT_ENEMY_ELDAR_DESC",
     "points": 20,
     "meta": ["Main Enemy"]
   },
   {
     "name": "Enemy: Fallen",
-    "description": "Chaos Marines are particularly hated by your Chapter. When fighting the traitors damage is increased.",
+    "description": "TRAIT_ENEMY_FALLEN_DESC",
     "points": 20,
     "meta": ["Main Enemy"]
   },
   {
     "name": "Enemy: Necrons",
-    "description": "Necrons are particularly hated by your Chapter. When fighting Necrons damage is increased.",
+    "description": "TRAIT_ENEMY_NECRONS_DESC",
     "points": 20,
     "meta": ["Main Enemy"]
   },
   {
     "name": "Enemy: Orks",
-    "description": "Orks are particularly hated by your Chapter. When fighting Orks damage is increased.",
+    "description": "TRAIT_ENEMY_ORKS_DESC",
     "points": 20,
     "meta": ["Main Enemy"]
   },
   {
     "name": "Enemy: Tau",
-    "description": "Tau are particularly hated by your Chapter. When fighting Tau damage is increased.",
+    "description": "TRAIT_ENEMY_TAU_DESC",
     "points": 20,
     "meta": ["Main Enemy"]
   },
   {
     "name": "Enemy: Tyranids",
-    "description": "Tyranids are particularly hated by your Chapter, owing to experience in the Tyrannic Wars or specialized training. When fighting Tyranids damage is increased.",
+    "description": "TRAIT_ENEMY_TYRANIDS_DESC",
     "points": 20,
     "meta": ["Main Enemy"]
   },
   {
     "name": "Kings of Space",
-    "description": "Veterans of naval combat, your Chapter fleet has bonuses to offence, defence, an additional battle barge, and may always be controlled regardless of whether or not the Chapter Master is present.",
+    "description": "TRAIT_KINGS_OF_SPACE_DESC",
     "points": 40,
     "meta": ["Naval"]
   },
   {
     "name": "Lightning Warriors",
-    "description": "Your Chapter's style of warfare is built around the speedy execution of battle. Infantry have boosted attack at the cost of defence as well as two additional Land speeders and Biker squads.",
+    "description": "TRAIT_LIGHTNING_WARRIORS_DESC",
     "effects": [
-      "Reduced Chances of loosing equipment during raids by 15%",
-      "Marines more likely to spawn with lightning warrior trait",
-      "3% increase to base boarding capabilities"
+      "TRAIT_LIGHTNING_EFFECT_RAID_EQUIPMENT",
+      "TRAIT_LIGHTNING_EFFECT_LIGHTNING_TRAIT",
+      "TRAIT_LIGHTNING_EFFECT_BOARDING"
     ],
     "points": 30,
     "meta": ["Doctrine"]
   },
   {
     "name": "Warp Touched",
-    "description": "Psychic mutations run rampant in your Chapter. You have more Marines with high psychic rating and Aspirants are also more likely to be capable of harnessing powers of the Warp.",
+    "description": "TRAIT_WARP_TOUCHED_DESC",
     "points": 20,
     "meta": ["Psyker Views", "Librarians"],
     "faction_disp_mods": [
@@ -124,7 +124,7 @@
   },
   {
     "name": "Favoured By The Warp",
-    "description": "Many Marines in your Chapter are favoured by the powers of the Warp, making perils of the Warp happen less frequently for them.",
+    "description": "TRAIT_FAVOURED_BY_THE_WARP_DESC",
     "points": 20,
     "faction_disp_mods": [
       {
@@ -136,7 +136,7 @@
   },
   {
     "name": "Reverent Guardians",
-    "description": "Your Chapter places great faith in the Imperial Cult; you start with more Chaplains and any Ecclesiarchy disposition increases are enhanced.",
+    "description": "TRAIT_REVERENT_GUARDIANS_DESC",
     "points": 20,
     "meta": ["Faith", "Imperium Trust"],
     "faction_disp_mods": [
@@ -149,7 +149,7 @@
   },
   {
     "name": "Tech-Brothers",
-    "description": "Your Chapter has better ties to the Adeptus Mechanicus; you have more Techmarines and higher Mechanicus disposition.",
+    "description": "TRAIT_TECH_BROTHERS_DESC",
     "points": 20,
     "meta": ["Mechanicus Faith"],
     "faction_disp_mods": [
@@ -162,7 +162,7 @@
   },
   {
     "name": "Tech-Scavengers",
-    "description": "Your Astartes have a knack for finding what has been lost. Items and wargear are periodically found and added to the Armamentarium.",
+    "description": "TRAIT_TECH_SCAVENGERS_DESC",
     "points": 30,
     "faction_disp_mods": [
       {
@@ -173,12 +173,12 @@
   },
   {
     "name": "Siege Masters",
-    "description": "Your Chapter is familiar with the ins-and-outs of fortresses. They are better at defending and attacking fortifications, and better at garrisoning",
+    "description": "TRAIT_SIEGE_MASTERS_DESC",
     "points": 20
   },
   {
     "name": "Devastator Doctrine",
-    "description": "The steady advance of overwhelming firepower is your Chapter's combat doctrine. Each company has an additional Devastator squad, all infantry have boosted defence, and heavy weapons have increased attack.",
+    "description": "TRAIT_DEVASTATOR_DOCTRINE_DESC",
     "points": 40,
     "meta": ["Doctrine"],
     "equip_tag": {
@@ -191,25 +191,25 @@
   },
   {
     "name": "Assault Doctrine",
-    "description": "Your Chapter prefers quick close-quarter assaults on the enemy. Each Company has an additional Assault Squad, and your Marines are more skilled in melee.",
+    "description": "TRAIT_ASSAULT_DOCTRINE_DESC",
     "points": 20,
     "meta": ["Doctrine"]
   },
   {
     "name": "Venerable Ancients",
-    "description": "Even in death they still serve. Your Chapter places a staunch reverence for its forebears and has a number of additional Venerable Dreadnoughts in service.",
+    "description": "TRAIT_VENERABLE_ANCIENTS_DESC",
     "points": 40,
     "meta": ["Doctrine"]
   },
   {
     "name": "Medicae Primacy",
-    "description": "Your Chapter reveres the Apothecary above all of its specialists. You start with more Apothecaries, and each Company contains an additional Apothecary.",
+    "description": "TRAIT_MEDICAE_PRIMACY_DESC",
     "points": 20,
     "meta": ["Apothecaries"]
   },
   {
     "name": "Ryzan Patronage",
-    "description": "Your Chapter has strong ties to the Forgeworld of Ryza. Your Techmarines are privy to the secrets of their Techpriests, granting your Chapter enhanced Plasma and Las weaponry.",
+    "description": "TRAIT_RYZAN_PATRONAGE_DESC",
     "points": 40,
     "meta": ["Weapon Specialty"],
     "equip_tag": {
@@ -222,21 +222,21 @@
   },
   {
     "name": "Elite Guard",
-    "description": "Your Chapter is an elite fighting force comprised almost exclusively of Veterans. All Tactical Marines are replaced by Veterans.",
+    "description": "TRAIT_ELITE_GUARD_DESC",
     "points": 150,
     "meta": ["Specialists"],
     "suspicion" : -1,
   },
   {
     "name": "Great Luck",
-    "description": "This is actually really helpful and beneficial for your Chapter. Trust me.",
+    "description": "TRAIT_GREAT_LUCK_DESC",
     "points": 20,
     "meta": ["Luck"],
     "suspicion" : -2,
   },
   {
     "name": "Inquisitorial Mandate",
-    "description": "Your Chapter performs some service to the Inquisition that is of some specific value or mandate of the Inquisition",
+    "description": "TRAIT_INQUISITORIAL_MANDATE_DESC",
     "effects": "You will receive less frequent inspections from the Inquisition, and actions that may not align with the Inquisition will cause less aggressive losses of disposition with the Inquisition",
     "meta": ["Imperium Trust"],
     "points": 30,
@@ -251,7 +251,7 @@
   },
   {
     "name": "Spiritual Healers",
-    "description": "Your Chapter combines its Chaplains and its Apothecaries into a single role.",
+    "description": "TRAIT_SPIRITUAL_HEALERS_DESC",
     "points": 20,
     "meta": ["Chaplain Role"],
     "bans_roles" : [
@@ -262,7 +262,7 @@
   },
   {
     "name": "Tech-Cult Religion",
-    "description": "Your chapter follows a creed of religion that places a heavy emphasis on the machine spirit and technology.",
+    "description": "TRAIT_TECH_CULT_RELIGION_DESC",
     "points": 20,
     "meta": ["Chaplain Role"],
     "bans_roles" : [

@@ -71,7 +71,7 @@ try {
         if (scr_hit(436, 74, 436 + 128, 74 + 128) && (popup == "")) {
             obj_cursor.image_index = 1;
             tooltip = localize("Chapter Icon");
-            tooltip2 = localize("Your Chapter's icon.  Click to edit.");
+            tooltip2 = localize("CREATE_CHAPTER_ICON_TOOLTIP");
         }
 
         if (slide == eCREATION_SLIDES.CHAPTERTRAITS) {
@@ -91,7 +91,7 @@ try {
             draw_set_font(cjk_font(fnt_40k_30b));
             if (scr_hit(1164 - 128, 74, 1164, 74 + 128)) {
                 tooltip = localize("Founding Chapter");
-                tooltip2 = localize("The parent Chapter whose gene-seed your own originates from.");
+                tooltip2 = localize("CREATE_PROGENITOR_TOOLTIP");
             }
 
             if (custom == eCHAPTER_TYPE.CUSTOM) {

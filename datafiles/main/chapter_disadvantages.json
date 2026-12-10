@@ -1,41 +1,41 @@
 [
   {
     "name": "Black Rage",
-    "description": "Your Marines are susceptible to the Black Rage, having a chance each battle to become Death Company. These units are locked as Assault Marines and are fairly suicidal.",
+    "description": "TRAIT_BLACK_RAGE_DESC",
     "points": 30
   },
   {
     "name": "Blood Debt",
-    "description": "Prevents your Chapter from recruiting new Astartes until enough of your Space Marines, or enemies, have been killed. Incompatible with Penitent Chapter types.",
+    "description": "TRAIT_BLOOD_DEBT_DESC",
     "points": 50
   },
   {
     "name": "Depleted Gene-seed Stocks",
-    "description": "Your Chapter has lost its gene-seed stocks in recent engagement. You start with no gene-seed.",
+    "description": "TRAIT_DEPLETED_GENE_SEED_STOCKS_DESC",
     "points": 20
   },
   {
     "name": "Fresh Blood",
-    "description": "Due to being newly created your Chapter has little special wargear or psykers.",
+    "description": "TRAIT_FRESH_BLOOD_DESC",
     "points": 20,
     "meta": ["Status"]
   },
   {
     "name": "Never Forgive",
-    "description": "In the past, traitors broke off from your Chapter. They harbor incriminating secrets or heretical beliefs, and thus, must be hunted down whenever possible.",
+    "description": "TRAIT_NEVER_FORGIVE_DESC",
     "points": 20,
     "suspicion" : 1,
   },
   {
     "name": "Shitty Luck",
-    "description": "This is actually really bad for your Chapter. Trust me.",
+    "description": "TRAIT_SHITTY_LUCK_DESC",
     "points": 20,
     "meta": ["Luck"],
     "suspicion" : 1,
   },
   {
     "name": "Sieged",
-    "description": "A recent siege in aid of the Imperium has reduced the number of your Marines greatly. You retain a normal amount of equipment, but some is damaged.",
+    "description": "TRAIT_SIEGED_DESC",
     "points": 40,
     "meta": ["Status"],
     "faction_disp_mods": [
@@ -47,13 +47,13 @@
   },
   {
     "name": "Splintered",
-    "description": "Your Marines are unorganized and splintered. Your forces are initially spread out across the sector and will take time to regroup.",
+    "description": "TRAIT_SPLINTERED_DESC",
     "points": 10,
     "meta": ["Location"]
   },
   {
     "name": "Suspicious",
-    "description": "Some of your Chapter's past actions or current practices make the Inquisition suspicious. Their disposition is lowered.",
+    "description": "TRAIT_SUSPICIOUS_DESC",
     "points": 10,
     "meta": ["Imperium Trust"],
     "faction_disp_mods": [
@@ -67,7 +67,7 @@
   },
   {
     "name": "Tech-Heresy",
-    "description": "Your Chapter does things that make the Mechanicus upset. Mechanicus disposition is lowered and you have less Tech Marines. You start as a tech heretic tolerant Chapter",
+    "description": "TRAIT_TECH_HERESY_DESC",
     "points": 20,
     "meta": ["Mechanicus Faith"],
     "faction_disp_mods": [
@@ -85,7 +85,7 @@
   },
   {
     "name": "Tolerant",
-    "description": "Your Chapter is more lenient with xenos. All xeno disposition is slightly increased and all Imperial disposition is lowered.",
+    "description": "TRAIT_TOLERANT_DESC",
     "points": 10,
     "faction_disp_mods": [
       {
@@ -118,7 +118,7 @@
   },
   {
     "name": "Warp Tainted",
-    "description": "Your Chapter is tainted by the Warp. Many of your Marines are afflicted with it, getting caught in perils of the Warp less often but to far more devastating effect. Also greatly reduces Disposition of many Imperial factions.",
+    "description": "TRAIT_WARP_TAINTED_DESC",
     "points": 20,
     "faction_disp_mods": [
       {
@@ -142,7 +142,7 @@
   },
   {
     "name": "Psyker Intolerant",
-    "description": "Witches are hated by your Chapter, pleasing the Inquisition and Ecclesiarchy. You cannot create Librarians, but gain a small amount of bonus attack against psykers. Recruitment of new marines will be slower on planets with a highly psionic population",
+    "description": "TRAIT_PSYKER_INTOLERANT_DESC",
     "points": 30,
     "meta": ["Psyker Views"],
     "faction_disp_mods": [
@@ -167,38 +167,38 @@
   },
   {
     "name": "Obliterated",
-    "description": "A recent string of unfortunate events has left your Chapter decimated. You have very little left, will your story continue?",
+    "description": "TRAIT_OBLITERATED_DESC",
     "points": 80,
     "meta": ["Status"]
   },
   {
     "name": "Poor Equipment",
-    "description": "Whether due to being cut off from Forge Worlds or bad luck, your Chapter no longer has enough high quality gear to go around. Your elite troops will have to make do with standard armour.",
+    "description": "TRAIT_POOR_EQUIPMENT_DESC",
     "points": 10,
     "meta": ["Gear Quality"]
   },
   {
     "name": "Enduring Angels",
-    "description": "The Chapter's journey thus far has been arduous & unforgiving, leaving them severely under strength yet not out of the fight quite yet. You begin with five fewer Companies.",
+    "description": "TRAIT_ENDURING_ANGELS_DESC",
     "points": 30,
     "meta": ["Status"]
   },
   {
     "name": "Serpents Delight",
-    "description": "Sleeper cells infiltrated your Chapter. When they rose up for the decapitation strike, they slew your five most experienced Companies and many of your HQ staff before being defeated.",
+    "description": "TRAIT_SERPENTS_DELIGHT_DESC",
     "points": 50,
     "meta": ["Status"],
     "suspicion" : 1,
   },
   {
     "name": "Weakened Apothecarion",
-    "description": "Many of your Chapter's Apothecaries have fallen in recent battles, whether due to their incompetence or deliberate targeting.",
+    "description": "TRAIT_WEAKENED_APOTHECARION_DESC",
     "points": 20,
     "meta": ["Apothecaries"]
   },
   {
     "name": "Small Reclusiam",
-    "description": "Your Chapter cares little for its Reclusiam compared to other Chapters. Fewer Marines have shown the desire to be Chaplains.",
+    "description": "TRAIT_SMALL_RECLUSIAM_DESC",
     "points": 20,
     "meta": ["Faith"],
     "faction_disp_mods": [
@@ -211,7 +211,7 @@
   },
   {
     "name": "Barren Librarius",
-    "description": "Your Chapter has a smaller Librarius compared to other Chapters due to having fewer potent psykers.",
+    "description": "TRAIT_BARREN_LIBRARIUS_DESC",
     "points": 20,
     "meta": ["Psyker Views", "Librarians"],
     "suspicion" : -1,
