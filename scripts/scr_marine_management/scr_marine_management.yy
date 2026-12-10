@@ -1,9 +1,9 @@
 {
   "$GMScript":"v1",
-  "%Name":"scr_marine_managemet",
+  "%Name":"scr_marine_management",
   "isCompatibility":false,
   "isDnD":false,
-  "name":"scr_marine_managemet",
+  "name":"scr_marine_management",
   "parent":{
     "name":"marines_and_profiles",
     "path":"folders/Scripts/marines_and_profiles.yy",

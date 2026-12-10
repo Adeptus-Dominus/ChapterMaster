@@ -1234,10 +1234,10 @@ function draw_manage_selection_buttons() {
     _action_row_1.update_child("promote", {active: _promote_possible});
     _action_row_1.update_child("jail", {active: _jail_possible});
     _action_row_1.update_child("add_bionics", {active: _bionics_possible});
+    _action_row_1.update_child("set_boarder", {active: _boarder_possible});
 
     var _action_row_2 = management_objects.main_manage_buttons_row_2;
     var _load_reload_stack = _action_row_2.get_child("load_reload");
-    _action_row_2.update_child("set_boarder", {active: _boarder_possible});
     _action_row_2.update_child("reset", {active: _reset_possible});
     _action_row_2.update_child("transfer", {active: _transfer_possible});
     _action_row_2.update_child("move_ship", {active: _moveship_possible});
