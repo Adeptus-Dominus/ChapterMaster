@@ -2,7 +2,7 @@
     "chapter": {
         "id": 7,
         "name": "Ultramarines",
-        "flavor": "An honourable and venerated chapter, the Ultramarines are considered to be amongst the best of the best. Their Primarch was the author of the great tome of the “Codex Astartes”, and they are considered exemplars of what a perfect Space Marine Chapter should be like.",
+        "flavor": "CHAPTER_ULTRAMARINES_LORE",
         "origin": 1, // 1 - Founding, 2 -successor, 3 - Other/non-canon/fanmade, 4 - Custom
         "points": 250,
         "founding": 0, // The id of the founding chapter, 0 for unknown or none

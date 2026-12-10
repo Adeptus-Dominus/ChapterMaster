@@ -2,7 +2,7 @@
     "chapter": {
         "id": 3,
         "name": "Space Wolves",
-        "flavor": "Brave sky warriors hailing from the icy deathworld of Fenris, the Space Wolves are a non-Codex compliant chapter, and deadly in close combat.  They fight on their own terms and damn any who wish otherwise.",
+        "flavor": "CHAPTER_SPACE_WOLVES_LORE",
         "origin": 1, // 1 - Founding, 2 -successor, 3 - Other/non-canon/fanmade, 4 - Custom
         "points": 250,
         "founding": 0, // The id of the founding chapter, 0 for unknown or none
