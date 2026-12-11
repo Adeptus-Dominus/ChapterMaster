@@ -784,15 +784,12 @@ function remove_stc_from_planet() {
                 }
                 // show_message(string(obj_popup.loc)+": planet name, "+string(loc)+", "+string(planet));
 
-                instance_create(0, 0, obj_ncombat);
-                obj_ncombat.enemy = eFACTION.MECHANICUS;
-                obj_ncombat.battle_object = _p_data.system;
-                obj_ncombat.battle_loc = _p_data.system.name;
-                obj_ncombat.battle_id = _p_data.planet;
-                obj_ncombat.fortified = 5;
-                obj_ncombat.battle_special = "mech_stc";
-                obj_ncombat.threat = 4;
-                obj_ncombat.formation_set = 3;
+                var _combat = _p_data.new_combat();
+                _combat.enemy = eFACTION.MECHANICUS;
+                _combat.fortified = 5;
+                _combat.battle_special = "mech_stc";
+                _combat.threat = 4;
+                _combat.formation_set = 3;
 
                 instance_deactivate_all_safe();
                 instance_activate_object(obj_ncombat);
