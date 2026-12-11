@@ -108,7 +108,7 @@ function role_setup_objects() {
         x1: 500,
         y1: 250,
         tooltip: {
-            text: "Specialist Distribution\nCheck if you wish for your Companies to be uniform and each contain {0}s and {1}s.",
+            text: "CREATE_SPECIALIST_DISTRIBUTION_TOOLTIP",
             variables: [localize(player_role_data[eROLE.ASSAULT].role), localize(player_role_data[eROLE.DEVASTATOR].role)],
         },
         active: (squad_distribution == 1 || squad_distribution == 3),
@@ -120,7 +120,7 @@ function role_setup_objects() {
         style: "box",
         x1: 710,
         y1: 250,
-        tooltip: "Scout Distribution\nCheck if you wish for Scouts to be distributed equally across your Battle Companies rather than concentrated in the 10th.",
+        tooltip: "CREATE_SCOUT_DISTRIBUTION_TOOLTIP",
         active: (squad_distribution == 2 || squad_distribution == 3),
         clicked_check_default: true,
     });
@@ -130,19 +130,19 @@ function role_setup_objects() {
             str1: "On Planet",
             font: fnt_40k_12,
             style: "box",
-            tooltip: "On Planet\nCheck to have your Astartes Start on your home planet.",
+            tooltip: "CREATE_LOAD_ON_PLANET_TOOLTIP",
         },
         {
             str1: "Load to Ships",
             font: fnt_40k_12,
             style: "box",
-            tooltip: "Load to Ships\nCheck to have your Astartes automatically loaded into ships when the game starts.",
+            tooltip: "CREATE_LOAD_TO_SHIPS_TOOLTIP",
         },
         {
             str1: "Load (Sans Escorts)",
             font: fnt_40k_12,
             style: "box",
-            tooltip: "Load (Sans Escorts)\nCheck to have your Astartes automatically loaded into ships, except for Escorts, when the game starts.",
+            tooltip: "CREATE_LOAD_SANS_ESCORTS_TOOLTIP",
         },
     ], "", {
         x1: 445,
@@ -158,7 +158,7 @@ function role_setup_objects() {
         style: "box",
         x1: 540,
         y1: 370,
-        tooltip: "Distribute Scouts\nCheck to have your Scouts split across ships in the fleet.",
+        tooltip: "CREATE_DISTRIBUTE_SCOUTS_TOOLTIP",
         active: load_to_ships[1],
         clicked_check_default: true,
     });
@@ -168,7 +168,7 @@ function role_setup_objects() {
         style: "box",
         x1: 690,
         y1: 370,
-        tooltip: "Distribute Veterans\nCheck to have your Veterans split across the fleet.",
+        tooltip: "CREATE_DISTRIBUTE_VETERANS_TOOLTIP",
         active: load_to_ships[2],
         clicked_check_default: true,
     });
@@ -198,7 +198,7 @@ function scr_distribution_and_advisor_setup() {
     draw_set_halign(fa_left);
     if (scr_hit(540, 547, 800, 725)) {
         tooltip = localize("Advisor Names");
-        tooltip2 = localize("The names of your main Advisors.  They provide useful information and reports on the divisions of your Chapter.");
+        tooltip2 = localize("CREATE_ADVISOR_NAMES_TOOLTIP");
     }
 
     draw_text_transformed(444, 550, localize("Advisor Names"), 0.6, 0.6, 0);
