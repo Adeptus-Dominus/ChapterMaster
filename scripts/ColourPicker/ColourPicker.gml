@@ -31,15 +31,7 @@ function ColourPicker(xx, yy, max_width = 400) constructor {
         _context.picker = self;
         _context.colour_index = i;
         _context.colour = make_color_rgb(obj_creation.col_r[i], obj_creation.col_g[i], obj_creation.col_b[i]);
-        var _block = new ColourBlock(
-            [
-                box_size * _column,
-                box_size * _row,
-                box_size * _column + box_size,
-                box_size * _row + box_size,
-            ],
-            _context
-        );
+        var _block = new ColourBlock([box_size * _column, box_size * _row, box_size * _column + box_size, box_size * _row + box_size], _context);
         _block.draw_source();
         array_push(colour_blocks, _block);
     }
