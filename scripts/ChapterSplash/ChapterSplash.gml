@@ -88,11 +88,7 @@ function ChapterSplash() constructor {
             var _department = _departments[i];
             var _group = _headquarters.get_from({group: _department.key}, true, true);
             var _head = _group.get_from({role: _department.head_role}, true, true);
-            array_push(specialist_groups, {
-                label: _department.label,
-                head: _head.units[0],
-                members: _group.units,
-            });
+            array_push(specialist_groups, {label: _department.label, head: _head.units[0], members: _group.units});
         }
 
         honour_guard = _headquarters.get_from({role: eROLE.HONOURGUARD}, true, true).units;
@@ -145,12 +141,7 @@ function ChapterSplash() constructor {
                 }
             }
 
-            array_push(_record.squads, {
-                uid: _squad_uids[i],
-                type: _squad.type,
-                leader: _is_command ? undefined : _leader,
-                members: without_unit(_squad_units.units, _leader),
-            });
+            array_push(_record.squads, {uid: _squad_uids[i], type: _squad.type, leader: _is_command ? undefined : _leader, members: without_unit(_squad_units.units, _leader)});
         }
 
         if (!is_struct(_record.captain)) {
@@ -211,7 +202,7 @@ function ChapterSplash() constructor {
         var _count = array_length(_units);
         for (var i = 0; i < _count; i++) {
             var _row = i div _columns;
-            var _column = i mod _columns;
+            var _column = i % _columns;
             add_item(_units[i], _x + _column * SPLASH_CELL_W + unit_offset_x(SPLASH_UNIT_SCALE), _y + _row * SPLASH_CELL_H, SPLASH_UNIT_SCALE);
         }
         return ceil(_count / _columns) * SPLASH_CELL_H;
@@ -237,7 +228,7 @@ function ChapterSplash() constructor {
         var _member_count = array_length(_group.members);
         for (var i = 0; i < _member_count; i++) {
             var _row = i div SPLASH_SPECIALIST_COLUMNS;
-            var _column = i mod SPLASH_SPECIALIST_COLUMNS;
+            var _column = i % SPLASH_SPECIALIST_COLUMNS;
             add_item(_group.members[i], _x + _column * SPLASH_CELL_W + unit_offset_x(SPLASH_UNIT_SCALE), _y + _height + _row * SPLASH_CELL_H, SPLASH_UNIT_SCALE);
         }
         _height += ceil(_member_count / SPLASH_SPECIALIST_COLUMNS) * SPLASH_CELL_H;
@@ -263,7 +254,7 @@ function ChapterSplash() constructor {
         var _member_count = array_length(_squad.members);
         for (var m = 0; m < _member_count; m++) {
             var _row = m div SPLASH_SQUAD_COLUMNS;
-            var _column = m mod SPLASH_SQUAD_COLUMNS;
+            var _column = m % SPLASH_SQUAD_COLUMNS;
             add_item(_squad.members[m], _x + _column * SPLASH_CELL_W + unit_offset_x(SPLASH_UNIT_SCALE), _cursor + _row * SPLASH_CELL_H, SPLASH_UNIT_SCALE);
         }
         _cursor += ceil(_member_count / SPLASH_SQUAD_COLUMNS) * SPLASH_CELL_H + SPLASH_SQUAD_GAP;
