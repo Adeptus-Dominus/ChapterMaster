@@ -226,15 +226,15 @@ function scr_creation_home_planet_create() {
     if (scr_hit(575, 216, 710, 242)) {
         if (fleet_type != ePLAYER_BASE.HOME_WORLD) {
             tooltip = localize("Battle Barge");
-            tooltip2 = localize("The name of your Flagship Battle Barge.");
+            tooltip2 = localize("CREATE_FLAGSHIP_NAME_TOOLTIP");
         } else if (fleet_type == ePLAYER_BASE.HOME_WORLD) {
             tooltip = localize("Homeworld");
-            tooltip2 = localize("The world that your Chapter's Fortress Monastery is located upon.  More civilized worlds are more easily defensible but the citizens may pose a risk or be a nuisance.");
+            tooltip2 = localize("CREATE_HOMEWORLD_TOOLTIP");
         }
     }
     if (scr_hit(895, 216, 1075, 242)) {
         tooltip = localize("Recruiting World");
-        tooltip2 = localize("The world that your Chapter selects recruits from.  More harsh worlds provide recruits with more grit and warrior mentality.  If you are a homeworld-based Chapter, you may uncheck 'Recruiting World' to recruit from your homeworld instead.");
+        tooltip2 = localize("CREATE_RECRUITING_WORLD_TOOLTIP");
     }
 
     draw_line(445, 455, 1125, 455);
@@ -252,17 +252,17 @@ function scr_creation_home_planet_create() {
             {
                 name: localize("Planetary Governer"),
                 tooltip: localize("Planetary Governer"),
-                tooltip2: localize("Your Chapter's homeworld is ruled by a single Planetary Governer, who does with the planet mostly as they see fit.  While heavily influenced by your Astartes the planet is sovereign."),
+                tooltip2: localize("CREATE_RULE_GOVERNOR_DESC"),
             },
             {
                 name: localize("Passive Supervision"),
                 tooltip: localize("Passive Supervision"),
-                tooltip2: localize("Instead of a Planetary Governer the planet is broken up into many countries or clans.  The people are less united but happier, and see your illusive Astartes as semi-divine beings."),
+                tooltip2: localize("CREATE_RULE_SUPERVISION_DESC"),
             },
             {
                 name: localize("Personal Rule"),
                 tooltip: localize("Personal Rule"),
-                tooltip2: localize("You personally take the rule of the Planetary Governer, ruling over your homeworld with an iron fist.  Your every word and directive, be they good or bad, are absolute law."),
+                tooltip2: localize("CREATE_RULE_PERSONAL_DESC"),
             },
         ];
         draw_text_transformed(445, 480, localize("Homeworld Rule"), 0.6, 0.6, 0);
