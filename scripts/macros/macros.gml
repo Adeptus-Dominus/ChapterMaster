@@ -59,3 +59,8 @@
 #macro LAST_MESSAGES_LOG "last_messages.log"
 #macro PATH_LAST_MESSAGES PATH_LOG_DIRECTORY + LAST_MESSAGES_LOG
 #macro PATH_HELP_INI "main/help.ini"
+
+// Per-language assets live next to the language JSON files.
+// Path: working_directory + LANG_ASSET_DIR + <code> + "/" + file name
+// e.g. datafiles/lang/images/zh/title_splash.png
+#macro LANG_ASSET_DIR "/lang/images/"

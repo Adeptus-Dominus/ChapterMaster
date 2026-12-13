@@ -378,13 +378,16 @@ function scr_image_registry_build(_img) {
 
     for (var _i = 0; _i < array_length(_sheets); _i++) {
         var _s = _sheets[_i];
-
+        var _sheet_path = _dir + _s[2];
+        if (_s[0] == "title_splash") {
+            _sheet_path = lang_asset_path("title_splash.png");
+        }
         _registry[$ _s[0]] = {
             sprites: variable_instance_get(_img, _s[1]),
             exists: variable_instance_get(_img, _s[1] + "_exists"),
             good: _s[4],
             file_prefix: "",
-            sheet_path: _dir + _s[2],
+            sheet_path: _sheet_path,
             sheet_frames: _s[3],
             fixed_index: 1,
         };
@@ -466,4 +469,14 @@ function scr_load_chapter_icon(_name, update_global_var = false) {
 
     // Return the loaded sprite
     return _icon_sprite;
+}
+
+/// @desc Returns the resource path that can be overridden by language; if it's not in the language folder, it falls back to images/
+/// @param {String} _file Relative filename, like"title_splash.png"
+function lang_asset_path(_file) {
+    var _lang_path = working_directory + LANG_ASSET_DIR + global.language + "/" + _file;
+    if (file_exists(_lang_path)) {
+        return _lang_path;
+    }
+    return working_directory + "/images/" + _file;
 }
