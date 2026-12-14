@@ -22,7 +22,6 @@ function ScrollObject(_source_rect, _context = {}) constructor {
     static run = function(_container) {};
 }
 
-
 /// @function ColourBlock
 /// @desc One palette swatch rendered into a ColourPicker surface. Owns its own
 ///       hover highlight and selection handling.

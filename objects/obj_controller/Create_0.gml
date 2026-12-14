@@ -1045,7 +1045,7 @@ serialize = function() {
         "recruit_view_variables",
         "display_unit",
         "unit_focus",
-        "filter_mode"
+        "filter_mode",
     ];
     var _excluded_from_save_start = ["restart_"];
 

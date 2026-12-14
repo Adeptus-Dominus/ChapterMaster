@@ -492,7 +492,7 @@ function draw_sprite_and_unit_equip_data() {
             }
             ///tooltip_text stacks hover over type tooltips into an array and draws them last so as not to create drawing order issues
             draw_set_color(c_red);
-            var _no_other_instances = !instances_exist_any([obj_temp3,obj_popup]);
+            var _no_other_instances = !instances_exist_any([obj_temp3, obj_popup]);
             var stat_tool_tip_text;
             var button_coords;
             var _allow_alternative_views = managing >= 0;
@@ -1241,27 +1241,15 @@ function draw_manage_selection_buttons() {
     _action_row_2.update_child("reset", {active: _reset_possible});
     _action_row_2.update_child("transfer", {active: _transfer_possible});
     _action_row_2.update_child("move_ship", {active: _moveship_possible});
-    _load_reload_stack.update_child("load_unload", {
-        active: _load_unload_possible,
-        label: sel_loading == -1 ? "Load" : "Unload",
-    });
-    _load_reload_stack.update_child("reload", {
-        active: _reload_possible,
-        tooltip: is_struct(_unit_focus) ? _unit_focus.last_ship.name : "",
-    });
+    _load_reload_stack.update_child("load_unload", {active: _load_unload_possible, label: sel_loading == -1 ? "Load" : "Unload"});
+    _load_reload_stack.update_child("reload", {active: _reload_possible, tooltip: is_struct(_unit_focus) ? _unit_focus.last_ship.name : ""});
 
     var action_button_x = management_objects.right_ui_block.x1 + 26;
     // Measure both rows, then anchor the second row to the bottom of the block.
     _action_row_1.update({x1: action_button_x, y1: 0});
     _action_row_2.update({x1: action_button_x, y1: 0});
-    _action_row_2.update({
-        x1: action_button_x,
-        y1: management_objects.right_ui_block.y2 - 6 - _action_row_2.h,
-    });
-    _action_row_1.update({
-        x1: action_button_x,
-        y1: _action_row_2.y1 - (_action_row_1.h + _action_row_1.gap),
-    });
+    _action_row_2.update({x1: action_button_x, y1: management_objects.right_ui_block.y2 - 6 - _action_row_2.h});
+    _action_row_1.update({x1: action_button_x, y1: _action_row_2.y1 - (_action_row_1.h + _action_row_1.gap)});
 
     _action_row_1.draw();
     _action_row_2.draw();

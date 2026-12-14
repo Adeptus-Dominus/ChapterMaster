@@ -138,7 +138,6 @@ function update_general_manage_view() {
     }
 }
 
-
 /// @self Asset.GMObject.obj_controller
 function load_selection() {
     if (man_size > 0 && !location_out_of_player_control(selecting_location)) {
@@ -150,13 +149,13 @@ function load_selection() {
 
 /// @self Asset.GMObject.obj_controller
 function unload_selection() {
-    if (man_size <= 0 || obj_controller.selecting_ship < 0){
+    if (man_size <= 0 || obj_controller.selecting_ship < 0) {
         exit;
     }
-    if (instance_exists(obj_star_select) || location_out_of_player_control(selecting_location)){
+    if (instance_exists(obj_star_select) || location_out_of_player_control(selecting_location)) {
         exit;
     }
-    if (selecting_location == "Warp"){
+    if (selecting_location == "Warp") {
         exit;
     }
 
@@ -182,7 +181,6 @@ function unload_selection() {
     _select_instance.depth = self.depth - 50;
     // sel_uid=obj_ini.ship_uid[selecting_ship];
     scr_company_load(obj_ini.ship_location[selecting_ship]);
-
 }
 
 /// @self Asset.GMObject.obj_controller
@@ -220,7 +218,7 @@ function init_manage_buttons() {
             style: "pixel",
             label: "Capture Image",
             tooltip: "Click to create a local png of the given marine in the game folder.",
-            bind_scope : obj_controller
+            bind_scope: obj_controller,
         }),
         capture_company: new UnitButtonObject({
             style: "pixel",
@@ -233,12 +231,15 @@ function init_manage_buttons() {
             colour: c_gray,
         }),
         company_namer: new TextBarArea(800, 98, 600, false),
-
-        main_manage_buttons_row_1: new UIContainer({gap: 4}),
-        main_manage_buttons_row_2: new UIContainer({gap: 4}),
+        main_manage_buttons_row_1: new UIContainer({
+            gap: 4,
+        }),
+        main_manage_buttons_row_2: new UIContainer({
+            gap: 4,
+        }),
     };
 
-    management_objects.capture_image.bind_method = function(){
+    management_objects.capture_image.bind_method = function() {
         // Capture the sprite frame as PNG
         var spr = obj_controller.unit_manage_image.unit_sprite;
         var _unit = obj_controller.unit_focus; //unit struct
@@ -280,7 +281,7 @@ function init_manage_buttons() {
                 LOGGER.error("Failed to save marine image to: " + path);
             }
         }
-    }
+    };
 
     var _row_1 = management_objects.main_manage_buttons_row_1;
     _row_1.add(new UnitButtonObject({
@@ -425,7 +426,6 @@ function init_manage_buttons() {
             hold: [vk_shift],
             press: [ord("L")],
         },
-
     }), "load_unload");
     _load_reload_stack.add(new UnitButtonObject({
         label: "Reload",
@@ -434,5 +434,3 @@ function init_manage_buttons() {
     }), "reload");
     _row_2.add(_load_reload_stack, "load_reload");
 }
-
-
