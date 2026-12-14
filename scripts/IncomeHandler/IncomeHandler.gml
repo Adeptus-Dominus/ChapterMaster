@@ -39,19 +39,19 @@ function IncomeHandler() constructor {
 
             for (var i = 1; i <= planets; i++) {
                 var _planet = get_planet_data(i, false);
-                if (_planet.current_owner >= eFACTION.ELDAR || _states[_planet.current_owner] == "War"){
-                	continue;
+                if (_planet.current_owner >= eFACTION.ELDAR || _states[_planet.current_owner] == "War") {
+                    continue;
                 }
                 if (_distance_to_player_home <= 180) {
                     var _income = _planet.type_data("income_home");
                     if (_income > 0) {
                         _controlled_planet.add(_planet.planet_type, _income);
                     }
-                } else if ((_player_base.owner == eFACTION.PLAYER) && (_distance_to_player_home > 180) && _connected){
+                } else if ((_player_base.owner == eFACTION.PLAYER) && (_distance_to_player_home > 180) && _connected) {
                     var _income = _planet.type_data("income_trade_network");
                     if (_income > 0) {
                         _local_trade.add(_planet.planet_type, _income);
-                    }	                	
+                    }
                 }
             }
         }
@@ -67,7 +67,7 @@ function IncomeHandler() constructor {
                 obj_controller.tau_stars += 1;
             }
             for (var i = 1; i <= planets; i++) {
-            	//all planet_datas get updated here then use caches for rest of logic
+                //all planet_datas get updated here then use caches for rest of logic
                 var _planet = get_planet_data(i, true);
                 if (_planet.player_disposition < 100 || id == _player_base && obj_ini.sector_handler.player_base_planet == i) {
                     continue;
@@ -91,7 +91,7 @@ function IncomeHandler() constructor {
         }
 
         if (obj_controller.faction_status[eFACTION.MECHANICUS] != "War") {
-        	//TODO a whole innline check count for techs here is another nneedless huge whole roster search that slows down turn endlogic
+            //TODO a whole innline check count for techs here is another nneedless huge whole roster search that slows down turn endlogic
             var _chapter_tech_count = scr_role_count(obj_ini.player_role_data[eROLE.TECHMARINE].role, "");
             if (_chapter_tech_count >= ((obj_controller.disposition[eFACTION.MECHANICUS] / 2) + 5)) {
                 obj_controller.training_techmarine = 0;
@@ -124,9 +124,9 @@ function IncomeHandler() constructor {
             if (_orbiting != noone) {
                 for (var i = 1; i <= _orbiting.planets; i++) {
                     var _planet = _orbiting.get_planet_data(i, false);
-	                if (_planet.current_owner >= eFACTION.ELDAR || obj_controller.faction_status[_planet.current_owner] == "War"){
-	                	continue;
-	                }
+                    if (_planet.current_owner >= eFACTION.ELDAR || obj_controller.faction_status[_planet.current_owner] == "War") {
+                        continue;
+                    }
                     var _income = _planet.type_data("income_fleet_trade");
                     if (obj_ini.fleet_type == ePLAYER_BASE.HOME_WORLD) {
                         _income /= 2;
@@ -217,14 +217,15 @@ function IncomeHandler() constructor {
         _tooltip += $"#Total Income: {income_value_string(income)}";
         return _tooltip;
     };
-    method_bound_tooltip = method(self, self.income_tooltip);
-    static requisition_gui_icon = new LabeledIcon(spr_new_resource,"",14, 16);
-    requisition_gui_icon.update({colour : COL_REQUISITION, tooltip : method_bound_tooltip});
 
-    static draw_requisition_gui = function(){
-    	requisition_gui_icon.update({"text" : $"{obj_controller.requisition} {string_plus_minus(income_last)}{string(income_last)}"});
-    	requisition_gui_icon.draw();
-    }
+    method_bound_tooltip = method(self, self.income_tooltip);
+    static requisition_gui_icon = new LabeledIcon(spr_new_resource, "", 14, 16);
+    requisition_gui_icon.update({colour: COL_REQUISITION, tooltip: method_bound_tooltip});
+
+    static draw_requisition_gui = function() {
+        requisition_gui_icon.update({"text": $"{obj_controller.requisition} {string_plus_minus(income_last)}{string(income_last)}"});
+        requisition_gui_icon.draw();
+    };
 
     static recalculate_income = function() {
         try {
