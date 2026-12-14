@@ -224,6 +224,7 @@ function ArtifactStruct(_type_name = "", _tags = [], _identification_timer = 0, 
             /// @type {Asset.GMObject.obj_ncombat}
             var _combat = instance_create_depth(0, 0, 0, obj_ncombat);
             _combat.battle_special = "ship_demon";
+            _combat.battle_object =  find_ship_fleet(_resolved.ship_id);
             _combat.formation_set = 1;
             _combat.enemy = DEMON_SUMMON_ENEMIES;
             _combat.battle_id = _resolved.ship_id;

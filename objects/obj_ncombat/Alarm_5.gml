@@ -8,8 +8,6 @@ var line_break = "--------------------------------------------------------------
 if (turn_count >= 50) {
     part1 = "Your forces make a fighting retreat \n";
 }
-
-var p_data = battle_object.get_planet_data(battle_id);
 // check for wounded marines here to finish off, if defeated defending
 var roles = active_roles();
 var ground_mission = instance_exists(obj_ground_mission);
@@ -295,19 +293,22 @@ if (battle_special == "ruins_eldar") {
     reduce_fortification = false;
 }
 
-if ((fortified > 0) && (!instance_exists(obj_nfort)) && (reduce_fortification == true)) {
-    var _fortification_text = $"Fortification level of {p_data.name()}";
+
+var _p_data = instance_exists(battle_object) && battle_object.object_index == obj_star ? battle_object.get_planet_data(battle_id) : noone;
+
+if (_p_data != noone && (fortified > 0) && (!instance_exists(obj_nfort)) && (reduce_fortification == true)) {
+    var _fortification_text = $"Fortification level of {_p_data.name()}";
     _fortification_text += $" has decreased to {fortified - 1} ({fortified}-1)";
 
     combat_log.push(_fortification_text, eMSG_COLOR.DEFAULT);
-    battle_object.p_fortified[battle_id] -= 1;
+    _p_data.alter_fortification(-1);
 }
 
-if ((!defeat) && (battle_special == "space_hulk")) {
+if (_p_data != noone && (!defeat) && (battle_special == "space_hulk")) {
     var enemy_power = 0, loot = 0, dicey = roll_dice_chapter(1, 100, "low");
 
     if (enemy == eFACTION.ORK || enemy == eFACTION.TYRANIDS || enemy == eFACTION.HERETICS) {
-        enemy_power = p_data.add_forces(enemy, -1);
+        enemy_power = _p_data.add_forces(enemy, -1);
     }
 
     part10 = "Space Hulk Exploration at ";
@@ -355,7 +356,7 @@ if (array_contains(_non_power_reduce_events, battle_special)) {
     reduce_power = false;
 }
 
-if (defeat == 0 && reduce_power) {
+if (_p_data != noone && defeat == 0 && reduce_power) {
     var enemy_power = 0, new_power = 0, power_reduction = 0, requisition_reward = 0;
 
     if (enemy == eFACTION.IMPERIUM) {
@@ -490,11 +491,11 @@ if (defeat == 0 && reduce_power) {
     }
 
     if (enemy >= eFACTION.ECCLESIARCHY) {
-        p_data.edit_forces(enemy, new_power);
+        _p_data.edit_forces(enemy, new_power);
     }
 
     if ((enemy != eFACTION.IMPERIUM) && (string_count("cs_meeting_battle", battle_special) == 0)) {
-        part10 += $" forces on {p_data.name()}";
+        part10 += $" forces on {_p_data.name()}";
         if (new_power == 0) {
             part10 += $" were completely wiped out. Previous power: {enemy_power}. Reduction: {power_reduction}.";
         } else {
@@ -511,7 +512,7 @@ if (defeat == 0 && reduce_power) {
         }
     }
     if (enemy == eFACTION.IMPERIUM) {
-        part10 += $" Imperial Guard Forces on {p_data.name()}";
+        part10 += $" Imperial Guard Forces on {_p_data.name()}";
         part10 += " were reduced to " + string(battle_object.p_guardsmen[battle_id]) + " (" + string(enemy_power) + "-" + string(threat) + ")";
         _newline = part10;
         combat_log.push(_newline, eMSG_COLOR.DEFAULT);
@@ -522,13 +523,13 @@ if (defeat == 0 && reduce_power) {
         combat_log.push(_newline, eMSG_COLOR.YELLOW);
     }
 
-    if (enemy == eFACTION.NECRONS && p_data.planet_forces[eFACTION.NECRONS] < 3 && awake_tomb_world(p_data.features) == 1) {
+    if (enemy == eFACTION.NECRONS && _p_data.planet_forces[eFACTION.NECRONS] < 3 && awake_tomb_world(_p_data.features) == 1) {
         if (plasma_bomb > 0) {
             _newline = "Plasma Bomb used to seal the Necron Tomb.";
             combat_log.push(_newline, eMSG_COLOR.YELLOW);
-            seal_tomb_world(p_data.features);
+            seal_tomb_world(_p_data.features);
         } else if (plasma_bomb <= 0) {
-            p_data.edit_forces(enemy, 3);
+            _p_data.edit_forces(enemy, 3);
             if (dropping) {
                 _newline = "Deep Strike Ineffective; Plasma Bomb required";
             }
@@ -591,7 +592,7 @@ if (obj_ini.omophagea) {
     if ((enemy == eFACTION.NECRONS) || (enemy == eFACTION.TYRANIDS) || (battle_special == "ship_demon")) {
         eatme += 100;
     }
-    if ((enemy == eFACTION.CHAOS) && (battle_object.p_chaos[battle_id] == 7)) {
+    if ((enemy == eFACTION.CHAOS) && (p_data != noone && p_data.planet_forces[eFACTION.CHAOS] >= 7)) {
         eatme += 200;
     }
 
@@ -754,8 +755,8 @@ instance_activate_object(obj_star);
 instance_activate_object(obj_turn_end);
 
 //If not fleet based and...
-if (defeat && !dropping) {
-    var _monastery_list = p_data.get_features(eP_FEATURES.MONASTERY);
+if (_p_data != noone && defeat && !dropping) {
+    var _monastery_list = _p_data.get_features(eP_FEATURES.MONASTERY);
 
     var monastery_count = array_length(_monastery_list);
     if (monastery_count > 0) {
