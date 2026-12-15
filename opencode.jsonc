@@ -1,11 +1,5 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "agent": {
-    "pr_review": {
-      "mode": "primary",
-      "hidden": true
-    }
-  },
   "compaction": {
     "auto": true,
     "prune": true,
