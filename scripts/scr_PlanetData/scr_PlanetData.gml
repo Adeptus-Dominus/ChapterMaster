@@ -578,237 +578,6 @@ function PlanetData(_planet, _system) constructor {
             pip.estimate = pip.estimate * 0.5;
         }
     };
-
-    static grow_ork_forces = function() {
-        var _rando = roll_dice(1, 100); // This part handles the spreading
-        var _non_deads = planets_without_type("dead", system);
-
-        var _has_warboss = has_feature(eP_FEATURES.ORKWARBOSS);
-        var _has_stronghold = has_feature(eP_FEATURES.ORKSTRONGHOLD);
-        var _build_ships = false;
-        var _stronghold = [];
-        var _warboss = [];
-        var _orks = planet_forces[eFACTION.ORK];
-
-        if (_has_stronghold) {
-            _stronghold = get_features(eP_FEATURES.ORKSTRONGHOLD)[0];
-        }
-
-        if (_has_warboss) {
-            _warboss = get_features(eP_FEATURES.ORKWARBOSS)[0];
-            _warboss.turns_static++;
-        }
-        var _roll_num = 100;
-        if (_has_stronghold) {
-            _roll_num -= (_has_stronghold + 1) * 3;
-        }
-        var _ork_growth = roll_dice_chapter(1, 100, "high");
-        success = false; // This part handles the increasing in numbers
-
-        var _ork_growth_threshold = 13;
-
-        if (_has_warboss) {
-            _ork_growth_threshold *= 2;
-        }
-
-        if ((current_owner == eFACTION.ORK) && (_orks < 5) && (planet_forces[eFACTION.HERETICS] == 0) && (player_forces <= 0 || !is_garrison_force)) {
-            if ((_orks > 0) && (_ork_growth <= _ork_growth_threshold)) {
-                var _grow_orks = true;
-                if (sabatours.garrison_force) {
-                    if (irandom(3) < 2) {
-                        scr_event_log("green", localize("sabotage force on {0} disrupts ork forces", [name()]), name);
-                        _grow_orks = false;
-                    }
-                }
-                if (_grow_orks) {
-                    add_forces(eFACTION.ORK, 1);
-                }
-            }
-        }
-
-        if (array_length(_non_deads) > 0 && _rando > 40) {
-            var _ork_spread_planet = array_random_element(_non_deads);
-            var _ork_target = system.p_orks[_ork_spread_planet];
-            var _spread_orks = current_owner == eFACTION.ORK && ((pdf + guardsmen + planet_forces[eFACTION.TAU] + planet_forces[eFACTION.CHAOS] + planet_forces[eFACTION.PLAYER]) == 0);
-            if (_spread_orks) {
-                // determine maximum Ork presence on the source planet
-                var _ork_max = planet_forces[eFACTION.ORK];
-
-                if (_ork_max < 5 && _ork_target < 2) {
-                    system.p_orks[_ork_spread_planet]++;
-                }
-                if (_orks > 4 && _ork_target < 3) {
-                    system.p_orks[_ork_spread_planet]++;
-                    if (_ork_target < 3) {
-                        system.p_orks[_ork_spread_planet]++;
-                        add_forces(eFACTION.ORK, -1);
-                    }
-                }
-            }
-        }
-        _rando = roll_dice(1, 100); // This part handles the ship building
-        if ((population > 0 && pdf == 0 && guardsmen == 0 && planet_forces[eFACTION.CHAOS] == 0) && (planet_forces[eFACTION.TAU] == 0)) {
-            if (!large_population) {
-                set_population(population * 0.97);
-            } else {
-                edit_population(-0.01);
-            }
-        }
-
-        var enemies_present = false;
-        with (system) {
-            for (var n = 0; n < array_length(_non_deads); n++) {
-                var plan = _non_deads[n];
-
-                if ((planets >= 1) && ((p_pdf[plan] > 0) || (p_guardsmen[plan] > 0) || (p_traitors[plan] > 0) || (p_tau[plan] > 0))) {
-                    enemies_present = true;
-                }
-            }
-        }
-
-        if (_has_warboss && !_has_stronghold) {
-            _rando = roll_dice_chapter(1, 100, "low");
-            if (_rando < 30) {
-                add_feature(eP_FEATURES.ORKSTRONGHOLD);
-            }
-        } else {
-            if (_has_stronghold) {
-                growth = 0.01;
-                if (_has_warboss) {
-                    growth *= 2;
-                }
-                if (_stronghold.tier < planet_forces[eFACTION.ORK]) {
-                    _stronghold.tier += growth;
-                }
-            }
-        }
-
-        var _ork_fleet = noone;
-        if (!enemies_present) {
-            _rando = roll_dice_chapter(1, 150, "low");
-            if (_has_warboss) {
-                _rando -= 20;
-            }
-            if (_has_stronghold) {
-                _rando -= _stronghold.tier * 5;
-            }
-            if (obj_controller.known[eFACTION.ORK] > 0) {
-                _rando -= 10;
-            } // Empire bonus, was 15 before
-
-            // Check for industrial facilities
-            var _fleet_buildable = (planet_type != "Dead" && planet_type != "Lava") || _has_warboss || _has_stronghold;
-            if (_fleet_buildable && planet_forces[eFACTION.ORK] >= 4) {
-                // Used to not have Ice either
-
-                if (system.has_orbiting_player_fleet()) {
-                    exit;
-                }
-                if (planet_type == "Forge") {
-                    _rando -= 80;
-                } else if (planet_type == "Hive" || planet_type == "Temperate") {
-                    _rando -= 30;
-                } else if (planet_type == "Agri") {
-                    _rando -= 10;
-                }
-                _ork_fleet = scr_orbiting_fleet(eFACTION.ORK, system);
-                if (_ork_fleet == noone) {
-                    if (_rando <= 20) {
-                        new_ork_fleet(x, y);
-                    }
-                } else {
-                    _build_ships = true;
-                }
-            }
-        }
-        if (_build_ships) {
-            var _pdata = self;
-            with (_ork_fleet) {
-                // Increase ship number for this object?
-                _rando = irandom(101);
-                if (obj_controller.known[eFACTION.ORK] > 0) {
-                    _rando -= 10;
-                }
-                var _planet_type = _pdata.planet_type;
-                if (_planet_type == "Forge") {
-                    _rando -= 20;
-                } else if (_planet_type == "Hive") {
-                    _rando -= 10;
-                } else if (_planet_type == "Shrine" || _planet_type == "Temperate") {
-                    _rando -= 5;
-                }
-                if (_rando <= 15) {
-                    // was 25
-                    _rando = choose(1, 1, 1, 1, 1, 1, 1, 2, 2, 2);
-                    var _big_stronghold = false;
-                    if (_has_stronghold) {
-                        if (_stronghold.tier >= 2) {
-                            _big_stronghold = true;
-                        }
-                    }
-                    if (_planet_type == "Forge" || _big_stronghold || _has_warboss) {
-                        if (!irandom(10)) {
-                            _rando = 3;
-                        }
-                    } else if (_has_stronghold || _planet_type == "Hive") {
-                        if (!irandom(30)) {
-                            _rando = 3;
-                        }
-                    }
-                    if (capital_number <= 0) {
-                        _rando = 3;
-                    }
-                    switch (_rando) {
-                        case 3:
-                            capital_number += 1;
-                            break;
-                        case 2:
-                            frigate_number += 1;
-                            break;
-                        case 1:
-                            escort_number += 1;
-                            break;
-                    }
-                }
-                var ii = max(round(standard_fleet_strength_calc()), 1);
-                image_index = ii;
-                //if big enough flee bugger off to new star
-                if (image_index >= 5) {
-                    instance_deactivate_object(_pdata.system);
-                    with (obj_star) {
-                        if (is_dead_star()) {
-                            instance_deactivate_object(id);
-                        } else {
-                            if (owner == eFACTION.ORK || array_contains(p_owner, eFACTION.ORK)) {
-                                instance_deactivate_object(id);
-                            }
-                        }
-                    }
-                    var new_wagh_star = instance_nearest(x, y, obj_star);
-                    if (instance_exists(new_wagh_star)) {
-                        action_x = new_wagh_star.x;
-                        action_y = new_wagh_star.y;
-                        action = "";
-                        move();
-                    }
-                }
-                instance_activate_object(obj_star);
-            }
-        }
-        if (_has_warboss) {
-            _rando = roll_dice(1, 100) + 10;
-            _ork_fleet = scr_orbiting_fleet(eFACTION.ORK, system);
-            if (_ork_fleet != noone && _rando < _warboss.turns_static) {
-                _warboss.turns_static = 0;
-                _ork_fleet.cargo_data.ork_warboss = _warboss;
-                delete_feature(eP_FEATURES.ORKWARBOSS);
-                if (!_warboss.player_hidden || !irandom(5)) {
-                    scr_alert("red", "ork", localize("{0} departs {1} as his waaagh gains momentum", [_warboss.name, name()]), 0, 0);
-                }
-            }
-        }
-    };
-
     static alter_corruption = function(value) {
         alter_planet_corruption(value, planet, system);
         corruption = system.p_heresy[planet];
@@ -938,6 +707,7 @@ function PlanetData(_planet, _system) constructor {
         return planet_feature_bool(upgrades, feature);
     };
 
+    /// @returns {Array<Struct.NewPlanetFeature>}
     static get_features = function(request_feature) {
         var _array_positions = search_planet_features(features, request_feature);
         var _select_features = [];
@@ -2001,7 +1771,6 @@ function PlanetData(_planet, _system) constructor {
     static end_turn_heretics_and_corruption_growth = function() {
         // traitors cults
         var notixt = false;
-
         var _rando = roll_dice(1, 100);
 
         if ((current_owner == eFACTION.CHAOS) && (corruption < 80)) {
@@ -2009,7 +1778,7 @@ function PlanetData(_planet, _system) constructor {
         }
 
         if ((current_owner != eFACTION.CHAOS) && (current_owner != eFACTION.HERETICS) && (current_owner != eFACTION.ELDAR) && (planet_type != "Dead") && (!is_craftworld)) {
-            success = false;
+            var success = false;
 
             if (!current_owner == eFACTION.ORK) {
                 //made a linear function for this while here...now the minimum for the roll is a bit higher, but
