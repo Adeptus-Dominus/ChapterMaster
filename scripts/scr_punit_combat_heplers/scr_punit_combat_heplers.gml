@@ -324,17 +324,17 @@ function pick_target_column(target_type, mode) {
     }
 }
 
+/// @description Returns true if the rear column is blocked by the front column.
+/// @param {real} front_size  Width/size of the front column.
+/// @param {real} back_size  Width/size of the rear column.
+/// @returns {bool}  true when the rear column is obstructed.
 function check_column_obstruction(front_size, back_size) {
     if (back_size < front_size) {
         return true;
-    } else {
-        var _pass_chance = ((back_size / front_size) - 1) * 100;
-        if (irandom_range(1, 100) < min(_pass_chance, 80)) {
-            return true;
-        }
     }
 
-    return false;
+    var _pass_chance = ((back_size / front_size) - 1) * 100;
+    return irandom_range(1, 100) > min(_pass_chance, 80);
 }
 
 /// @description Returns a human-readable label for a unit block instance.
