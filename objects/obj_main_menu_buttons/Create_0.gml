@@ -3,6 +3,10 @@ fade_target = 0;
 target_room = -1;
 is_quitting = false;
 
+lang_sprites_lang = "";
+lang_buttons_sprite = -1;
+lang_back_sprite = -1;
+
 buttons = [];
 
 if (room_get_name(room) == "rm_creation") {
@@ -69,3 +73,7 @@ if (room_get_name(room) == "rm_creation") {
         fade_target = 1;
     };
 }
+
+lang_sprites_lang = global.language;
+lang_buttons_sprite = lang_sheet_sprite("mm_butts.png", 4);
+lang_back_sprite = lang_sheet_sprite("mm_butts_small.png", 2);

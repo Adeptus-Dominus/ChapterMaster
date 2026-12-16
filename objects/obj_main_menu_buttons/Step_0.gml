@@ -1,3 +1,9 @@
+if (lang_sprites_lang != global.language) {
+    lang_sprites_lang = global.language;
+    lang_buttons_sprite = lang_sheet_sprite("mm_butts.png", 4);
+    lang_back_sprite = lang_sheet_sprite("mm_butts_small.png", 2);
+}
+
 fade_val = approach(fade_val, fade_target, 0.1);
 
 if (fade_val >= 1) {

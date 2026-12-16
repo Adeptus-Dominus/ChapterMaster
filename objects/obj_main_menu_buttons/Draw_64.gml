@@ -13,8 +13,17 @@ for (var i = 0; i < array_length(buttons); i++) {
 
     shader_set_uniform_f(u_highlight, 1 + (b.hover / 10));
 
+    var _spr = b.sprite;
     var scale = (b.sprite == spr_mm_butts) ? 2.2 : 2.0;
-    draw_sprite_ext(b.sprite, b.subimg, b.x, b.y, scale, scale, 0, c_white, alpha);
+    if (b.sprite == spr_mm_butts && lang_buttons_sprite > 0) {
+        _spr = lang_buttons_sprite;
+        scale /= 3; // language sheets are authored at 3x resolution
+    } else if (b.sprite == spr_mm_butts_small && lang_back_sprite > 0) {
+        _spr = lang_back_sprite;
+        scale /= 3;
+    }
+
+    draw_sprite_ext(_spr, b.subimg, b.x, b.y, scale, scale, 0, c_white, alpha);
 }
 shader_reset();
 
