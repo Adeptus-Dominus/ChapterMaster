@@ -480,3 +480,25 @@ function lang_asset_path(_file) {
     }
     return working_directory + "/images/" + _file;
 }
+
+
+/// @desc Loads a language-specific sprite sheet (horizontal strip) once and caches it per language.
+///       Returns -1 when the current language has no override file, so callers can fall back to the default sprite.
+/// @param {String} _file Relative filename, like "mm_butts.png"
+/// @param {Real} _frames Number of horizontal frames in the strip
+/// @returns {Real} sprite id, or -1
+function lang_sheet_sprite(_file, _frames) {
+    static _cache = {};
+    var _key = global.language + "/" + _file;
+    if (struct_exists(_cache, _key)) {
+        return _cache[$ _key];
+    }
+
+    var _sprite = -1;
+    var _path = lang_asset_path(_file);
+    if (file_exists(_path)) {
+        _sprite = sprite_add(_path, _frames, false, true, 0, 0);
+    }
+    _cache[$ _key] = _sprite;
+    return _sprite;
+}
