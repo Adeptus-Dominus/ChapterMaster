@@ -1,6 +1,6 @@
 {
     "biomancy": {
-        "description": "Manipulates Biology to Buff or Heal.",
+        "description": "SCHOOL_BIOMANCY_DESC",
         "name": "Biomancy",
         "powers": [
             "minor_smite",
@@ -30,7 +30,7 @@
         "prefix": "Z"
     },
     "librarius": {
-        "description": "All about battle and smashing foes or protecting allies.",
+        "description": "SCHOOL_LIBRARIUS_DESC",
         "name": "Librarius",
         "powers": [
             "minor_smite",
@@ -185,7 +185,7 @@
         ]
     },
     "pyromancy": {
-        "description": "Unleashes Blasts and Walls of Flame.",
+        "description": "SCHOOL_PYROMANCY_DESC",
         "name": "Pyromancy",
         "powers": [
             "breathe_fire",
@@ -198,7 +198,7 @@
         "prefix": "PYR"
     },
     "rune_magic": {
-        "description": "Summons Deadly Elements and Feral Spirits.",
+        "description": "SCHOOL_RUNE_MAGICK_DESC",
         "name": "Rune Magick",
         "powers": [
             "living_lightning",
@@ -211,7 +211,7 @@
         "prefix": "RUN"
     },
     "telekinesis": {
-        "description": "Manipulates Gravity to Throw or Shield.",
+        "description": "SCHOOL_TELEKINESIS_DESC",
         "name": "Telekinesis",
         "powers": [
             "assail",

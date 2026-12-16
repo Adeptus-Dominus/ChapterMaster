@@ -531,7 +531,7 @@ function player_select_powers() {
         draw_text_transformed(440, 660, _title_01, 0.6, 0.6, 0);
         if (scr_hit(440, 660, 440 + string_width(_title_01) * 0.6, 690)) {
             tooltip = _title_01;
-            tooltip2 = localize("The Psychic Discipline that your psykers will use by default.");
+            tooltip2 = localize("CREATE_PSYCHIC_DISCIPLINE_TOOLTIP");
         }
 
         var _discipline_name = localize(get_discipline_data(discipline, "name"));

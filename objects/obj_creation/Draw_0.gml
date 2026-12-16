@@ -158,7 +158,7 @@ try {
             draw_text_transformed(800, 230, localize("The gene-seed is perfectly pure"), 0.5, 0.5, 0);
         } else {
             if (mutations > mutations_selected) {
-                draw_text_transformed(800, 230, localize("Select {0} more, according to your purity score", [string(mutations - mutations_selected)]), 0.5, 0.5, 0);
+                draw_text_transformed(800, 230, localize("CREATE_PURITY_SELECT_MORE", [string(mutations - mutations_selected)]), 0.5, 0.5, 0);
             } else {
                 draw_text_transformed(800, 230, localize("The gene-seed is mutated enough"), 0.5, 0.5, 0);
                 draw_set_alpha(0.5);
@@ -174,14 +174,14 @@ try {
         var mutations_defects = [
             {
                 t_tip: localize("Anemic Preomnor"),
-                t_tip2: localize("Your Astartes lack the detoxifying gland called the Preomnor.  They are more susceptible to poisons and toxins."),
+                t_tip2: localize("MUTATION_ANEMIC_PREOMNOR_DESC"),
                 data: preomnor,
                 mutation_points: 1,
                 disposition: [],
             },
             {
                 t_tip: localize("Disturbing Voice"),
-                t_tip2: localize("Your Astartes have a voice like a creaking door or a rumble.  Decreases Imperium disposition."),
+                t_tip2: localize("MUTATION_DISTURBING_VOICE_DESC"),
                 data: voice,
                 mutation_points: 1,
                 disposition: [
@@ -193,7 +193,7 @@ try {
             },
             {
                 t_tip: localize("Doomed"),
-                t_tip2: localize("Your Chapter cannot make more Astartes until enough research is generated.  Counts as four mutations and decreases Imperium disposition while increasing that of other Astartes."),
+                t_tip2: localize("MUTATION_DOOMED_DESC"),
                 data: doomed,
                 mutation_points: 4,
                 disposition: [
@@ -209,56 +209,56 @@ try {
             },
             {
                 t_tip: localize("Faulty Lyman's Ear"),
-                t_tip2: localize("Lacking a working Lyman's ear, all deep-striked Astartes receive moderate penalties to both attack and defense."),
+                t_tip2: localize("MUTATION_FAULTY_LYMANS_EAR_DESC"),
                 data: lyman,
                 mutation_points: 1,
                 disposition: [],
             },
             {
                 t_tip: localize("Hyper-Stimulated Omophagea"),
-                t_tip2: localize("After every battle the Astartes have a chance to feast upon their fallen enemies, or seldom, their allies."),
+                t_tip2: localize("MUTATION_HYPER_STIMULATED_OMOPHAGEA_DESC"),
                 data: omophagea,
                 mutation_points: 1,
                 disposition: [],
             },
             {
                 t_tip: localize("Hyperactive Ossmodula"),
-                t_tip2: localize("Instead of wound tissue bone is generated; Apothecaries must spend twice the normal time healing your Astartes."),
+                t_tip2: localize("MUTATION_HYPERACTIVE_OSSMODULA_DESC"),
                 data: ossmodula,
                 mutation_points: 1,
                 disposition: [],
             },
             {
                 t_tip: localize("Lost Zygote"),
-                t_tip2: localize("One of the Zygotes is faulty or missing.  Your Astartes only have one each, generating half the normal gene-seed.  Counts as two mutations."),
+                t_tip2: localize("MUTATION_LOST_ZYGOTE_DESC"),
                 data: zygote,
                 mutation_points: 2,
                 disposition: [],
             },
             {
                 t_tip: localize("Inactive Sus-an Membrane"),
-                t_tip2: localize("Your Astartes do not have a Sus-an Membrane; they cannot enter suspended animation and receive more casualties."),
+                t_tip2: localize("MUTATION_INACTIVE_SUS_AN_MEMBRANE_DESC"),
                 data: membrane,
                 mutation_points: 1,
                 disposition: [],
             },
             {
                 t_tip: localize("Missing Betchers Gland"),
-                t_tip2: localize("Your Astartes cannot spit acid, and as a result, have slightly less attack in melee combat."),
+                t_tip2: localize("MUTATION_MISSING_BETCHERS_GLAND_DESC"),
                 data: betchers,
                 mutation_points: 1,
                 disposition: [],
             },
             {
                 t_tip: localize("Mutated Catalepsean Node"),
-                t_tip2: localize("Your Astartes have reduced awareness when tired.  Slightly less attack in ranged and melee combat."),
+                t_tip2: localize("MUTATION_MUTATED_CATALEPSEAN_NODE_DESC"),
                 data: catalepsean,
                 mutation_points: 1,
                 disposition: [],
             },
             {
                 t_tip: localize("Oolitic Secretions"),
-                t_tip2: localize("Either by secretions or radiation, your Astartes have an unusual or strange skin color.  Decreases Imperium disposition."),
+                t_tip2: localize("MUTATION_OOLITIC_SECRETIONS_DESC"),
                 data: secretions,
                 mutation_points: 1,
                 disposition: [
@@ -270,7 +270,7 @@ try {
             },
             {
                 t_tip: localize("Oversensitive Occulobe"),
-                t_tip2: localize("Your Astartes are no longer immune to stun grenades or bright lights, and have a massive penalty during morning battles."),
+                t_tip2: localize("MUTATION_OVERSENSITIVE_OCCULOBE_DESC"),
                 data: occulobe,
                 mutation_points: 1,
                 disposition: [
@@ -282,7 +282,7 @@ try {
             },
             {
                 t_tip: localize("Rampant Mucranoid"),
-                t_tip2: localize("Your Astartes' Mucranoid cannot be turned off; the slime lowers most dispositions and occasionally damages their armour."),
+                t_tip2: localize("MUTATION_RAMPANT_MUCRANOID_DESC"),
                 data: mucranoid,
                 mutation_points: 1,
                 disposition: [
@@ -589,15 +589,15 @@ try {
             ],
             [
                 localize("Born Leader"),
-                localize("You always know the right words to inspire your men or strike doubt in the hearts of the enemy.  Increases Disposition and Grants a +10% Requisition Income Bonus."),
+                localize("CREATE_MASTER_BORN_LEADER_DESC"),
             ],
             [
                 localize("Paragon"),
-                localize("Even before your rise to Chapter Master you were a renowned warrior, nearly without compare.  Increases Chapter Master Experience and all stats."),
+                localize("CREATE_MASTER_PARAGON_DESC"),
             ],
             [
                 localize("Psyker"),
-                localize("The impossible is nothing to you; despite being a Psyker you have slowly risen to lead a Chapter.  Chapter Master gains every Power within the chosen Discipline."),
+                localize("CREATE_MASTER_PSYKER_DESC"),
             ],
         ];
         for (var h = 1; h <= 3; h++) {
