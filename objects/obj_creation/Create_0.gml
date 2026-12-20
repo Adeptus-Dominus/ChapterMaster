@@ -101,7 +101,7 @@ buttons = {
         y1: 422,
         active: false,
         str1: "Spawn System Options",
-        tooltip: "Click for Complex Spawn System Options",
+        tooltip: "CREATE_COMPLEX_SPAWN_TOOLTIP",
         button_color: CM_GREEN_COLOR,
     }),
     home_spawn_loc_options: new RadioSet(
@@ -109,12 +109,12 @@ buttons = {
             {
                 str1: "Fringe",
                 font: fnt_40k_30b,
-                tooltip: "Your home system sits at the edge of the sector",
+                tooltip: "CREATE_HOME_FRINGE_TOOLTIP",
             },
             {
                 str1: "Central",
                 font: fnt_40k_30b,
-                tooltip: "Your home system is relativly central in the sector",
+                tooltip: "CREATE_HOME_CENTRAL_TOOLTIP",
             },
         ],
         "Home Spwan\nLocation",
@@ -124,17 +124,17 @@ buttons = {
             {
                 str1: "Share Planet",
                 font: fnt_40k_14b,
-                tooltip: "Your recruit world will be the same planet as your homeworld.",
+                tooltip: "CREATE_RECRUIT_SHARE_PLANET_TOOLTIP",
             },
             {
                 str1: "Share System",
                 font: fnt_40k_14b,
-                tooltip: "Your recruit world will be in the same system as your homeworld.",
+                tooltip: "CREATE_RECRUIT_SHARE_SYSTEM_TOOLTIP",
             },
             {
                 str1: "Separate",
                 font: fnt_40k_14b,
-                tooltip: "Your recruit world will be in a different system to your homeworld.",
+                tooltip: "CREATE_RECRUIT_SEPARATE_TOOLTIP",
             },
         ],
         "Recruit world",

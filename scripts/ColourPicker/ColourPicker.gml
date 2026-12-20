@@ -63,22 +63,22 @@ function ColourPicker(xx, yy, max_width = 400) constructor {
             {
                 str1: "Company",
                 font: fnt_40k_14b,
-                tooltip: "If selected You will be able to pick an icon or icon set after selecting a base colour",
+                tooltip: "LIVERY_ICON_SELECT_TOOLTIP",
             },
             {
                 str1: "Chapter",
                 font: fnt_40k_14b,
-                tooltip: "If selected You will be able to pick an icon or icon set after selecting a base colour",
+                tooltip: "LIVERY_ICON_SELECT_TOOLTIP",
             },
             {
                 str1: "Squad",
                 font: fnt_40k_14b,
-                tooltip: "If selected You will be able to pick an icon or icon set after selecting a base colour",
+                tooltip: "LIVERY_ICON_SELECT_TOOLTIP",
             },
             {
                 str1: "Role",
                 font: fnt_40k_14b,
-                tooltip: "If selected You will be able to pick an icon or icon set after selecting a base colour",
+                tooltip: "LIVERY_ICON_SELECT_TOOLTIP",
             },
         ],
         "Markings",
