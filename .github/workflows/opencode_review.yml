@@ -227,4 +227,4 @@ jobs:
             --input /tmp/review.json
           \`\`\`
           PROMPT_EOF
-          cat /tmp/prompt.txt | opencode run -m $OPENCODE_MAIN_MODEL#xhigh --agent pr_review
+          cat /tmp/prompt.txt | opencode run -m $OPENCODE_MAIN_MODEL#max --agent pr_review
