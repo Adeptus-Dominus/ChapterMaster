@@ -23,7 +23,7 @@ for (var i = 0; i < array_length(buttons); i++) {
     // the localized sheet was authored at.
     var _base_scale = (b.sprite == spr_mm_butts) ? 2.2 : 2.0;
     var _scale = _base_scale * (sprite_get_width(b.sprite) / sprite_get_width(_spr));
-    draw_sprite_ext(_spr, b.subimg, b.x, b.y, scale, scale, 0, c_white, alpha);
+    draw_sprite_ext(_spr, b.subimg, b.x, b.y, _scale, _scale, 0, c_white, alpha);
 }
 shader_reset();
 
