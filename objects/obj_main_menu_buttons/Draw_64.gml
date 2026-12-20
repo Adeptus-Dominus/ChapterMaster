@@ -13,8 +13,17 @@ for (var i = 0; i < array_length(buttons); i++) {
 
     shader_set_uniform_f(u_highlight, 1 + (b.hover / 10));
 
-    var scale = (b.sprite == spr_mm_butts) ? 2.2 : 2.0;
-    draw_sprite_ext(b.sprite, b.subimg, b.x, b.y, scale, scale, 0, c_white, alpha);
+    var _spr = b.sprite;
+    if (b.sprite == spr_mm_butts && lang_buttons_sprite > 0) {
+        _spr = lang_buttons_sprite;
+    } else if (b.sprite == spr_mm_butts_small && lang_back_sprite > 0) {
+        _spr = lang_back_sprite;
+    }
+    // Keep the on-screen button size anchored to the original sprite
+    // the localized sheet was authored at.
+    var _base_scale = (b.sprite == spr_mm_butts) ? 2.2 : 2.0;
+    var _scale = _base_scale * (sprite_get_width(b.sprite) / sprite_get_width(_spr));
+    draw_sprite_ext(_spr, b.subimg, b.x, b.y, _scale, _scale, 0, c_white, alpha);
 }
 shader_reset();
 

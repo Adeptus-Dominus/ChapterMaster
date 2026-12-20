@@ -86,6 +86,7 @@ slate_good = false;
 // End Image Replacer
 // Start Text Replacer
 image_registry = scr_image_registry_build(self);
+title_splash_lang = "";
 scr_image("force", -50, 0, 0, 0, 0);
 
 image_cache = {
