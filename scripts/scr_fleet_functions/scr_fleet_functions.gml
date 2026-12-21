@@ -468,7 +468,6 @@ function scr_efleet_arrive_at_trade_loc() {
     }
 
     if (_valid_fleet || _valid_planet) {
-        var targ;
         var cur_star = nearest_star_proper(x, y);
         var bleh = "";
         if (owner != eFACTION.INQUISITION) {
@@ -490,10 +489,11 @@ function scr_efleet_arrive_at_trade_loc() {
         }
 
         if (owner == eFACTION.ELDAR) {
-            cur_star = nearest_star_with_ownership(xx, yy, eFACTION.ELDAR);
-            if (cur_star != noone) {
-                cur_star = targ.x;
-                cur_star = targ.y;
+            var _eldar_star = nearest_star_with_ownership(x, y, eFACTION.ELDAR);
+            if (_eldar_star != noone) {
+                action_x = _eldar_star.x;
+                action_y = _eldar_star.y;
+                set_fleet_movement();
             }
         } else {
             action_x = home_x;
