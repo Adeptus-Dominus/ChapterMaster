@@ -29,15 +29,14 @@ function scr_menu_clear_up(specific_area_function) {
                     }
                 }
             }
-            if ((zoomed == 0) && (cooldown <= 0) && (menu >= eMENU.WELCOME_SCREEN1) && (menu <= eMENU.WELCOME_SCREEN4)) {
+            if ((zoomed == 0) && (cooldown <= 0) && (menu >= eMENU.WELCOME_SCREEN1) && (menu < eMENU.WELCOME_SCREEN1 + welcome_pages)) {
                 if (mouse_y >= camera_get_view_y(view_camera[0]) + 27) {
                     cooldown = 8000;
-                    if ((menu >= eMENU.WELCOME_SCREEN1) && (temp[65 + (menu - 2)] == "")) {
+                    if (menu < eMENU.WELCOME_SCREEN1 + welcome_pages - 1) {
+                        menu += 1;
+                    } else {
                         menu = eMENU.DEFAULT;
                         exit;
-                    }
-                    if ((menu < eMENU.WELCOME_SCREEN4) && (menu != eMENU.DEFAULT)) {
-                        menu += 1;
                     }
                 }
             }
