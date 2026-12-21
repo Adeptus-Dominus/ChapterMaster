@@ -201,6 +201,7 @@ function Box(_data) constructor {
 
         y2 = y1 + h;
         x2 = x1 + w;
+        return self;
     };
 
     update(_data);
@@ -278,6 +279,7 @@ function ReactiveString(text_param, x1_param = 0, y1_param = 0, data = {}) const
                 y2 = y1 + h;
             }
         });
+        return self;
     };
 
     update(data);
@@ -351,6 +353,7 @@ function ValueShifter(value_text, data = {}) constructor {
         var _react_width_diff = (reactive_string.w / 2) + 10;
         decrease_button.update({x1: x1 - _react_width_diff - decrease_button.w, y1: y1});
         increase_button.update({x1: x1 + _react_width_diff, y1: y1});
+        return self;
     };
 
     update(data);
@@ -420,6 +423,7 @@ function LabeledIcon(icon_param, text_param, x1_param = 0, y1_param = 0, data = 
             x2 = x1 + icon_width;
             y2 = y1 + icon_height;
         }
+        return self;
     };
 
     update(data);
@@ -457,38 +461,28 @@ function LabeledIcon(icon_param, text_param, x1_param = 0, y1_param = 0, data = 
 /// @desc A clickable sprite-based button component that manages its own state and hover logic.
 /// @param {Struct} data Property overrides (sprite, hover_sprite, scale_x/y, alpha_*, etc.).
 /// @returns {Struct.SpriteButton}
-function SpriteButton(data) constructor {
-    standard_loc_data();
+function SpriteButton(data) : UnitButtonObject(data) constructor {
     sprite = spr_none;
     hover_sprite = undefined;
 
     cycle_index = false;
     draw_index = 0;
-    width = 0;
-    height = 0;
-    x1 = 0;
-    x2 = 0;
-    y1 = 0;
-    y2 = 0;
     scale_x = 1.0;
     scale_y = 1.0;
     alpha_hover = 1.0;
     alpha_idle = 0.8;
     alpha_disabled = 0.5;
 
-    sound_click = SFX_CLICK;
     tooltip_text = "";
     tooltip_w = 300;
 
-    is_hovered = false;
-    is_clicked = false;
-
     static update = function(data) {
         move_data_to_current_scope(data, true);
-        width = sprite_get_width(sprite);
-        height = sprite_get_height(sprite);
-        x2 = x1 + (width * scale_x);
-        y2 = y1 + (height * scale_y);
+        w = sprite_get_width(sprite);
+        h = sprite_get_height(sprite);
+        x2 = x1 + (w * scale_x);
+        y2 = y1 + (h * scale_y);
+        return self;
     };
 
     /// @desc Updates interaction state and draws the button.
@@ -496,24 +490,22 @@ function SpriteButton(data) constructor {
     static draw = function(_enabled = true) {
         add_draw_return_values();
 
-        is_hovered = sr_hit_struct();
+        is_hovered = scr_hit_struct();
         is_clicked = _enabled && is_hovered && mouse_button_clicked();
 
         if (is_hovered) {
             if (tooltip_text != "") {
                 tooltip_draw(tooltip_text, tooltip_w);
             }
-
-            if (is_clicked && sound_click != "") {
-                global.audio_manager.play_sfx(sound_click);
-            }
         }
+        play_click_sound();
 
         var _draw_sprite = (_enabled && is_hovered && hover_sprite != undefined) ? hover_sprite : sprite;
         var _draw_alpha = _enabled ? (is_hovered ? alpha_hover : alpha_idle) : alpha_disabled;
 
         draw_index = cycle_index ? draw_index + 1 : draw_index;
         draw_sprite_ext(_draw_sprite, draw_index, x1, y1, scale_x, scale_y, 0, c_white, _draw_alpha);
+        handle_binds();
         pop_draw_return_values();
     };
 
@@ -544,6 +536,15 @@ function UnitButtonObject(data = {}) constructor {
     font = fnt_40k_14b;
     set_height_width = false;
     font_cjk = cjk_font(font);
+    is_hovered = false;
+    is_clicked = false;
+    sound_click = SFX_CLICK;
+
+    static play_click_sound = function(){
+        if (is_clicked && sound_click != "") {
+            global.audio_manager.play_sfx(sound_click);
+        }        
+    }
 
     static update_loc = function() {
         if (label != "") {
@@ -579,6 +580,7 @@ function UnitButtonObject(data = {}) constructor {
         if (!set_height_width) {
             update_loc();
         }
+        return self;
     };
 
     update(data);
@@ -605,6 +607,25 @@ function UnitButtonObject(data = {}) constructor {
     };
 
     disabled = false;
+
+    static handle_binds = function(){
+        var _keystroke_clicked = is_struct(keystroke) ? validate_keystroke_data(keystroke) : keystroke;
+        is_clicked = is_clicked || _keystroke_clicked;
+        if (!is_clicked) {
+            return;
+        }
+        if (is_callable(bind_method)) {
+            if (bind_scope != false) {
+                var _method = bind_method;
+                with (bind_scope) {
+                    _method();
+                }
+            } else {
+                bind_method();
+            }
+        }
+    }
+
 
     static draw = function(allow_click = true) {
         add_draw_return_values();
@@ -643,39 +664,19 @@ function UnitButtonObject(data = {}) constructor {
 
             x2 = x1 + array_sum(_widths);
             y2 = y1 + h;
-            _button_click_area = [
-                x1,
-                y1,
-                x2,
-                y2,
-            ];
-        }
 
-        if (scr_hit(x1, y1, x2, y2) && tooltip != "") {
+        }
+        is_hovered = scr_hit_struct();
+        is_clicked = allow_click && is_hovered && active && mouse_button_clicked();
+        if (is_hovered && tooltip != "") {
             tooltip_draw(tooltip);
         }
-
         if (allow_click && active) {
-            var _keystroke_clicked = is_struct(keystroke) ? validate_keystroke_data(keystroke) : keystroke;
-            var _clicked = point_and_click(_button_click_area) || _keystroke_clicked;
-            if (_clicked) {
-                if (is_callable(bind_method)) {
-                    if (bind_scope != false) {
-                        var _method = bind_method;
-                        with (bind_scope) {
-                            _method();
-                        }
-                    } else {
-                        bind_method();
-                    }
-                }
-            }
-            pop_draw_return_values();
-            return _clicked;
-        } else {
-            pop_draw_return_values();
-            return false;
+            handle_binds();
         }
+        play_click_sound();
+        pop_draw_return_values();
+        return is_clicked; 
     };
 }
 
@@ -694,30 +695,28 @@ function PurchaseButton(data, req) : UnitButtonObject(data) constructor {
         var _sh = sprite_get_height(spr_requisition);
         var _scale = (y2 - y1) / _sh;
         draw_sprite_ext(spr_requisition, 0, x2, y1, _scale, _scale, 0, c_white, 1);
-        var _allow_click = obj_controller.requisition >= req_value;
+        var _has_req = obj_controller.requisition >= req_value;
         if (obj_controller.requisition < req_value) {
             draw_set_color(c_red);
         } else {
             draw_set_color(COL_REQUISITION);
         }
         draw_text(x2 + (sprite_get_width(spr_requisition) * _scale) + 2, y1, req_value);
-        if (scr_hit(x1, y1, x2, y2) && tooltip != "") {
+        is_hovered = scr_hit_struct();
+        is_clicked = _has_req && allow_click && is_hovered && active && mouse_button_clicked();
+        if (is_hovered && tooltip != "") {
             tooltip_draw(tooltip);
         }
-        if (active && allow_click && _allow_click) {
-            var clicked = point_and_click(_but) || keystroke;
-            if (clicked) {
-                if (is_callable(bind_method)) {
-                    bind_method();
-                }
-                obj_controller.requisition -= req_value;
-            }
-            pop_draw_return_values();
-            return clicked;
-        } else {
-            pop_draw_return_values();
-            return false;
+        if (allow_click && active && _has_req) {
+            handle_binds();
         }
+        play_click_sound();
+        if (is_clicked){
+            obj_controller.requisition -= req_value;
+
+        }
+        pop_draw_return_values();
+        return is_clicked; 
     };
 }
 
@@ -742,6 +741,7 @@ function SliderBar(_x, _y, _w = 100, _h = 16, _limits = [0, 100], _inc = 1) cons
 
     static update = function(data) {
         move_data_to_current_scope(data);
+        return self;
     };
 
     static draw = function() {
@@ -1103,6 +1103,7 @@ function MultiSelect(options_array, title_param, data = {}) constructor {
 
     static update = function(data = {}) {
         move_data_to_current_scope(data);
+        return self;
     };
 
     update(data);
@@ -1321,6 +1322,7 @@ function RadioSet(options_array, title_param = "", data = {}) constructor {
 
     static update = function(data = {}) {
         move_data_to_current_scope(data);
+        return self;
     };
 
     update(data);
@@ -1472,6 +1474,7 @@ function ToggleButton(data = {}) constructor {
         });
         x2 = x1 + w;
         y2 = y1 + h;
+        return self;
     };
 
     update(data);
@@ -1605,6 +1608,7 @@ function InteractiveButton(data = {}) constructor {
         }
         x2 = x1 + width;
         y2 = y1 + height;
+        return self;
     };
 
     update(data);

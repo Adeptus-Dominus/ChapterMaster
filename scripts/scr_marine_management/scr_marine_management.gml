@@ -68,12 +68,7 @@ function jail_selection() {
             }
         }
     }
-    if (managing > 0) {
-        alll = 0;
-        update_general_manage_view();
-    } else if (managing == -1) {
-        update_adhoc_manage();
-    }
+    refresh_manage = true;
     sel_loading = -1;
     unload = 0;
     alarm[6] = 7;
@@ -236,6 +231,18 @@ function init_manage_buttons() {
 
         main_manage_buttons_row_1: new UIContainer({gap: 4}),
         main_manage_buttons_row_2: new UIContainer({gap: 4}),
+
+        return_to_chapter_splash  : new SpriteButton({
+            sprite : spr_arrow,
+            scale_x:2.0,
+            scale_y:2.0,
+            bind_method: function(){
+                man_size = 0;
+                man_current = 0;
+                menu = eMENU.MANAGE;
+            },
+            bind_scope : obj_controller
+        })
     };
 
     management_objects.capture_image.bind_method = function(){

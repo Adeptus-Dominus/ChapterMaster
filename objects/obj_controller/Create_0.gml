@@ -96,6 +96,7 @@ unit_manage_constants.current_data = "";
 management_objects = {};
 recruit_view_variables = {};
 display_unit = undefined;
+refresh_manage = false;
 
 camera_moved_this_turn = true;
 
@@ -1045,7 +1046,8 @@ serialize = function() {
         "recruit_view_variables",
         "display_unit",
         "unit_focus",
-        "filter_mode"
+        "filter_mode",
+        "refresh_manage"
     ];
     var _excluded_from_save_start = ["restart_"];
 

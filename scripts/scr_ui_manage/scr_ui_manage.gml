@@ -85,8 +85,8 @@ function load_marines_into_ship(system, ship, units, reload = false) {
         menu = eMENU.MANAGE;
     }
     selecting_ship = -1;
-    if (managing == -1 && obj_controller.selection_data.purpose != "Ship Management") {
-        update_adhoc_manage();
+    if (managing < 0 && obj_controller.selection_data.purpose != "Ship Management") {
+        refresh_manage = true;
     }
 }
 
@@ -551,15 +551,11 @@ function draw_sprite_and_unit_equip_data() {
 
             // Draw unit name and role
 
-            unit_manage_constants.name.update({x1: xx + 402, y1: yy + 76});
+            unit_manage_constants.name.update({x1: xx + 402, y1: yy + 76}).draw();
 
-            unit_manage_constants.role_name.update({x1: xx + 402, y1: yy + 56});
+            unit_manage_constants.role_name.update({x1: xx + 402, y1: yy + 56}).draw();
 
-            unit_manage_constants.company_string.update({x1: xx + 402, y1: yy + 36});
-
-            unit_manage_constants.name.draw();
-            unit_manage_constants.role_name.draw();
-            unit_manage_constants.company_string.draw();
+            unit_manage_constants.company_string.update({x1: xx + 402, y1: yy + 36}).draw();
 
             // Draw unit info
             draw_set_font(cjk_font(fnt_40k_14));
@@ -570,76 +566,52 @@ function draw_sprite_and_unit_equip_data() {
             // Equipment
             var _armour = unit_manage_constants.armour_string;
 
-            _armour.update({x1: x_left, y1: yy + 179});
-
-            _armour.draw();
+            _armour.update({x1: x_left, y1: yy + 179}).draw();
 
             var _gear = unit_manage_constants.gear_string;
 
-            _gear.update({x1: x_left, y1: yy + 305});
-
-            _gear.draw();
+            _gear.update({x1: x_left, y1: yy + 305}).draw();
 
             var _mobi = unit_manage_constants.mobi_string;
 
-            _mobi.update({x1: x_left, y1: yy + 326});
-
-            _mobi.draw();
+            _mobi.update({x1: x_left, y1: yy + 326}).draw();
 
             var _wep1 = unit_manage_constants.wep1_string;
 
-            _wep1.update({x1: x_left, y1: yy + 204});
-
-            _wep1.draw();
+            _wep1.update({x1: x_left, y1: yy + 204}).draw();
 
             var _wep2 = unit_manage_constants.wep2_string;
 
-            _wep2.update({x1: x_left, y1: yy + 254});
-
-            _wep2.draw();
+            _wep2.update({x1: x_left, y1: yy + 254}).draw();
 
             // Stats
             // Bionics trackers
-            unit_manage_constants.bionics.update({x1: x_left + 84, y1: yy + 63});
-            unit_manage_constants.bionics.draw();
+            unit_manage_constants.bionics.update({x1: x_left + 84, y1: yy + 63}).draw();
 
-            unit_manage_constants.armour.update({x1: x_left - 6, y1: yy + 87});
-            unit_manage_constants.armour.draw();
+            unit_manage_constants.armour.update({x1: x_left - 6, y1: yy + 87}).draw();
 
-            unit_manage_constants.hp.update({x1: x_left - 6, y1: yy + 63});
-            unit_manage_constants.hp.draw();
+            unit_manage_constants.hp.update({x1: x_left - 6, y1: yy + 63}).draw();
 
             // Experience
-            unit_manage_constants.exp.update({x1: x_left - 6, y1: yy + 39});
-            unit_manage_constants.exp.draw();
+            unit_manage_constants.exp.update({x1: x_left - 6, y1: yy + 39}).draw();
 
-            unit_manage_constants.damage_res.update({x1: x_left + 84, y1: yy + 87});
-
-            unit_manage_constants.damage_res.draw();
+            unit_manage_constants.damage_res.update({x1: x_left + 84, y1: yy + 87}).draw();
 
             // Psyker things
 
             if (array_length(selected_unit.powers_known)) {
-                unit_manage_constants.psy.update({x1: x_left + 84, y1: yy + 39});
-
-                unit_manage_constants.psy.draw();
+                unit_manage_constants.psy.update({x1: x_left + 84, y1: yy + 39}).draw();
             }
 
-            unit_manage_constants.melee_attack.update({x1: x_left - 6, y1: yy + 111});
+            unit_manage_constants.melee_attack.update({x1: x_left - 6, y1: yy + 111}).draw();
 
-            unit_manage_constants.melee_attack.draw();
+            unit_manage_constants.ranged_attack.update({x1: x_left - 6, y1: yy + 135}).draw();
 
-            unit_manage_constants.ranged_attack.update({x1: x_left - 6, y1: yy + 135});
+            unit_manage_constants.melee_burden.update({x1: x_left + 84, y1: yy + 111}).draw();
 
-            unit_manage_constants.ranged_attack.draw();
-
-            unit_manage_constants.melee_burden.update({x1: x_left + 84, y1: yy + 111});
-
-            unit_manage_constants.melee_burden.draw();
-
-            unit_manage_constants.ranged_burden.update({x1: x_left + 84, y1: yy + 135});
-
-            unit_manage_constants.ranged_burden.draw();
+            unit_manage_constants.ranged_burden.update(
+                {x1: x_left + 84, y1: yy + 135}
+            ).draw();
         }
         setup_tooltip_list(_unit_tooltips);
     };
@@ -1081,13 +1053,11 @@ function scr_ui_manage() {
         }
 
         // Back
-        draw_sprite_ext(spr_arrow, 0, xx + 25, yy + 70, 2, 2, 0, c_white, 1);
-
-        if (point_and_click([xx + 25, yy + 70, xx + 70, yy + 140])) {
-            man_size = 0;
-            man_current = 0;
-            menu = eMENU.MANAGE;
-        }
+        management_objects.return_to_chapter_splash.update({
+            x1:xx + 25,
+            y1:yy + 70
+        })
+            .draw();
 
         var top;
         top = ship_current;
@@ -1132,11 +1102,12 @@ function scr_ui_manage() {
         draw_set_font(cjk_font(fnt_40k_14b));
         draw_text_transformed(xx + 320, yy + 402, localize("Click a Ship to Load Selection (Req. {0} Space)", [man_size]), 1, 1, 0);
 
-        xx = camera_get_view_x(view_camera[0]);
-        yy = camera_get_view_y(view_camera[0]);
-
         // draw_text_transformed(xx + 488, yy + 426, "Selection Size: " + string(man_size), 0.4, 0.4, 0);
         scr_scrollbar(974, 172, 1005, 790, 34, ship_max, ship_current);
+    }
+    if (refresh_manage){
+        update_general_manage_view();
+        refresh_manage = false;
     }
 }
 
