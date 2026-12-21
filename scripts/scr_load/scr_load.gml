@@ -83,6 +83,10 @@ function scr_load(save_part, save_id) {
                     LOGGER.debug(e);
                 }
             }
+            // Legacy saves stored useful_info as a string before it became an array of eUSEFULLINFORMATION values.
+            if (!is_array(useful_info)) {
+                useful_info = [];
+            }
             specialist_point_handler = new SpecialistPointHandler();
             income_handler = new IncomeHandler();
             // Transfer properties from save data to handler with null-checking
