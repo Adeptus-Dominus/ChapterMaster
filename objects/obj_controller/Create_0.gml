@@ -1522,7 +1522,7 @@ if (array_length(_welcome_page_list) > 4) {
 }
 
 welcome_pages = min(array_length(_welcome_page_list), 4);
-for (var _wi = 0; _wi < 8; _wi++) {
+for (var _wi = 0; _wi < 5; _wi++) {
     temp[65 + _wi] = "";
 }
 for (var _wi = 0; _wi < welcome_pages; _wi++) {
