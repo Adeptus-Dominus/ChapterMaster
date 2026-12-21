@@ -695,7 +695,7 @@ function PurchaseButton(data, req) : UnitButtonObject(data) constructor {
         var _sh = sprite_get_height(spr_requisition);
         var _scale = (y2 - y1) / _sh;
         draw_sprite_ext(spr_requisition, 0, x2, y1, _scale, _scale, 0, c_white, 1);
-        var _allow_click = obj_controller.requisition >= req_value;
+        var _has_req = obj_controller.requisition >= req_value;
         if (obj_controller.requisition < req_value) {
             draw_set_color(c_red);
         } else {
@@ -703,7 +703,7 @@ function PurchaseButton(data, req) : UnitButtonObject(data) constructor {
         }
         draw_text(x2 + (sprite_get_width(spr_requisition) * _scale) + 2, y1, req_value);
         is_hovered = scr_hit_struct();
-        is_clicked = allow_click && is_hovered && active && mouse_button_clicked();
+        is_clicked = _has_req && allow_click && is_hovered && active && mouse_button_clicked();
         if (is_hovered && tooltip != "") {
             tooltip_draw(tooltip);
         }
