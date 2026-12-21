@@ -68,7 +68,7 @@ function jail_selection() {
             }
         }
     }
-    management_objects.refresh_manage = true;
+    refresh_manage = true;
     sel_loading = -1;
     unload = 0;
     alarm[6] = 7;
@@ -196,7 +196,6 @@ function add_tag_to_selection(new_tag) {
 
 function init_manage_buttons() {
     management_objects = {
-        refresh_manage : false,
         squad_toggle: new UnitButtonObject({
             style: "pixel",
             label: "Squad View",

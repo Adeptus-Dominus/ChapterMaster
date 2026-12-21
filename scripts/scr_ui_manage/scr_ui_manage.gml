@@ -86,7 +86,7 @@ function load_marines_into_ship(system, ship, units, reload = false) {
     }
     selecting_ship = -1;
     if (obj_controller.selection_data.purpose != "Ship Management") {
-        management_objects.refresh_manage = true;
+        refresh_manage = true;
     }
 }
 
@@ -1105,8 +1105,9 @@ function scr_ui_manage() {
         // draw_text_transformed(xx + 488, yy + 426, "Selection Size: " + string(man_size), 0.4, 0.4, 0);
         scr_scrollbar(974, 172, 1005, 790, 34, ship_max, ship_current);
     }
-    if (management_objects.refresh_manage){
+    if (refresh_manage){
         update_general_manage_view();
+        refresh_manage = false;
     }
 }
 
