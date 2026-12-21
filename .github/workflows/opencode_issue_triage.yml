@@ -139,7 +139,7 @@ jobs:
 
           MODEL_ARGS=()
           [ -n "${OPENCODE_MAIN_MODEL}" ] && MODEL_ARGS=(-m "${OPENCODE_MAIN_MODEL}")
-          timeout 20m opencode run "${MODEL_ARGS[@]}" "$PROMPT"
+          timeout 20m opencode run "${MODEL_ARGS[@]}#max" "$PROMPT"
 
       - name: Apply Triage Plan
         env:
