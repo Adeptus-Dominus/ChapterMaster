@@ -1045,7 +1045,7 @@ serialize = function() {
         "recruit_view_variables",
         "display_unit",
         "unit_focus",
-        "filter_mode"
+        "filter_mode",
     ];
     var _excluded_from_save_start = ["restart_"];
 
@@ -1284,11 +1284,23 @@ LOGGER.info("Game start welcoming message");
 
 var _canon = active_roles();
 
-var _build_clause = function(_prefix, _parts) {
-    if (array_length(_parts) == 0) {
-        return "";
+var _welcome_count = function(_count, _term) {
+    var _localized_term = localize(_term);
+    return localize("WELCOME_COUNT", [_count, _localized_term, string_plural(_localized_term, _count)]);
+};
+
+var _welcome_join = function(_items, _conjunction_key) {
+    var _separator = localize("WELCOME_LIST_SEPARATOR");
+    var _conjunction = localize(_conjunction_key);
+    var _text = "";
+    var _last = array_length(_items) - 1;
+    for (var i = 0; i <= _last; i++) {
+        if (i > 0) {
+            _text += i == _last ? _conjunction : _separator;
+        }
+        _text += _items[i];
     }
-    return $"{_prefix} {string_join_ext(", ", _parts)}.";
+    return _text;
 };
 
 LOGGER.info("Command staff");
@@ -1298,27 +1310,27 @@ var _command_staff = [
     {
         role: _canon[eROLE.CHAPTERMASTER],
         name_slot: eCHAPTER_DEPARTMENTS.HQ,
-        prefix: "your majesty ",
+        prefix_key: "WELCOME_STAFF_PREFIX_MAJESTY",
     },
     {
         role: "Forge Master",
         name_slot: eCHAPTER_DEPARTMENTS.FORGE,
-        prefix: "",
+        prefix_key: "",
     },
     {
         role: "Master of Sanctity",
         name_slot: eCHAPTER_DEPARTMENTS.CHAP,
-        prefix: "",
+        prefix_key: "",
     },
     {
         role: "Master of the Apothecarion",
         name_slot: eCHAPTER_DEPARTMENTS.APOTH,
-        prefix: "",
+        prefix_key: "",
     },
     {
         role: $"Chief {_canon[eROLE.LIBRARIAN]}",
         name_slot: eCHAPTER_DEPARTMENTS.LIB,
-        prefix: "and ",
+        prefix_key: "",
     },
 ];
 
@@ -1328,13 +1340,13 @@ for (var i = 0, l = array_length(_command_staff); i < l; i++) {
     var _unit = get_department_head(_officer.name_slot);
     if (!is_undefined(_unit)) {
         if (_hq_index.has_role(_officer.role)) {
-            array_push(_parts, $"{_officer.prefix}{_unit.name_role()}");
+            array_push(_parts, $"{_officer.prefix_key != "" ? localize(_officer.prefix_key) : ""}{_unit.name_role(true, true, true)}");
         }
     } else {
-        array_push(_parts, $"you have no {_officer.role}");
+        array_push(_parts, localize("WELCOME_STAFF_MISSING", [localize(_officer.role)]));
     }
 }
-temp[34] = _build_clause("Command staff made of", _parts);
+temp[34] = (array_length(_parts) == 0) ? "" : localize("WELCOME_STAFF", [_welcome_join(_parts, "WELCOME_STAFF_LIST_CONJUNCTION")]);
 
 var _specialist_display = [
     _canon[eROLE.TECHMARINE],
@@ -1349,13 +1361,14 @@ for (var i = 0, l = array_length(_specialist_display); i < l; i++) {
     var _role_name = _specialist_display[i];
     var _count = _hq_index.has_role(_role_name) ? _hq_index.role_count(_role_name) : 0;
     if (_count > 0) {
-        array_push(_parts, string_plural_count(_role_name, _count));
+        array_push(_parts, _welcome_count(_count, _role_name));
     }
 }
-temp[35] = _build_clause("Specialist branches staffed by", _parts);
+temp[35] = (array_length(_parts) == 0) ? "" : localize("WELCOME_SPECIALISTS", [string_join_ext(localize("WELCOME_LIST_SEPARATOR"), _parts)]);
 var _honour_guard_count = _hq_index.has_role(_canon[eROLE.HONOURGUARD]) ? _hq_index.role_count(_canon[eROLE.HONOURGUARD]) : 0;
 if (_honour_guard_count > 0) {
-    temp[35] += $"\n\nHonour Guard, having the {_honour_guard_count} most veteran {string_plural("marine", _honour_guard_count)} of your chapter serving in it.";
+    var _welcome_hg_key = _honour_guard_count > 1 ? "WELCOME_HONOUR_GUARD_PLURAL" : "WELCOME_HONOUR_GUARD";
+    temp[35] += "\n\n" + localize(_welcome_hg_key, [_honour_guard_count]);
 }
 
 var _vehicle_display = [
@@ -1380,28 +1393,48 @@ for (var _com = 1; _com <= 10; _com++) {
     for (var i = 0, l = array_length(_keys); i < l; i++) {
         var _count = _index.role_count(_keys[i]);
         if (_count > 0) {
-            array_push(_parts, string_plural_count(_keys[i], _count));
+            array_push(_parts, _welcome_count(_count, _keys[i]));
         }
     }
     for (var i = 0, l = array_length(_vehicle_display); i < l; i++) {
         var _count = _veh_counts[$ _vehicle_display[i]] ?? 0;
         if (_count > 0) {
-            array_push(_parts, string_plural_count(_vehicle_display[i], _count));
+            array_push(_parts, _welcome_count(_count, _vehicle_display[i]));
         }
     }
-    temp[35 + _com] = _build_clause($"{integer_to_words(_com, true, true)} company made of", _parts);
+    var _ordinal = localize("WELCOME_ORDINAL_" + string(_com));
+    temp[35 + _com] = (array_length(_parts) == 0) ? "" : localize("WELCOME_COMPANY", [_ordinal, string_join_ext(localize("WELCOME_LIST_SEPARATOR"), _parts)]);
 }
 
 LOGGER.info("create Ships");
 
-temp[59] = $"CLASSIFICATION: SECTOR LOGISTICAE#++++++++++DATE: {temp[30]}#++++++++AUTHOR: MASTER ADEPT {temp[31]}#++++++++++++RE: INTRODUCTORY MISSIVE#+++++RECIPIENT: CHAPTER MASTER {temp[32]}##++THOUGHT: {temp[33]}++##I see you have made it unscathed, your grace. Death comes with you as it should! The enemy is on the horizon. Thy chapter is mighty and only waits for your word to wreak havoc upon our enemies.##Your chapter contains-";
+temp[59] = localize("WELCOME_MISSIVE", [temp[30], temp[31], temp[32], temp[33]]);
 
 temp[60] = $"{temp[59]}\n\n{temp[34]}\n\n{temp[35]}##{temp[36]}##{temp[37]}##{temp[38]}##{temp[39]}##{temp[40]}##{temp[41]}##{temp[42]}##{temp[43]}##{temp[44]}##{temp[45]}";
 
-temp[61] = "\n\nYour armamentarium contains some spare equipment- \n";
-temp[61] += equipment_struct_to_string(obj_ini.equipment, true, true);
-
-temp[62] = "##Your fleet contains ";
+temp[61] = "\n\n" + localize("WELCOME_ARMAMENTARIUM") + "\n";
+var _welcome_item_names = variable_struct_get_names(obj_ini.equipment);
+var _welcome_items = [];
+for (var _welcome_item_i = 0; _welcome_item_i < array_length(_welcome_item_names); _welcome_item_i++) {
+    var _welcome_item_name = _welcome_item_names[_welcome_item_i];
+    var _welcome_item_data = obj_ini.equipment[$ _welcome_item_name];
+    if (!is_struct(_welcome_item_data) || !struct_exists(_welcome_item_data, "quantity")) {
+        continue;
+    }
+    var _welcome_quantities = _welcome_item_data.quantity;
+    var _welcome_quality_names = variable_struct_get_names(_welcome_quantities);
+    var _welcome_total = 0;
+    for (var _welcome_quantity_i = 0; _welcome_quantity_i < array_length(_welcome_quality_names); _welcome_quantity_i++) {
+        _welcome_total += _welcome_quantities[$ _welcome_quality_names[_welcome_quantity_i]];
+    }
+    if (_welcome_total == 0) {
+        continue;
+    }
+    array_push(_welcome_items, _welcome_count(_welcome_total, _welcome_item_name));
+}
+if (array_length(_welcome_items) > 0) {
+    temp[61] += string_join_ext(localize("WELCOME_LIST_SEPARATOR"), _welcome_items) + localize("WELCOME_LIST_END");
+}
 
 var bb = 0, sk = 0, glad = 0, hunt = 0, ships = 0, bb_names = [], sk_names = [], glad_names = [], hunt_names = [];
 
@@ -1436,27 +1469,32 @@ for (var i = 0; i < _ship_count; i++) {
     }
 }
 
-temp[62] += $" {string_plural_count("warship", ships)}-\n";
+var _welcome_fleet_key = ships > 1 ? "WELCOME_FLEET_PLURAL" : "WELCOME_FLEET";
+temp[62] = "##" + localize(_welcome_fleet_key, [ships]) + "\n";
 
 if (obj_ini.fleet_type != ePLAYER_BASE.HOME_WORLD || bb == 1) {
-    temp[62] += $"Your flagship, Battle Barge {obj_ini.ship[0]}.";
+    temp[62] += localize("WELCOME_FLAGSHIP", [obj_ini.ship[0]]);
     temp[62] += "\n";
     bb--;
 }
 if (bb > 0) {
-    temp[62] += $"{string_plural_count("Battle Barge", bb)}: {array_to_string_order(bb_names, true)}";
+    var _welcome_bb_label = _welcome_count(bb, "Battle Barge");
+    temp[62] += localize("WELCOME_FLEET_GROUP", [_welcome_bb_label, _welcome_join(bb_names, "WELCOME_LIST_CONJUNCTION")]);
     temp[62] += "\n";
 }
 if (sk > 0) {
-    temp[62] += $"{string_plural_count("Strike Cruiser", sk)}: {array_to_string_order(sk_names, true)}";
+    var _welcome_sk_label = _welcome_count(sk, "Strike Cruiser");
+    temp[62] += localize("WELCOME_FLEET_GROUP", [_welcome_sk_label, _welcome_join(sk_names, "WELCOME_LIST_CONJUNCTION")]);
     temp[62] += "\n";
 }
 if (glad > 0) {
-    temp[62] += $"{string_plural_count("Gladius Escort", glad)}: {array_to_string_order(glad_names, true)}";
+    var _welcome_glad_label = _welcome_count(glad, "Gladius Escort");
+    temp[62] += localize("WELCOME_FLEET_GROUP", [_welcome_glad_label, _welcome_join(glad_names, "WELCOME_LIST_CONJUNCTION")]);
     temp[62] += "\n";
 }
 if (hunt > 0) {
-    temp[62] += $"{string_plural_count("Hunter Escort", hunt)}: {array_to_string_order(hunt_names, true)}";
+    var _welcome_hunt_label = _welcome_count(hunt, "Hunter Escort");
+    temp[62] += localize("WELCOME_FLEET_GROUP", [_welcome_hunt_label, _welcome_join(hunt_names, "WELCOME_LIST_CONJUNCTION")]);
     temp[62] += "\n";
 }
 
