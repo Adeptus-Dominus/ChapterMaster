@@ -467,18 +467,27 @@ function scr_ui_advisors() {
         draw_sprite(spr_arrow, 0, xx + 217, yy + 32);
     }
     // ** Welcome Screens **
-    if (menu >= eMENU.WELCOME_SCREEN1 && menu < eMENU.WELCOME_SCREEN1 + welcome_pages) {
+    if (menu >= eMENU.WELCOME_SCREEN1 && menu <= eMENU.WELCOME_SCREEN4) {
         draw_sprite(spr_welcome_bg, 0, xx, yy);
         scr_image("advisor/splash", 1, xx + 16, yy + 16, 310, 828);
         draw_set_halign(fa_left);
         draw_set_color(0);
         draw_set_font(cjk_font(fnt_40k_14));
 
-        var _welcome_page = menu - eMENU.WELCOME_SCREEN1;
-        draw_text_ext(xx + 370, yy + 72, string_hash_to_newline(string(temp[65 + _welcome_page])), -1, 660);
-
+        if (menu == eMENU.WELCOME_SCREEN1) {
+            draw_text_ext(xx + 370, yy + 72, string_hash_to_newline(string(temp[65])), -1, 660);
+        }
+        if (menu == eMENU.WELCOME_SCREEN2) {
+            draw_text_ext(xx + 370, yy + 72, string_hash_to_newline(string(temp[66])), -1, 660);
+        }
+        if (menu == eMENU.WELCOME_SCREEN3) {
+            draw_text_ext(xx + 370, yy + 72, string_hash_to_newline(string(temp[67])), -1, 660);
+        }
+        if (menu == eMENU.WELCOME_SCREEN4) {
+            draw_text_ext(xx + 370, yy + 72, string_hash_to_newline(string(temp[68])), -1, 660);
+        }
         draw_set_halign(fa_center);
-        draw_text(xx + 702, yy + 695, localize("{0} (Press Any Key)", [_welcome_page + 1]));
+        draw_text(xx + 702, yy + 695, localize("{0} (Press Any Key)", [menu - 2]));
         draw_set_halign(fa_left);
     }
 

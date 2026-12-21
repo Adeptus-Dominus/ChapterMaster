@@ -1045,7 +1045,7 @@ serialize = function() {
         "recruit_view_variables",
         "display_unit",
         "unit_focus",
-        "filter_mode"
+        "filter_mode",
     ];
     var _excluded_from_save_start = ["restart_"];
 
@@ -1492,15 +1492,44 @@ if (_welcome_cur != "") {
     array_push(_welcome_page_list, _welcome_cur);
 }
 
-welcome_pages = min(array_length(_welcome_page_list), 8);
+// The stock welcome UI only displays temp[65..68] (four welcome screens).
+// If a long roster needs more than four pages, retry without blank separators
+// so this single-file fix still fits inside the existing four-page UI.
+if (array_length(_welcome_page_list) > 4) {
+    var _welcome_compact = [];
+    for (var _wi = 0; _wi < array_length(_welcome_lines); _wi++) {
+        if (string_trim(_welcome_lines[_wi]) != "") {
+            array_push(_welcome_compact, _welcome_lines[_wi]);
+        }
+    }
+    _welcome_page_list = [];
+    _welcome_cur = "";
+    for (var _wi = 0; _wi < array_length(_welcome_compact); _wi++) {
+        var _wline = _welcome_compact[_wi];
+        var _wcandidate = (_welcome_cur == "") ? _wline : _welcome_cur + "\n" + _wline;
+        if (string_height_ext(_wcandidate, -1, _welcome_page_w) <= _welcome_page_h) {
+            _welcome_cur = _wcandidate;
+        } else {
+            if (_welcome_cur != "") {
+                array_push(_welcome_page_list, _welcome_cur);
+            }
+            _welcome_cur = _wline;
+        }
+    }
+    if (_welcome_cur != "") {
+        array_push(_welcome_page_list, _welcome_cur);
+    }
+}
+
+welcome_pages = min(array_length(_welcome_page_list), 4);
 for (var _wi = 0; _wi < 8; _wi++) {
     temp[65 + _wi] = "";
 }
 for (var _wi = 0; _wi < welcome_pages; _wi++) {
     temp[65 + _wi] = _welcome_page_list[_wi];
 }
-if (array_length(_welcome_page_list) > 8) {
-    LOGGER.warning($"Welcome letter needs {array_length(_welcome_page_list)} pages; only 8 are available.");
+if (array_length(_welcome_page_list) > 4) {
+    LOGGER.warning($"Welcome letter needs {array_length(_welcome_page_list)} pages; the stock UI only displays 4.");
 }
 
 instance_create(0, 0, obj_tooltip);
