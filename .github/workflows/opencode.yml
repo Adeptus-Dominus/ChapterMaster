@@ -259,7 +259,7 @@ jobs:
           OPENCODE_MAIN_MODEL: ${{ vars.OPENCODE_MAIN_MODEL }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          opencode run -m "$OPENCODE_MAIN_MODEL" --variant xhigh < /tmp/prompt.txt > /tmp/opencode_output.txt
+          opencode run -m "$OPENCODE_MAIN_MODEL#max" < /tmp/prompt.txt > /tmp/opencode_output.txt
 
       - name: Mint Contents Token
         if: steps.context.outputs.empty != 'true' && steps.opencode.outcome == 'success'
