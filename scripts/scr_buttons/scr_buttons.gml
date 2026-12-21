@@ -667,7 +667,7 @@ function UnitButtonObject(data = {}) constructor {
 
         }
         is_hovered = scr_hit_struct();
-        is_clicked = is_hovered && mouse_button_clicked() && allow_click && active;
+        is_clicked = allow_click && is_hovered && active && mouse_button_clicked();
         if (is_hovered && tooltip != "") {
             tooltip_draw(tooltip);
         }
@@ -703,7 +703,7 @@ function PurchaseButton(data, req) : UnitButtonObject(data) constructor {
         }
         draw_text(x2 + (sprite_get_width(spr_requisition) * _scale) + 2, y1, req_value);
         is_hovered = scr_hit_struct();
-        is_clicked = is_hovered && mouse_button_clicked() && allow_click;
+        is_clicked = allow_click && is_hovered && active && mouse_button_clicked();
         if (is_hovered && tooltip != "") {
             tooltip_draw(tooltip);
         }
@@ -712,7 +712,8 @@ function PurchaseButton(data, req) : UnitButtonObject(data) constructor {
         }
         play_click_sound();
         if (is_clicked){
-            obj_controller.requisition  -= req_value;
+            obj_controller.requisition -= req_value;
+
         }
         pop_draw_return_values();
         return is_clicked; 
