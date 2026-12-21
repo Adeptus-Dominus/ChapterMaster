@@ -707,7 +707,7 @@ function PurchaseButton(data, req) : UnitButtonObject(data) constructor {
         if (is_hovered && tooltip != "") {
             tooltip_draw(tooltip);
         }
-        if (allow_click && active) {
+        if (allow_click && active && _has_req) {
             handle_binds();
         }
         play_click_sound();
