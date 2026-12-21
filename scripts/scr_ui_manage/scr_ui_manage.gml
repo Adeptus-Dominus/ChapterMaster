@@ -85,7 +85,7 @@ function load_marines_into_ship(system, ship, units, reload = false) {
         menu = eMENU.MANAGE;
     }
     selecting_ship = -1;
-    if (obj_controller.selection_data.purpose != "Ship Management") {
+    if (managing < 0 && obj_controller.selection_data.purpose != "Ship Management") {
         refresh_manage = true;
     }
 }

@@ -667,12 +667,12 @@ function UnitButtonObject(data = {}) constructor {
 
         }
         is_hovered = scr_hit_struct();
-        is_clicked = is_hovered && mouse_button_clicked() && allow_click;
+        is_clicked = is_hovered && mouse_button_clicked() && allow_click && active;
         if (is_hovered && tooltip != "") {
             tooltip_draw(tooltip);
         }
         if (allow_click && active) {
-            handle_binds(_is_hovered);
+            handle_binds();
         }
         play_click_sound();
         pop_draw_return_values();
@@ -708,9 +708,12 @@ function PurchaseButton(data, req) : UnitButtonObject(data) constructor {
             tooltip_draw(tooltip);
         }
         if (allow_click && active) {
-            handle_binds(_is_hovered);
+            handle_binds();
         }
         play_click_sound();
+        if (is_clicked){
+            obj_controller.requisition  -= req_value;
+        }
         pop_draw_return_values();
         return is_clicked; 
     };
