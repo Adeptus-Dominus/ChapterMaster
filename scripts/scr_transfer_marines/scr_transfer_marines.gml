@@ -97,7 +97,6 @@ function transfer_marines() {
 
         if (obj_controller.managing > 0) {
             reset_manage_arrays();
-            alll = 0;
             update_general_manage_view();
         }
     }

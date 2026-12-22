@@ -138,7 +138,7 @@ jobs:
           Ensure the output in /tmp/triage_plan.json is valid raw JSON without Markdown code fences or extra text."
 
           MODEL_ARGS=()
-          [ -n "${OPENCODE_MAIN_MODEL}" ] && MODEL_ARGS=(-m "${OPENCODE_MAIN_MODEL}")
+          [ -n "${OPENCODE_MAIN_MODEL}" ] && MODEL_ARGS=(-m "${OPENCODE_MAIN_MODEL}#max")
           timeout 20m opencode run "${MODEL_ARGS[@]}" "$PROMPT"
 
       - name: Apply Triage Plan

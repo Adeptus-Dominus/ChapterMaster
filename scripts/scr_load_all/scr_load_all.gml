@@ -28,7 +28,6 @@ function scr_load_all(select_units) {
     }
     // Unload / Unselect All
     if (!select_units) {
-        alll = 0;
         man_size = 0;
         for (var i = 0; i < array_length(display_unit); i++) {
             man_sel[i] = 0;
