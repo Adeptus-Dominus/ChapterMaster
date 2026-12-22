@@ -1464,85 +1464,75 @@ if (hunt > 0) {
 
 // 61 : equipment
 // 62 : ships
-var lol = 240;
-draw_set_font(fnt_small);
-welcome_pages = string_height(string_hash_to_newline(string(temp[60]) + string(temp[61]) + string(temp[62])));
-welcome_pages -= 260;
-welcome_pages = (welcome_pages / lol) + 1;
+// Paginate with the same font and wrap width that scr_ui_advisors draws with.
+draw_set_font(cjk_font(fnt_40k_14));
+var _welcome_text = string_hash_to_newline(string(temp[60]) + string(temp[61]) + string(temp[62]));
+var _welcome_page_w = 660;
+var _welcome_page_h = 600; // text starts at yy+72; footer is drawn at yy+695
 
-if (floor(welcome_pages) < welcome_pages) {
-    welcome_pages += 1;
-    welcome_pages = floor(welcome_pages);
-}
+var _welcome_lines = string_split(_welcome_text, "\n");
+var _welcome_page_list = [];
+var _welcome_cur = "";
 
-var tman = 65;
-temp[65] = string(temp[60]) + string(temp[61]) + string(temp[62]);
-for (var i = 0; i < welcome_pages; i++) {
-    tman += 1;
-    temp[tman] = string(temp[60]) + string(temp[61]) + string(temp[62]);
-}
+for (var _wi = 0; _wi < array_length(_welcome_lines); _wi++) {
+    var _wline = _welcome_lines[_wi];
+    if (_welcome_cur == "" && _wline == "") {
+        continue;
+    }
 
-var lig = 0;
-
-if (welcome_pages >= 1) {
-    for (var i = 0; i < 4000; i++) {
-        if (string_height(string_hash_to_newline(temp[65])) > 260) {
-            lig = string_length(temp[65]);
-            temp[65] = string_delete(temp[65], lig, 1);
+    var _wcandidate = (_welcome_cur == "") ? _wline : _welcome_cur + "\n" + _wline;
+    if (string_height_ext(_wcandidate, -1, _welcome_page_w) <= _welcome_page_h) {
+        _welcome_cur = _wcandidate;
+    } else {
+        if (_welcome_cur != "") {
+            array_push(_welcome_page_list, _welcome_cur);
         }
+        _welcome_cur = _wline;
     }
 }
-var remov = string_length(string(temp[65])) + 1;
+if (_welcome_cur != "") {
+    array_push(_welcome_page_list, _welcome_cur);
+}
 
-if (welcome_pages >= 2) {
-    temp[66] = string_delete(temp[66], 1, remov);
-    for (var i = 0; i < 4000; i++) {
-        if (string_height(string_hash_to_newline(temp[66])) > lol) {
-            lig = string_length(temp[66]);
-            temp[66] = string_delete(temp[66], lig, 1);
+// The stock welcome UI only displays temp[65..68] (four welcome screens).
+// If a long roster needs more than four pages, retry without blank separators
+// so this single-file fix still fits inside the existing four-page UI.
+if (array_length(_welcome_page_list) > 4) {
+    var _welcome_compact = [];
+    for (var _wi = 0; _wi < array_length(_welcome_lines); _wi++) {
+        if (string_trim(_welcome_lines[_wi]) != "") {
+            array_push(_welcome_compact, _welcome_lines[_wi]);
         }
     }
-}
-remov = string_length(string(temp[65]) + string(temp[66])) + 1;
-
-if (welcome_pages >= 3) {
-    temp[67] = string_delete(temp[67], 1, remov);
-    for (var i = 0; i < 4000; i++) {
-        if (string_height(string_hash_to_newline(temp[67])) > lol) {
-            lig = string_length(temp[67]);
-            temp[67] = string_delete(temp[67], lig, 1);
+    _welcome_page_list = [];
+    _welcome_cur = "";
+    for (var _wi = 0; _wi < array_length(_welcome_compact); _wi++) {
+        var _wline = _welcome_compact[_wi];
+        var _wcandidate = (_welcome_cur == "") ? _wline : _welcome_cur + "\n" + _wline;
+        if (string_height_ext(_wcandidate, -1, _welcome_page_w) <= _welcome_page_h) {
+            _welcome_cur = _wcandidate;
+        } else {
+            if (_welcome_cur != "") {
+                array_push(_welcome_page_list, _welcome_cur);
+            }
+            _welcome_cur = _wline;
         }
     }
-}
-remov = string_length(string(temp[65]) + string(temp[66]) + string(temp[67])) + 1;
-
-if (welcome_pages < 4) {
-    temp[68] = "";
-}
-if (welcome_pages >= 4) {
-    temp[68] = string_delete(temp[68], 1, remov);
-    for (var i = 0; i < 4000; i++) {
-        if (string_height(string_hash_to_newline(temp[68])) > lol) {
-            lig = string_length(temp[68]);
-            temp[68] = string_delete(temp[68], lig, 1);
-        }
+    if (_welcome_cur != "") {
+        array_push(_welcome_page_list, _welcome_cur);
     }
 }
-remov = string_length(string(temp[65]) + string(temp[66]) + string(temp[67]) + string(temp[68])) + 1;
 
-if (welcome_pages < 5) {
-    temp[69] = "";
+welcome_pages = min(array_length(_welcome_page_list), 4);
+for (var _wi = 0; _wi < 5; _wi++) {
+    temp[65 + _wi] = "";
 }
-if (welcome_pages >= 5) {
-    temp[69] = string_delete(temp[69], 1, remov);
-    for (var i = 0; i < 4000; i++) {
-        if (string_height(string_hash_to_newline(temp[69])) > lol) {
-            lig = string_length(temp[69]);
-            temp[69] = string_delete(temp[69], lig, 1);
-        }
-    }
+for (var _wi = 0; _wi < welcome_pages; _wi++) {
+    temp[65 + _wi] = _welcome_page_list[_wi];
 }
-remov = string_length(string(temp[65]) + string(temp[66]) + string(temp[67]) + string(temp[68]) + string(temp[69])) + 1;
+if (array_length(_welcome_page_list) > 4) {
+    LOGGER.warning($"Welcome letter needs {array_length(_welcome_page_list)} pages; the stock UI only displays 4.");
+}
 
 instance_create(0, 0, obj_tooltip);
 
