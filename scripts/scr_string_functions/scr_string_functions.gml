@@ -105,6 +105,16 @@ function string_plural_count(_string, _variable, _use_x = true) {
     return _modified_string;
 }
 
+/// @function localize_count
+/// @description Formats a numeric count and its term using the current language's count template.
+/// @param {real} _count
+/// @param {string} _term English localization key for the counted term
+/// @returns {string}
+function localize_count(_count, _term) {
+    var _localized_term = localize(_term);
+    return localize("WELCOME_COUNT", [_count, _localized_term, string_plural(_localized_term, _count)]);
+}
+
 /// @function string_truncate
 /// @description Truncates a string to fit within a specified pixel width, appending "..." if the string was truncated.
 /// @param {string} _string
