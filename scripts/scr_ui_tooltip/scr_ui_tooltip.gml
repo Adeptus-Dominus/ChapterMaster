@@ -11,7 +11,8 @@ function scr_ui_tooltip() {
     if (scr_hit(247, 10, 328, 38)) {
         for (var i = 1; i <= 20; i++) {
             if (loyal_num[i] > 1) {
-                tooltip += localize("{0}: -{1}", [localize(loyal[i]), string(loyal_num[i])]) + "#";
+                var _localized_reason = localize(loyal[i]);
+                tooltip += localize("{0}: -{1}", [_localized_reason, string(loyal_num[i])]) + "#";
             }
         }
 
