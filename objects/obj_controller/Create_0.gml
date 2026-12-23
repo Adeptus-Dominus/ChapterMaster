@@ -1325,10 +1325,12 @@ for (var i = 0, l = array_length(_command_staff); i < l; i++) {
     var _unit = get_department_head(_officer.name_slot);
     if (!is_undefined(_unit)) {
         if (_hq_index.has_role(_officer.role)) {
-            array_push(_parts, $"{_officer.prefix_key != "" ? localize(_officer.prefix_key) : ""}{_unit.name_role(true, true, true)}");
+            var _prefix = _officer.prefix_key != "" ? localize(_officer.prefix_key) : "";
+            array_push(_parts, _prefix + _unit.name_role(true, true, true));
         }
     } else {
-        array_push(_parts, localize("WELCOME_STAFF_MISSING", [localize(_officer.role)]));
+        var _localized_role = localize(_officer.role);
+        array_push(_parts, localize("WELCOME_STAFF_MISSING", [_localized_role]));
     }
 }
 temp[34] = (array_length(_parts) == 0) ? "" : localize("WELCOME_STAFF", [string_join_oxford_comma(_parts, _list_sep, _list_conj, _list_conj)]);
