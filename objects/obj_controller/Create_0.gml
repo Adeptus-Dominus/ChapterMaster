@@ -1285,20 +1285,8 @@ temp[33] = string_upper(scr_thought()); // Thought of the day
 LOGGER.info("Game start welcoming message");
 
 var _canon = active_roles();
-
-var _welcome_join = function(_items, _conjunction_key) {
-    var _separator = localize("WELCOME_LIST_SEPARATOR");
-    var _conjunction = localize(_conjunction_key);
-    var _text = "";
-    var _last = array_length(_items) - 1;
-    for (var i = 0; i <= _last; i++) {
-        if (i > 0) {
-            _text += i == _last ? _conjunction : _separator;
-        }
-        _text += _items[i];
-    }
-    return _text;
-};
+var _list_sep = localize("LIST_SEP");
+var _list_conj = localize("LIST_CONJ");
 
 LOGGER.info("Command staff");
 
@@ -1343,7 +1331,7 @@ for (var i = 0, l = array_length(_command_staff); i < l; i++) {
         array_push(_parts, localize("WELCOME_STAFF_MISSING", [localize(_officer.role)]));
     }
 }
-temp[34] = (array_length(_parts) == 0) ? "" : localize("WELCOME_STAFF", [_welcome_join(_parts, "WELCOME_STAFF_LIST_CONJUNCTION")]);
+temp[34] = (array_length(_parts) == 0) ? "" : localize("WELCOME_STAFF", [string_join_oxford_comma(_parts, _list_sep, _list_conj, _list_conj)]);
 
 var _specialist_display = [
     _canon[eROLE.TECHMARINE],
@@ -1361,7 +1349,7 @@ for (var i = 0, l = array_length(_specialist_display); i < l; i++) {
         array_push(_parts, localize_count(_count, _role_name));
     }
 }
-temp[35] = (array_length(_parts) == 0) ? "" : localize("WELCOME_SPECIALISTS", [string_join_ext(localize("WELCOME_LIST_SEPARATOR"), _parts)]);
+temp[35] = (array_length(_parts) == 0) ? "" : localize("WELCOME_SPECIALISTS", [string_join_ext(_list_sep, _parts)]);
 var _honour_guard_count = _hq_index.has_role(_canon[eROLE.HONOURGUARD]) ? _hq_index.role_count(_canon[eROLE.HONOURGUARD]) : 0;
 if (_honour_guard_count > 0) {
     var _welcome_hg_key = _honour_guard_count > 1 ? "WELCOME_HONOUR_GUARD_PLURAL" : "WELCOME_HONOUR_GUARD";
@@ -1399,8 +1387,8 @@ for (var _com = 1; _com <= 10; _com++) {
             array_push(_parts, localize_count(_count, _vehicle_display[i]));
         }
     }
-    var _ordinal = localize("WELCOME_ORDINAL_" + string(_com));
-    temp[35 + _com] = (array_length(_parts) == 0) ? "" : localize("WELCOME_COMPANY", [_ordinal, string_join_ext(localize("WELCOME_LIST_SEPARATOR"), _parts)]);
+    var _company_label = scr_convert_company_to_string(_com);
+    temp[35 + _com] = (array_length(_parts) == 0) ? "" : localize("WELCOME_COMPANY", [_company_label, string_join_ext(_list_sep, _parts)]);
 }
 
 LOGGER.info("create Ships");
@@ -1455,22 +1443,22 @@ if (obj_ini.fleet_type != ePLAYER_BASE.HOME_WORLD || bb == 1) {
 }
 if (bb > 0) {
     var _welcome_bb_label = localize_count(bb, "Battle Barge");
-    temp[62] += localize("WELCOME_FLEET_GROUP", [_welcome_bb_label, _welcome_join(bb_names, "WELCOME_LIST_CONJUNCTION")]);
+    temp[62] += localize("WELCOME_FLEET_GROUP", [_welcome_bb_label, string_join_oxford_comma(bb_names, _list_sep, _list_conj, _list_conj)]);
     temp[62] += "\n";
 }
 if (sk > 0) {
     var _welcome_sk_label = localize_count(sk, "Strike Cruiser");
-    temp[62] += localize("WELCOME_FLEET_GROUP", [_welcome_sk_label, _welcome_join(sk_names, "WELCOME_LIST_CONJUNCTION")]);
+    temp[62] += localize("WELCOME_FLEET_GROUP", [_welcome_sk_label, string_join_oxford_comma(sk_names, _list_sep, _list_conj, _list_conj)]);
     temp[62] += "\n";
 }
 if (glad > 0) {
     var _welcome_glad_label = localize_count(glad, "Gladius Escort");
-    temp[62] += localize("WELCOME_FLEET_GROUP", [_welcome_glad_label, _welcome_join(glad_names, "WELCOME_LIST_CONJUNCTION")]);
+    temp[62] += localize("WELCOME_FLEET_GROUP", [_welcome_glad_label, string_join_oxford_comma(glad_names, _list_sep, _list_conj, _list_conj)]);
     temp[62] += "\n";
 }
 if (hunt > 0) {
     var _welcome_hunt_label = localize_count(hunt, "Hunter Escort");
-    temp[62] += localize("WELCOME_FLEET_GROUP", [_welcome_hunt_label, _welcome_join(hunt_names, "WELCOME_LIST_CONJUNCTION")]);
+    temp[62] += localize("WELCOME_FLEET_GROUP", [_welcome_hunt_label, string_join_oxford_comma(hunt_names, _list_sep, _list_conj, _list_conj)]);
     temp[62] += "\n";
 }
 

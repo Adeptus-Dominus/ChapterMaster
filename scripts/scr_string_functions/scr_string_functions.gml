@@ -316,48 +316,44 @@ function string_rpos(_sub_string, _string) {
 }
 
 /// @function scr_convert_company_to_string
-/// @description Accepts a number and adds an affix to convert it to ordinal form.
+/// @description Converts a company number into its localized ordinal company name.
 /// @param {real} company_num Company number.
-/// @param {bool} possessive Add 's affix?
+/// @param {bool} possessive Add possessive suffix?
 /// @param {bool} flavour Add company designation text (Veteran, Battle, Reserve, etc.)?
 /// @returns {string}
 function scr_convert_company_to_string(company_num, possessive = false, flavour = false) {
-    var _company_num = company_num;
-    var _suffixes = [
-        "st",
-        "nd",
-        "rd",
-        "th",
-        "th",
-        "th",
-        "th",
-        "th",
-        "th",
-        "th",
-        "th",
-    ];
-    var _flavours = [
-        "Veteran",
-        "Battle",
-        "Battle",
-        "Battle",
-        "Battle",
-        "Reserve",
-        "Reserve",
-        "Reserve",
-        "Reserve",
-        "Scout",
-    ];
-    var _str_company = possessive ? "Company's" : "Company";
-
-    if ((_company_num < 1) || (_company_num > 10)) {
+    if ((company_num < 1) || (company_num > 10)) {
         return "";
-    } else {
-        var _flavour_text = flavour ? _flavours[_company_num - 1] : "";
-        _company_num = string(_company_num) + _suffixes[_company_num - 1];
-        var _converted_string = string_join(" ", _company_num, _flavour_text, _str_company);
-        return _converted_string;
     }
+
+    var _ordinal = localize("COMPANY_ORDINAL_" + string(company_num));
+    var _flavour = "";
+    if (flavour) {
+        var _flavour_keys = [
+            "Veteran",
+            "Battle",
+            "Battle",
+            "Battle",
+            "Battle",
+            "Reserve",
+            "Reserve",
+            "Reserve",
+            "Reserve",
+            "Scout",
+        ];
+        _flavour = localize(_flavour_keys[company_num - 1]);
+    }
+
+    if (_flavour != "") {
+        if (possessive) {
+            return localize("{0} {1} Company's", [_ordinal, _flavour]);
+        }
+        return localize("{0} {1} Company", [_ordinal, _flavour]);
+    }
+    if (possessive) {
+        return localize("{0} Company's", [_ordinal]);
+    }
+    return localize("{0} Company", [_ordinal]);
 }
 
 /* This was used to generate random game seed. Now randomise() and random_get_seed() are used.
@@ -485,8 +481,11 @@ function string_contains(_substring, _string) {
 
 /// @desc Joins an array of strings into an Oxford-comma list: "A", "A and B", or "A, B, and C".
 /// @param {Array} _items Array of strings to join.
+/// @param {String} _separator Separator between non-final items (default ", ").
+/// @param {String} _conjunction Conjunction before the final item of a two-item list (default " and ").
+/// @param {String} _oxford_conjunction Conjunction before the final item of a three-or-more-item list (default ", and ").
 /// @returns {string}
-function string_join_oxford_comma(_items) {
+function string_join_oxford_comma(_items, _separator = ", ", _conjunction = " and ", _oxford_conjunction = ", and ") {
     var _n = array_length(_items);
     if (_n == 0) {
         return "";
@@ -494,9 +493,9 @@ function string_join_oxford_comma(_items) {
     var _list = _items[0];
     for (var i = 1; i < _n; i++) {
         if (i == _n - 1) {
-            _list += (_n > 2 ? ", and " : " and ") + _items[i];
+            _list += (_n > 2 ? _oxford_conjunction : _conjunction) + _items[i];
         } else {
-            _list += ", " + _items[i];
+            _list += _separator + _items[i];
         }
     }
     return _list;
