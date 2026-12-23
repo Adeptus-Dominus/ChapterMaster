@@ -4,8 +4,8 @@ space_hulk = 0;
 old_x = 0;
 old_y = 0;
 
-if ((((x >= (room_width - 150)) && (y <= 450)) || (y < 100)) && (global.load == -1)) {
-    // was 300
+// exclusion zone that removes stars near game borders
+if ((((x >= (room_width - 150)) && (y <= 450)) || (y < 100) || (y >= room_height - 100)) && (global.load == -1)) {
     instance_destroy();
 }
 
