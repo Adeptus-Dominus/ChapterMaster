@@ -89,7 +89,8 @@ function SpecialistPointHandler() constructor {
             var _item = _armoury_names[i];
             var _repair_cost = gear_weapon_data("any", _item, "maintenance") * armoury_repairs[$ _item];
             forge_points -= _repair_cost;
-            forge_string += "#" + localize("Equipment Repairs ({0}): {1}", [localize(_item), _repair_cost]);
+            var _localized_item = localize(_item);
+            forge_string += "#" + localize("Equipment Repairs ({0}): {1}", [_localized_item, _repair_cost]);
         }
 
         var _v_maintenance = [
@@ -107,7 +108,8 @@ function SpecialistPointHandler() constructor {
             var _item = _v_maintenance[i];
             var _maint = forge_veh_maintenance[$ _item.key] ?? 0;
             if (_maint > 0) {
-                forge_string += "#" + localize("{0} Maintenance: {1}", [localize(_item.label), _maint]);
+                var _localized_label = localize(_item.label);
+                forge_string += "#" + localize("{0} Maintenance: {1}", [_localized_label, _maint]);
                 forge_points -= _maint;
             }
         }

@@ -174,28 +174,32 @@ function IncomeHandler() constructor {
         if (!controlled_planet.is_empty()) {
             _tooltip += "#" + localize("Nearby System Trade: {0}", [income_value_string(controlled_planet.total)]);
             _tooltip += controlled_planet.get_custom_string(function(_key, _count) {
-                return "#" + localize("Nearby {0}: {1}", [localize(_key + " Worlds"), income_value_string(_count)]);
+                var _localized_world = localize(_key + " Worlds");
+                return "#" + localize("Nearby {0}: {1}", [_localized_world, income_value_string(_count)]);
             });
         }
 
         if (!local_trade.is_empty()) {
             _tooltip += "#" + localize("Trade Network: {0}", [income_value_string(local_trade.total)]);
             _tooltip += local_trade.get_custom_string(function(_key, _count) {
-                return "#" + localize("- {0}: {1}", [localize(_key + " Worlds"), income_value_string(_count)]);
+                var _localized_world = localize(_key + " Worlds");
+                return "#" + localize("- {0}: {1}", [_localized_world, income_value_string(_count)]);
             });
         }
 
         if (!fleet_trade.is_empty()) {
             _tooltip += "#" + localize("Fleet Trade: {0}", [income_value_string(fleet_trade.total)]);
             _tooltip += fleet_trade.get_custom_string(function(_key, _count) {
-                return "#" + localize("- {0}: {1}", [localize(_key), income_value_string(_count)]);
+                var _localized_key = localize(_key);
+                return "#" + localize("- {0}: {1}", [_localized_key, income_value_string(_count)]);
             });
         }
 
         if (!tribute.is_empty()) {
             _tooltip += "#" + localize("Planet Tithes: {0}", [income_value_string(tribute.total)]);
             _tooltip += tribute.get_custom_string(function(_key, _count) {
-                return "#" + localize("- {0}: {1}", [localize(_key + " Worlds"), income_value_string(_count)]);
+                var _localized_world = localize(_key + " Worlds");
+                return "#" + localize("- {0}: {1}", [_localized_world, income_value_string(_count)]);
             });
         }
 
@@ -206,7 +210,8 @@ function IncomeHandler() constructor {
         if (!fleet_upkeep.is_empty()) {
             _tooltip += "#" + localize("Fleet Maintenance: {0}", [income_value_string(-fleet_upkeep.total)]);
             _tooltip += fleet_upkeep.get_custom_string(function(_key, _count) {
-                return "#" + localize("- {0}: {1}", [localize(_key), income_value_string(-_count)]);
+                var _localized_key = localize(_key);
+                return "#" + localize("- {0}: {1}", [_localized_key, income_value_string(-_count)]);
             });
         }
 
