@@ -2028,7 +2028,7 @@
     "CREATE_TYPE_HOMEWORLD_DESC": "母星\n你的战团拥有一座作为根据地的母星。 其上建有宏伟的修道院堡垒，提供高水平的防御和自动化武器。",
     "CREATE_TYPE_PENITENT_DESC": "赎罪远征\n与舰队型相同，但你必须持续远征作战， 直到悔过值耗尽。注意：在此之前无法招募新兵。",
     "CREATE_TYPE_RANDOM_DESC": "随机生成一个可游玩的战团。 起源、长处与弱点均为随机。 随机战团通常弱于初创战团。",
-    "FLEET_STRENGTH_TOOLTIP": "帝国海军与防御舰队当前的实力及其最大可支撑实力。 增加帝国控制的行星与活跃铸造世界的数量可提升上限",
+    "FLEET_STRENGTH_TOOLTIP": "帝国海军与防御舰队当前的实力及其最大 可支撑实力。增加帝国控制的行星与活跃 铸造世界的数量可提升上限",
     "LIVERY_FREEZE_TOOLTIP": "冻结或解冻星际战士的装甲改动",
     "LIVERY_ICON_SELECT_TOOLTIP": "选中后，你可以在选择基础颜色之后 挑选图标或图标组。",
     "LIVERY_SHUFFLE_TOOLTIP": "点击随机化星际战士的装饰与随机项",
