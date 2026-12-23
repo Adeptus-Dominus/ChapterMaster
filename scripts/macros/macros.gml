@@ -18,6 +18,7 @@
 // Locale codes of shipped languages.
 #macro LANG_EN "en"
 #macro LANG_ZH "zh"
+#macro LANG_FR "fr"
 
 // Language JSON file layout under datafiles/. Path is: working_directory + LANG_FILE_DIR + <code> + LANG_FILE_EXT
 #macro LANG_FILE_DIR "/lang/"
