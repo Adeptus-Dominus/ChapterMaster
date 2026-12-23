@@ -257,9 +257,9 @@ function equipment_struct_to_string(_equipment, _exclude_null = false, _dot_end 
         array_push(_parts, localize_count(_counts_array[i], _names_array[i]));
     }
 
-    var _result = string_join_ext(localize("WELCOME_LIST_SEPARATOR"), _parts);
+    var _result = string_join_ext(localize("LIST_SEP"), _parts);
     if (_dot_end) {
-        _result += localize("WELCOME_LIST_END");
+        _result += localize("LIST_END");
     }
 
     return _result;
