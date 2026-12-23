@@ -76,6 +76,14 @@ function SettingsManager() constructor {
         global.language = language;
         global.localization_manager.load_language(language);
         global.localization_manager.refresh_locale_globals();
+
+        // FP/AP tooltip strings are built and cached when research points are
+        // calculated. Rebuild them after a language switch so they use the new
+        // language; otherwise switching back to English leaves Chinese labels in
+        // those strings, which cannot render with the non-CJK font.
+        if (instance_exists(obj_controller) && variable_instance_exists(obj_controller, "specialist_point_handler")) {
+            obj_controller.specialist_point_handler.calculate_research_points(false);
+        }
     };
 
     static sync_ui = function() {
