@@ -81,8 +81,8 @@ function SettingsManager() constructor {
         // calculated. Rebuild them after a language switch so they use the new
         // language; otherwise switching back to English leaves Chinese labels in
         // those strings, which cannot render with the non-CJK font.
-        if (instance_exists(obj_controller) && variable_instance_exists(obj_controller, "specialist_point_handler")) {
-            obj_controller.specialist_point_handler.calculate_research_points(false);
+        if (instance_exists(obj_controller) && variable_instance_exists(obj_controller, "location_viewer")) {
+            obj_controller.location_viewer.update_garrison_log();
         }
     };
 
