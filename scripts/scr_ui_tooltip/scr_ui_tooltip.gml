@@ -11,25 +11,26 @@ function scr_ui_tooltip() {
     if (scr_hit(247, 10, 328, 38)) {
         for (var i = 1; i <= 20; i++) {
             if (loyal_num[i] > 1) {
-                tooltip += string(loyal[i]) + ": -" + string(loyal_num[i]) + "#";
+                var _localized_reason = localize(loyal[i]);
+                tooltip += localize("{0}: -{1}", [_localized_reason, string(loyal_num[i])]) + "#";
             }
         }
 
         if (tooltip != "") {
             tooltip_draw(tooltip);
         } else {
-            tooltip_draw("Loyalty");
+            tooltip_draw(localize("Loyalty"));
         }
     }
 
     // Stored Gene-Seed tooltip
     if (scr_hit(373, 10, 443, 38)) {
-        tooltip = "Gene-Seed#" + obj_controller.apothecary_string;
+        tooltip = localize("Gene-Seed") + "#" + obj_controller.apothecary_string;
         tooltip_draw(tooltip);
     }
     // Current Astartes tooltip
     if (scr_hit(478, 3, 552, 38)) {
-        tooltip = "Astartes (Normal/Command)#" + string(obj_controller.marines);
+        tooltip = localize("Astartes (Normal/Command)") + "#" + string(obj_controller.marines);
         tooltip_draw(tooltip);
     }
     // Turn tooltip
