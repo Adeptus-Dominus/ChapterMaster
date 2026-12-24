@@ -142,7 +142,7 @@ if (!zoomed && !zui) {
         }
         draw_text(850, 62, localize("Sector Fleet Strength {0}/{1}", [imp_ships, max_fleet_strength]));
         if (scr_hit([700, 60, 1000, 80])) {
-            tooltip_draw(localize("The relative strength of the imperial navy and defence fleet forces and their max supported strength. Increase the number of imperial aligned planets and active forge worlds to increase the limit"));
+            tooltip_draw(localize("FLEET_STRENGTH_TOOLTIP"));
         }
     } // Checks if the chapter name is less than 140 chars, adjusts chapter_master_name_width accordingly
     var chapter_master_name_width = 1;

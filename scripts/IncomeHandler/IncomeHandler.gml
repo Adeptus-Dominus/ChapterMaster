@@ -164,57 +164,62 @@ function IncomeHandler() constructor {
     };
 
     static income_tooltip = function() {
-        var _tooltip = "Requisition Points";
-        _tooltip += $"#Base Income: {income_value_string(base)}";
+        var _tooltip = localize("Requisition Points");
+        _tooltip += "#" + localize("Base Income: {0}", [income_value_string(base)]);
 
         if (monastery > 0) {
-            _tooltip += $"#Fortress Monastery Bonus: {income_value_string(monastery)}";
+            _tooltip += "#" + localize("Fortress Monastery Bonus: {0}", [income_value_string(monastery)]);
         }
 
         if (!controlled_planet.is_empty()) {
-            _tooltip += $"#Nearby System Trade: {income_value_string(controlled_planet.total)}";
+            _tooltip += "#" + localize("Nearby System Trade: {0}", [income_value_string(controlled_planet.total)]);
             _tooltip += controlled_planet.get_custom_string(function(_key, _count) {
-                return $"#- Nearby {_key} Worlds: {income_value_string(_count)}";
+                var _localized_world = localize(_key + " Worlds");
+                return "#" + localize("Nearby {0}: {1}", [_localized_world, income_value_string(_count)]);
             });
         }
 
         if (!local_trade.is_empty()) {
-            _tooltip += $"#Trade Network: {income_value_string(local_trade.total)}";
+            _tooltip += "#" + localize("Trade Network: {0}", [income_value_string(local_trade.total)]);
             _tooltip += local_trade.get_custom_string(function(_key, _count) {
-                return $"#- {_key} Worlds: {income_value_string(_count)}";
+                var _localized_world = localize(_key + " Worlds");
+                return "#" + localize("- {0}: {1}", [_localized_world, income_value_string(_count)]);
             });
         }
 
         if (!fleet_trade.is_empty()) {
-            _tooltip += $"#Fleet Trade: {income_value_string(fleet_trade.total)}";
+            _tooltip += "#" + localize("Fleet Trade: {0}", [income_value_string(fleet_trade.total)]);
             _tooltip += fleet_trade.get_custom_string(function(_key, _count) {
-                return $"#- {_key}: {income_value_string(_count)}";
+                var _localized_key = localize(_key);
+                return "#" + localize("- {0}: {1}", [_localized_key, income_value_string(_count)]);
             });
         }
 
         if (!tribute.is_empty()) {
-            _tooltip += $"#Planet Tithes: {income_value_string(tribute.total)}";
+            _tooltip += "#" + localize("Planet Tithes: {0}", [income_value_string(tribute.total)]);
             _tooltip += tribute.get_custom_string(function(_key, _count) {
-                return $"#- {_key} Worlds: {income_value_string(_count)}";
+                var _localized_world = localize(_key + " Worlds");
+                return "#" + localize("- {0}: {1}", [_localized_world, income_value_string(_count)]);
             });
         }
 
         if (specialist_training != 0) {
-            _tooltip += $"#Specialist Training: {income_value_string(specialist_training)}";
+            _tooltip += "#" + localize("Specialist Training: {0}", [income_value_string(specialist_training)]);
         }
 
         if (!fleet_upkeep.is_empty()) {
-            _tooltip += $"#Fleet Maintenance: {income_value_string(-fleet_upkeep.total)}";
+            _tooltip += "#" + localize("Fleet Maintenance: {0}", [income_value_string(-fleet_upkeep.total)]);
             _tooltip += fleet_upkeep.get_custom_string(function(_key, _count) {
-                return $"#- {_key}: {income_value_string(-_count)}";
+                var _localized_key = localize(_key);
+                return "#" + localize("- {0}: {1}", [_localized_key, income_value_string(-_count)]);
             });
         }
 
         if (income_leader != 0) {
-            _tooltip += $"#Leader Bonus: {income_value_string(income_leader)}";
+            _tooltip += "#" + localize("Leader Bonus: {0}", [income_value_string(income_leader)]);
         }
 
-        _tooltip += $"#Total Income: {income_value_string(income)}";
+        _tooltip += "#" + localize("Total Income: {0}", [income_value_string(income)]);
         return _tooltip;
     };
     method_bound_tooltip = method(self, self.income_tooltip);
