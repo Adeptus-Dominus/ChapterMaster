@@ -1,5 +1,5 @@
 {
-  "$GMMainOptions":"v5",
+  "$GMMainOptions":"v6",
   "%Name":"Main",
   "name":"Main",
   "option_allow_instance_change":false,
@@ -12,6 +12,7 @@
   "option_gameid":"0",
   "option_game_speed":30,
   "option_legacy_json_parsing":false,
+  "option_legacy_nineslice_origin":true,
   "option_legacy_number_conversion":false,
   "option_legacy_other_behaviour":false,
   "option_legacy_primitive_drawing":true,
