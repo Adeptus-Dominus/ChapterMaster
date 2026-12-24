@@ -211,7 +211,7 @@ function arrays_to_string_with_counts(_names_array, _counts_array, _exclude_null
     return _result_string;
 }
 
-/// @description Converts the equipment struct into a formatted string with pluralized counts
+/// @description Converts the equipment struct into a localized formatted string with counts
 /// @param {struct} _equipment The equipment struct
 /// @param {bool} _exclude_null Whether to exclude entries with zero total
 /// @param {bool} _dot_end Whether to end the string with a period
@@ -252,7 +252,17 @@ function equipment_struct_to_string(_equipment, _exclude_null = false, _dot_end 
         return "";
     }
 
-    return arrays_to_string_with_counts(_names_array, _counts_array, false, _dot_end);
+    var _parts = [];
+    for (var i = 0; i < _count; i++) {
+        array_push(_parts, localize_count(_counts_array[i], _names_array[i]));
+    }
+
+    var _result = string_join_ext(localize("LIST_SEP"), _parts);
+    if (_dot_end) {
+        _result += localize("LIST_END");
+    }
+
+    return _result;
 }
 
 /// @function alter_deep_array
