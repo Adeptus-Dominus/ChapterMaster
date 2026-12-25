@@ -481,7 +481,6 @@ function lang_asset_path(_file) {
     return working_directory + "/images/" + _file;
 }
 
-
 /// @desc Loads a language-specific sprite sheet (horizontal strip) once and caches it per language.
 ///       Returns -1 when the current language has no override file, so callers can fall back to the default sprite.
 /// @param {String} _file Relative filename, like "mm_butts.png"
