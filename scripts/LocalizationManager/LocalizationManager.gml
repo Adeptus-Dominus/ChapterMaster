@@ -1,11 +1,13 @@
 /// @desc Loads and queries localized strings stored in datafiles/lang/<language_code>.json.
-///       English text is used as the translation key, so missing translations neatly fall back to it.
+///       English text is used as the translation key, and the English table is the fallback
+///       when a newer language does not have an entry yet.
 /// @returns {Struct.LocalizationManager}
 function LocalizationManager() constructor {
     CJK_FONT_LOAD_FAILED = -1;
     language = LANG_EN;
     needs_cjk = false;
     translations = {};
+    english_translations = {};
     cjk_fonts = {};
     resolved_fonts = {};
     font_styles = {};
@@ -21,6 +23,11 @@ function LocalizationManager() constructor {
         self.language = _language;
         self.needs_cjk = _language != LANG_EN && string_count(LANG_ZH, _language) > 0;
         self.translations = self._load_lang_file(_language);
+        if (_language == LANG_EN) {
+            self.english_translations = self.translations;
+        } else {
+            self.english_translations = self._load_lang_file(LANG_EN);
+        }
         if (_language_changed) {
             self.resolved_fonts = {};
         }
@@ -63,7 +70,7 @@ function LocalizationManager() constructor {
             return;
         }
 
-        var _en_translations = self._load_lang_file(LANG_EN);
+        var _en_translations = self.english_translations;
         var _en_keys = struct_get_names(_en_translations);
         var _missing_keys = [];
         for (var i = 0; i < array_length(_en_keys); i++) {
@@ -86,6 +93,9 @@ function LocalizationManager() constructor {
         }
 
         var _value = self.translations[$ _key];
+        if (is_undefined(_value) || !is_string(_value) || _value == "") {
+            _value = self.english_translations[$ _key];
+        }
         if (is_undefined(_value) || !is_string(_value) || _value == "") {
             _value = _key;
         }
