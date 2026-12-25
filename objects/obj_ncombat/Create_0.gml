@@ -33,6 +33,7 @@ special_feature = undefined;
 reduce_fortification = true;
 reduce_power = true;
 end_turn_battle_queue = false;
+battle_object = noone;
 
 view_x = obj_controller.x;
 view_y = obj_controller.y;
@@ -59,13 +60,6 @@ instance_create(0, 0, obj_centerline);
 local_forces = 0;
 battle_loc = "";
 battle_climate = "";
-if (instance_exists(obj_star)) {
-    /// @type {Id.Instance.obj_star}
-    battle_object = instance_nearest(x, y, obj_star);
-} else {
-    battle_object = noone;
-    LOGGER.error("No obj_star instance found for combat; battle_object defaulted to noone");
-}
 battle_id = 0;
 battle_special = "";
 defeat = 0;

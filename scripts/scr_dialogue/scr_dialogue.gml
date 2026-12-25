@@ -406,13 +406,8 @@ function scr_dialogue(diplo_keyphrase, data = {}) {
             }
 
             if (_found) {
-                instance_create(0, 0, obj_ncombat);
-                with (obj_ncombat) {
-                    battle_special = current_eventing;
-                    battle_object = _star;
-                    battle_loc = _star.name;
-                    battle_id = _planet;
-                }
+                var _combat = _star.get_planet_data(_planet).new_combat();
+                _combat.battle_special = current_eventing;
                 obj_ncombat.dropping = 0;
                 obj_ncombat.attacking = 1;
                 obj_ncombat.local_forces = 0;
