@@ -81,7 +81,6 @@ function localize_button_text(_value) {
     return localize(_value);
 }
 
-
 /// @function draw_unit_buttons(position, text, size_mod, colour, halign, font, alpha_mult, bg, bg_color)
 /// @category Draw Helpers
 /// @description Draws a styled button with text, optional background and hover effects.
@@ -405,7 +404,7 @@ function LabeledIcon(icon_param, text_param, x1_param = 0, y1_param = 0, data = 
     static update = function(data = {}) {
         move_data_to_current_scope(data);
         text = localize_button_text(text);
-        if (is_string(tooltip)){
+        if (is_string(tooltip)) {
             tooltip = localize_button_text(tooltip);
         }
         font_cjk = cjk_font(font);
@@ -444,7 +443,7 @@ function LabeledIcon(icon_param, text_param, x1_param = 0, y1_param = 0, data = 
             var _string_height = string_height(text);
             var _height_diff = icon_height - _string_height;
             var _string_y = y1 + (_height_diff / 2);
-            draw_text_outline(_string_x, _string_y , text);
+            draw_text_outline(_string_x, _string_y, text);
             if (tooltip != "") {
                 if (hit()) {
                     tooltip_draw(tooltip);
@@ -540,11 +539,11 @@ function UnitButtonObject(data = {}) constructor {
     is_clicked = false;
     sound_click = SFX_CLICK;
 
-    static play_click_sound = function(){
+    static play_click_sound = function() {
         if (is_clicked && sound_click != "") {
             global.audio_manager.play_sfx(sound_click);
-        }        
-    }
+        }
+    };
 
     static update_loc = function() {
         if (label != "") {
@@ -608,7 +607,7 @@ function UnitButtonObject(data = {}) constructor {
 
     disabled = false;
 
-    static handle_binds = function(){
+    static handle_binds = function() {
         var _keystroke_clicked = is_struct(keystroke) ? validate_keystroke_data(keystroke) : keystroke;
         is_clicked = is_clicked || _keystroke_clicked;
         if (!is_clicked) {
@@ -624,8 +623,7 @@ function UnitButtonObject(data = {}) constructor {
                 bind_method();
             }
         }
-    }
-
+    };
 
     static draw = function(allow_click = true) {
         add_draw_return_values();
@@ -664,7 +662,6 @@ function UnitButtonObject(data = {}) constructor {
 
             x2 = x1 + array_sum(_widths);
             y2 = y1 + h;
-
         }
         is_hovered = scr_hit_struct();
         is_clicked = allow_click && is_hovered && active && mouse_button_clicked();
@@ -676,7 +673,7 @@ function UnitButtonObject(data = {}) constructor {
         }
         play_click_sound();
         pop_draw_return_values();
-        return is_clicked; 
+        return is_clicked;
     };
 }
 
@@ -711,12 +708,11 @@ function PurchaseButton(data, req) : UnitButtonObject(data) constructor {
             handle_binds();
         }
         play_click_sound();
-        if (is_clicked){
+        if (is_clicked) {
             obj_controller.requisition -= req_value;
-
         }
         pop_draw_return_values();
-        return is_clicked; 
+        return is_clicked;
     };
 }
 
