@@ -66,7 +66,7 @@ function scr_update_unit_armour(_new_armour, _from_armoury = true, _to_armoury =
         }
     }
 
-    if (_from_armoury && !_unequipping) {
+    if (_from_armoury && !_unequipping && !_is_artifact) {
         if (scr_item_count(_new_armour, _quality) > 0) {
             if (_new_armour_data.req_exp > experience) {
                 return new EquipOutcome(false, "exp_low");
