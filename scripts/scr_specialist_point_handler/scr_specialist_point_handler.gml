@@ -59,37 +59,38 @@ function SpecialistPointHandler() constructor {
             tech_locations[i] = techs[i].marine_location();
         }
 
-        var apothecary_string = "AP Production#";
-        apothecary_string += $"Apothecaries: {apothecary_points}#";
+        var apothecary_string = localize("AP Production");
+        apothecary_string += "#" + localize("Apothecaries: {0}", [apothecary_points]);
 
-        apothecary_string += "#AP Consumption#";
-        apothecary_string += $"Healing: {apothecary_points_used}#";
+        apothecary_string += "#" + localize("AP Consumption");
+        apothecary_string += "#" + localize("Healing: {0}", [apothecary_points_used]);
         apothecary_points -= apothecary_points_used;
-        apothecary_string += $"Recruit Screening: {apothecary_training_points}#";
+        apothecary_string += "#" + localize("Recruit Screening: {0}", [apothecary_training_points]);
         apothecary_points -= apothecary_training_points;
 
-        apothecary_string += $"#Total AP: {apothecary_points}";
+        apothecary_string += "#" + localize("Total AP: {0}", [apothecary_points]);
 
-        var forge_string = "FP Production#";
-        forge_string += $"Techmarines: {floor(forge_points)}#";
+        var forge_string = localize("FP Production");
+        forge_string += "#" + localize("Techmarines: {0}", [floor(forge_points)]);
 
         var _forge_data = obj_controller.player_forge_data;
         if (_forge_data.player_forges > 0) {
             var _forge_gain = 5 * _forge_data.player_forges;
             forge_points += _forge_gain;
-            forge_string += $"Forges: {_forge_gain}#";
+            forge_string += "#" + localize("Forges: {0}", [_forge_gain]);
         }
 
-        forge_string += "#FP Consumption#";
+        forge_string += "#" + localize("FP Consumption");
         forge_points -= forge_equipment_maintenance;
-        forge_string += $"Equipment Maintenance: {forge_equipment_maintenance}#";
+        forge_string += "#" + localize("Equipment Maintenance: {0}", [forge_equipment_maintenance]);
 
         var _armoury_names = struct_get_names(armoury_repairs);
         for (var i = 0, _count = array_length(_armoury_names); i < _count; i++) {
             var _item = _armoury_names[i];
             var _repair_cost = gear_weapon_data("any", _item, "maintenance") * armoury_repairs[$ _item];
             forge_points -= _repair_cost;
-            forge_string += $"Equipment Repairs ({_item}): {_repair_cost}#";
+            var _localized_item = localize(_item);
+            forge_string += "#" + localize("Equipment Repairs ({0}): {1}", [_localized_item, _repair_cost]);
         }
 
         var _v_maintenance = [
@@ -107,16 +108,17 @@ function SpecialistPointHandler() constructor {
             var _item = _v_maintenance[i];
             var _maint = forge_veh_maintenance[$ _item.key] ?? 0;
             if (_maint > 0) {
-                forge_string += $"{_item.label} Maintenance: {_maint}#";
+                var _localized_label = localize(_item.label);
+                forge_string += "#" + localize("{0} Maintenance: {1}", [_localized_label, _maint]);
                 forge_points -= _maint;
             }
         }
 
         if (forge_veh_maintenance.repairs > 0) {
-            forge_string += $"Vehicle Repairs: {forge_veh_maintenance.repairs}#";
+            forge_string += "#" + localize("Vehicle Repairs: {0}", [forge_veh_maintenance.repairs]);
         }
 
-        forge_string += $"#Total FP: {forge_points}";
+        forge_string += "#" + localize("Total FP: {0}", [forge_points]);
 
         forge_points = floor(forge_points);
 
