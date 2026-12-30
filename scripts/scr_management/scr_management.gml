@@ -126,7 +126,7 @@ function scr_management(argument0) {
                         if (variable_global_exists("localization_manager") && !global.localization_manager.needs_cjk) {
                             _vehicle_count_name = string_plural(_vehicle_count_name, num[d]);
                         }
-                        array_push(pane.line, _vehicle_name, localize("{0} {1}", [num[d], _vehicle_count_name]));
+                        array_push(pane.line, _vehicle_name, $"{num[d]} {_vehicle_count_name}");
                     }
                 }
             }
