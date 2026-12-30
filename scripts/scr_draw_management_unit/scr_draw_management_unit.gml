@@ -331,10 +331,12 @@ function scr_draw_management_unit(selected, yy = 0, xx = 0, draw = true, click_l
                 array_push(management_objects.promotion_tooltip, [localize("Promotion Recommended"), [xx + 335, yy + 64, xx + 385, yy + 85]]);
             }
 
-            draw_text_color(xpText[0], xpText[1], xpText[2], xpColor, xpColor, xpColor, xpColor, 1);
+            draw_set_color(xpColor);
+            draw_text(xpText[0], xpText[1], xpText[2]);
         }
         // Draw the health value with the defined colors
-        draw_text_color(hpText[0], hpText[1], hpText[2], hpColor, hpColor, hpColor, hpColor, 1);
+        draw_set_color(hpColor);
+        draw_text(hpText[0], hpText[1], hpText[2]);
 
         // Draw the name
         draw_set_color(c_gray);

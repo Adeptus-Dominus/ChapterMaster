@@ -17,10 +17,12 @@ function choose_weighted(_choices) {
     for (var i = 0; i < array_length(_choices); i++) {
         if (random_value < _choices[i][1]) {
             return _choices[i][0];
-        } else {
-            random_value -= _choices[i][1];
         }
+        random_value -= _choices[i][1];
     }
+
+    // random() includes the upper bound, so the roll can equal total.
+    return _choices[array_length(_choices) - 1][0];
 }
 
 /// @function choose_weighted_range(_choices)
@@ -43,8 +45,11 @@ function choose_weighted_range(_choices) {
             var range_start = _choices[i][0];
             var range_end = _choices[i][1];
             return irandom_range(range_start, range_end);
-        } else {
-            random_value -= _choices[i][2];
         }
+        random_value -= _choices[i][2];
     }
+
+    // random() includes the upper bound, so the roll can equal total.
+    var last = _choices[array_length(_choices) - 1];
+    return irandom_range(last[0], last[1]);
 }

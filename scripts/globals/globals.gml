@@ -165,10 +165,12 @@ global.language = LANG_EN;
 global.available_languages = [
     LANG_EN,
     LANG_ZH,
+    LANG_FR,
 ];
 global.language_display_names = {};
 global.language_display_names[$ LANG_EN] = "English";
 global.language_display_names[$ LANG_ZH] = "中文";
+global.language_display_names[$ LANG_FR] = "Français";
 
 global.culture_styles = [
     "Greek",

@@ -1,5 +1,3 @@
-/// @description Insert description here
-// You can write your code in this editor
 // Draws the main UI menu. The function is used to highlight if you selected something in the menu
 if (instances_exist_any([obj_saveload, obj_ncombat, obj_fleet])) {
     exit;
@@ -71,17 +69,17 @@ if (!zoomed && !zui) {
     draw_set_color(c_white);
 
     if (!instance_exists(obj_popup)) {
-        menu_buttons.chapter_manage.draw(34, 838 + y_slide, localize("Chapter Management"), 1, 1, 145);
-        menu_buttons.chapter_settings.draw(179, 838 + y_slide, localize("Chapter Settings"), 1, 1, 145);
-        menu_buttons.apoth.draw(357, 838 + y_slide, localize("Apothecarium"));
-        menu_buttons.reclu.draw(473, 838 + y_slide, localize("Reclusium"));
-        menu_buttons.lib.draw(590, 838 + y_slide, localize("Librarium"));
-        menu_buttons.arm.draw(706, 838 + y_slide, localize("Armamentarium"));
-        menu_buttons.recruit.draw(822, 838 + y_slide, localize("Recruitment"));
-        menu_buttons.fleet.draw(938, 838 + y_slide, localize("Fleet"));
-        menu_buttons.diplo.draw(1130, 838 + y_slide, localize("Diplomacy"), 1, 1, 145);
-        menu_buttons.event.draw(1275, 838 + y_slide, localize("Event Log"), 1, 1, 145);
-        menu_buttons.end_turn.draw(1420, 838 + y_slide, localize("End Turn"), 1, 1, 145);
+        menu_buttons.chapter_manage.draw(34, 840 + y_slide, localize("Chapter Management"), 1, 1, 145);
+        menu_buttons.chapter_settings.draw(179, 840 + y_slide, localize("Chapter Settings"), 1, 1, 145);
+        menu_buttons.apoth.draw(357, 840 + y_slide, localize("Apothecarium"));
+        menu_buttons.reclu.draw(473, 840 + y_slide, localize("Reclusium"));
+        menu_buttons.lib.draw(590, 840 + y_slide, localize("Librarium"));
+        menu_buttons.arm.draw(706, 840 + y_slide, localize("Armamentarium"));
+        menu_buttons.recruit.draw(822, 840 + y_slide, localize("Recruitment"));
+        menu_buttons.fleet.draw(938, 840 + y_slide, localize("Fleet"));
+        menu_buttons.diplo.draw(1130, 840 + y_slide, localize("Diplomacy"), 1, 1, 145);
+        menu_buttons.event.draw(1275, 840 + y_slide, localize("Event Log"), 1, 1, 145);
+        menu_buttons.end_turn.draw(1420, 840 + y_slide, localize("End Turn"), 1, 1, 145);
         menu_buttons.help.draw(1374, 8 + y_slide, localize("Help"));
         menu_buttons.menu.draw(1484, 8 + y_slide, localize("Menu"));
     }
@@ -142,9 +140,9 @@ if (!zoomed && !zui) {
         if (imp_ships == 0 && turn < 2) {
             sector_imperial_fleet_strength();
         }
-        draw_text(850, 60, localize("Sector Fleet Strength {0}/{1}", [imp_ships, max_fleet_strength]));
+        draw_text(850, 62, localize("Sector Fleet Strength {0}/{1}", [imp_ships, max_fleet_strength]));
         if (scr_hit([700, 60, 1000, 80])) {
-            tooltip_draw(localize("The relative strength of the imperial navy and defence fleet forces and their max supported strength. Increase The number of imperial aligned planets and active forge worlds to increase the limit"));
+            tooltip_draw(localize("FLEET_STRENGTH_TOOLTIP"));
         }
     } // Checks if the chapter name is less than 140 chars, adjusts chapter_master_name_width accordingly
     var chapter_master_name_width = 1;
@@ -154,12 +152,12 @@ if (!zoomed && !zui) {
         }
     }
 
-    draw_text_transformed(1520 + new_banner_x, 208, string(global.chapter_name), chapter_master_name_width, 1, 0);
-    draw_text_transformed(1520.5 + new_banner_x, 208.5, string(global.chapter_name), chapter_master_name_width, 1, 0);
+    draw_text_transformed(1520 + new_banner_x, 213, string(global.chapter_name), chapter_master_name_width, 1, 0);
+    draw_text_transformed(1520.5 + new_banner_x, 213.5, string(global.chapter_name), chapter_master_name_width, 1, 0);
     // Shows the date to be displayed
-    draw_text(1520 + new_banner_x, 228, obj_ini.sector_handler.date());
+    draw_text(1520 + new_banner_x, 233, obj_ini.sector_handler.date());
+    
     // Shows the income on the menu
-
     income_handler.draw_requisition_gui();
     // Draws forge points
     draw_set_font(cjk_font(fnt_40k_14));
@@ -169,9 +167,11 @@ if (!zoomed && !zui) {
     draw_text(180, 16, string(forge_points));
     draw_text(180.5, 16.5, string(forge_points));
     // Draws apothecary points
-    // var _apoth_string = $"apothecary points : {specialist_point_handler.apothecary_points}";
-    // draw_text(180, 32, _apoth_string);
-    // draw_text(180.5, 32.5, _apoth_string);
+    /* deprecated area
+    var _apoth_string = $"apothecary points : {specialist_point_handler.apothecary_points}";
+    draw_text(180, 32, _apoth_string);
+    draw_text(180.5, 32.5, _apoth_string);
+    */
     // Draws the current loyalty
     draw_sprite(spr_new_resource, 1, 267, 17);
     draw_set_color(#E1C211);
@@ -193,7 +193,8 @@ draw_set_font(cjk_font(fnt_40k_14b));
 draw_set_color(c_red);
 draw_set_halign(fa_left);
 draw_set_alpha(1);
-// Sets up debut mode
+
+// Sets up debug mode
 if (global.cheat_debug) {
     draw_text(1124, 7, localize("DEBUG MODE"));
 }
