@@ -28,6 +28,11 @@ function EquipOutcome(_success = true, _outcome_string = "success") constructor 
 }
 
 function scr_update_unit_armour(_new_armour, _from_armoury = true, _to_armoury = true, _quality = "any") {
+    // Reject non-string, non-numeric values (e.g. undefined from choose_weighted edge case).
+    if (!is_string(_new_armour) && !is_numeric(_new_armour)) {
+        return new EquipOutcome(false, INVALID_ITEM);
+    }
+
     var _is_artifact = !is_string(_new_armour);
     var _artifact_id = 0;
     var _old_armour = armour();
