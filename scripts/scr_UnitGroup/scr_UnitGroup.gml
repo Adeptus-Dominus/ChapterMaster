@@ -639,7 +639,7 @@ function UnitIndex(units) constructor {
                 if (variable_global_exists("localization_manager") && !global.localization_manager.needs_cjk) {
                     _localized_role = string_plural(_localized_role, _count);
                 }
-                array_push(_strings_array, localize("{0} {1}", [_count, _localized_role]));
+                array_push(_strings_array, $"{_count} {_localized_role}");
             }
         }
 
