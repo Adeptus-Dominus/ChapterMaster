@@ -20,7 +20,7 @@ function scr_management(argument0) {
             pane.company = 0;
             pane.manage = 14;
             pane.header = 2;
-            pane.title = "RECLUSIUM";
+            pane.title = localize("RECLUSIUM");
 
             var _reclusium_units = _command_company.get_from({group: [SPECIALISTS_CHAPLAINS, true, true]}, true, true);
 
@@ -33,9 +33,9 @@ function scr_management(argument0) {
         pane.company = 0;
         pane.manage = 12;
         pane.header = 2;
-        pane.title = "APOTHECARIUM";
+        pane.title = localize("APOTHECARIUM");
         if (_spirit_healers) {
-            pane.title = "APOTHECARIUM/RECLUSIUM";
+            pane.title = localize("APOTHECARIUM") + "/" + localize("RECLUSIUM");
         }
 
         var _apothecary_units = _command_company.get_from({group: [SPECIALISTS_APOTHECARIES, true, true]}, true, true);
@@ -48,9 +48,9 @@ function scr_management(argument0) {
         pane.company = 0;
         pane.manage = 15;
         pane.header = 2;
-        pane.title = "ARMOURY";
+        pane.title = localize("ARMOURY");
         if (_tech_chaplains) {
-            pane.title = "ARMOURY/RECLUSIUM";
+            pane.title = localize("ARMOURY") + "/" + localize("RECLUSIUM");
         }
         var _armoury_units = _command_company.get_from({group: [SPECIALISTS_TECHS, true, true]}, true, true);
 
@@ -63,7 +63,7 @@ function scr_management(argument0) {
         pane.company = 0;
         pane.manage = 13;
         pane.header = 2;
-        pane.title = "LIBRARIUM";
+        pane.title = localize("LIBRARIUM");
 
         var _lib_units = _command_company.get_from({group: [SPECIALISTS_LIBRARIANS, true, true]}, true, true);
 
@@ -75,7 +75,7 @@ function scr_management(argument0) {
         pane.company = 0;
         pane.manage = 11;
         pane.header = 3;
-        pane.title = "HEADQUARTERS";
+        pane.title = localize("HEADQUARTERS");
 
         var _command_units = _command_company.index_roles();
 
@@ -118,10 +118,15 @@ function scr_management(argument0) {
 
             for (var d = 0; d < 5; d++) {
                 if (num[d] > 0) {
+                    var _vehicle_name = localize(nam[d]);
                     if (d == 1) {
-                        array_push(pane.line, {str1: nam[d], bold: true, italic: false});
+                        array_push(pane.line, {str1: _vehicle_name, bold: true, italic: false});
                     } else {
-                        array_push(pane.line, nam[d], string_plural_count(nam[d], num[d], false));
+                        var _vehicle_count_name = _vehicle_name;
+                        if (variable_global_exists("localization_manager") && !global.localization_manager.needs_cjk) {
+                            _vehicle_count_name = string_plural(_vehicle_count_name, num[d]);
+                        }
+                        array_push(pane.line, _vehicle_name, localize("{0} {1}", [num[d], _vehicle_count_name]));
                     }
                 }
             }

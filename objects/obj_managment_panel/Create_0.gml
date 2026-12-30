@@ -43,14 +43,14 @@ draw_lines = function(_x, _y, increment, truncate_line) {
             continue;
         }
 
-        draw_set_font(fnt_40k_12);
+        draw_set_font(cjk_font(fnt_40k_12));
         var _draw_func = draw_text;
         var _line = truncate_line ? string_truncate(line[l], 134) : line[l];
         var _is_struct = is_struct(line[l]);
         if (_is_struct) {
             var _struc = line[l];
             if (_struc.italic) {
-                draw_set_font(fnt_40k_12i);
+                draw_set_font(cjk_font(fnt_40k_12i));
             }
             if (_struc.bold) {
                 _draw_func = draw_text_bold;
