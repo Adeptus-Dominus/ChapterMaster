@@ -362,7 +362,7 @@ function set_up_diplomacy_persons() {
                 unignore: new UnitButtonObject({
                     style: "pixel",
                     label: "Unignore",
-                    tooltip: "Click here or press B to Toggle Unit Biography.",
+                    tooltip: "SHOW_BIO_TOOLTIP",
                 }),
                 screen_slate: new DataSlate(),
             };
