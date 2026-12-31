@@ -1970,6 +1970,8 @@
     "Land Speeder": "",
     "Gladius Escort": "",
     "Hunter Escort": "",
+    "CAPTURE_CHAPTER_TOOLTIP": "",
+    "CAPTURE_IMAGE_TOOLTIP": "",
     "CHAPTER_ANGRY_MARINES_LORE": "Depuis le jour où leur Primarque émergea de sa capsule, armé pour seul bagage d'un exemplaire cabossé de Battletoads, les Angry Marines sont consumés par une rage pathologique et incontrôlable. Chacun d'entre eux est un berserker homicide et suicidaire, doté d'une voix tonitruante. Ils sont en colère. Tout le temps. Un grand classique de /tg/.",
     "CHAPTER_BLACK_TEMPLARS_LORE": "Ne se conformant pas au Codex Astartes, les Black Templars sont un Chapitre engagé dans une Croisade Éternelle, doté d'une organisation singulière et d'effectifs considérables. Maîtres de l'assaut, ils fondent sur l'ennemi avec un zèle inégalé. Ils vouent une haine farouche aux psykers et ne possèdent donc aucun Archiviste.",
     "CHAPTER_BLOOD_ANGELS_LORE": "L'un des Chapitres les plus nobles et les plus renommés de l'Imperium, les Blood Angels dissimulent derrière leurs glorieux états de service un sombre défaut de leur patrimoine génétique, engendré par la mort de leur Primarque. Celui-ci possédait des ailes et était particulièrement porté sur le combat rapproché, ce qui se reflète dans leur usage intensif des réacteurs dorsaux et des armes de corps à corps.",
