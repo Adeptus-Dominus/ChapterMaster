@@ -107,7 +107,7 @@ veh_acc = array_create_2d(_max_companies, _max_vehicles, "");
 
 // Unit Init
 /// @type {Array<Array<Struct.TTRPG_stats>>}
-TTRPG = array_create(11, []);
+TTRPG = array_create_advanced(11, []);
 
 company_spawn_buffs = [];
 role_spawn_buffs = {};
@@ -316,9 +316,7 @@ deserialize = function(save_data) {
 
     var _company_lengths = struct_exists(save_data, "company_lengths") ? save_data.company_lengths : array_create(companies + 1, 501);
     for (var _coy = 0; _coy <= companies; _coy++) {
-        for (var _mar = 0; _mar < _company_lengths[_coy]; _mar++) {
-            TTRPG[_coy][_mar] = undefined;
-        }
+        TTRPG[_coy] = array_create(_company_lengths[_coy], undefined);
     }
 
     if (is_array(_marine_structs)) {
