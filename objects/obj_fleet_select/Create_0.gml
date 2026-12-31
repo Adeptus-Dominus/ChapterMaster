@@ -267,5 +267,6 @@ selection_window.inside_method = function() {
         }
     }
 
-    selection_window.currently_entered = scr_hit([xx, yy, xx + width, yy + selection_window.height], true) || obj_ini.sector_handler.helpful_places.hit();
+    var _sector_handler = obj_ini.sector_handler;
+    selection_window.currently_entered = scr_hit([xx, yy, xx + width, yy + selection_window.height], true) || (_sector_handler.helpful_places_drawable() && _sector_handler.helpful_places.hit());
 };

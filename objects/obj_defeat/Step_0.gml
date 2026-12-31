@@ -10,5 +10,10 @@ if (fadeout == 1) {
 }
 
 if (fadeout == 60) {
-    game_restart();
+    global.returned = 1;
+    audio_stop_all();
+    with (obj_ini) {
+        instance_destroy();
+    }
+    room_goto(rm_main_menu);
 }
