@@ -103,7 +103,7 @@ function scr_draw_management_unit(selected, yy = 0, xx = 0, draw = true, click_l
             }
         }
     } else if (man[selected] == "vehicle" && is_array(display_unit[selected]) && draw) {
-        string_role = localize(string(ma_role[selected]));
+        string_role = localize(ma_role[selected]);
         _loc_name = string(ma_loc[selected]);
 
         if (ma_wid[selected] != 0) {
