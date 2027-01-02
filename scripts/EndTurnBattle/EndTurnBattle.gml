@@ -96,20 +96,17 @@ function EndTurnBattle(_data) constructor{
         instance_deactivate_all_safe();
         instance_activate_object(object);
 
-        instance_create(0, 0, obj_ncombat);
-        obj_ncombat.enemy = opponent;
-        obj_ncombat.battle_object = object;
-        obj_ncombat.battle_loc = location;
-        obj_ncombat.battle_id = planet;
-        obj_ncombat.end_turn_battle_queue = true;
-
-        var _enemy = obj_ncombat.enemy;
-
         var _planet_data = new PlanetData(planet, object);
+        var _new_combat = _planet_data.new_combat();
+        _new_combat.enemy = opponent;
+        _new_combat.end_turn_battle_queue = true;
+
+        var _enemy = _new_combat.enemy;
+
         if (stance == "offensive") {
-            obj_ncombat.formation_set = 1;
+            _new_combat.formation_set = 1;
         } else if (stance == "defensive") {
-            obj_ncombat.formation_set = 2;
+            _new_combat.formation_set = 2;
         }
 
         var _allow_fortifications = false;
@@ -121,7 +118,6 @@ function EndTurnBattle(_data) constructor{
         _allow_fortifications = array_contains(_fort_factions, _planet_data.current_owner);
 
         if (!_allow_fortifications) {
-            var owner_fac_status;
             _allow_fortifications = _planet_data.owner_status() != "War";
         }
 

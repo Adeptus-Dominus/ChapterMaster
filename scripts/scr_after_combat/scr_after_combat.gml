@@ -225,7 +225,7 @@ function check_for_plasma_bomb_and_tomb(unit) {
 /// @self Asset.GMObject.obj_pnunit
 function after_battle_part2() {
     var _unit;
-    var _destroy_tomb = !obj_ncombat.plasma_bomb && !obj_ncombat.defeat && obj_ncombat.battle_special != "mech_tomb";
+    var _destroy_tomb = !obj_ncombat.plasma_bomb && !obj_ncombat.defeat && obj_ncombat.battle_special != "mech_tomb" && instance_exists(battle_object) && battle_object.object_index == obj_star;
     var _check_exterminatus = obj_ncombat.dropping && !obj_ncombat.defeat;
     for (var i = 0; i < array_length(unit_struct); i++) {
         _unit = unit_struct[i];

@@ -430,6 +430,14 @@ function PlanetData(_planet, _system) constructor {
         return _new_val;
     };
 
+    static new_combat = function(){
+        var _combat = instance_create_depth(system.x, system.y, object_get_depth(obj_ncombat), obj_ncombat);
+        _combat.battle_object = system;
+        _combat.battle_loc = system.name;
+        _combat.battle_id = planet;
+        return _combat;
+    }
+
     static assasinate_governor = function(assaination_type, discovery_modifier) {
         var _discovery_threshold = roll_dice(1, 100);
         var _text = localize("All of the successors for {0} are removed or otherwise made indisposed.  Paperwork is slightly altered.  Rather than any sort of offical one of your Chapter Serfs is installed as the Planetary Governor.  The planet is effectively under your control.", [name()]);
