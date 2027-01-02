@@ -89,9 +89,9 @@ function CountingMap(_initial_array = undefined) constructor {
         add_all(_initial_array);
     }
 
-    static keys = function(){
+    static keys = function() {
         return struct_get_names(map);
-    }
+    };
 
     static add = function(_key, number = 1) {
         if (_key == "") {
@@ -152,13 +152,12 @@ function CountingMap(_initial_array = undefined) constructor {
         return struct_exists(map, _key) ? map[$ _key] : 0;
     };
 
-    static remove = function(_key){
-        if (struct_exists(map, _key)){
+    static remove = function(_key) {
+        if (struct_exists(map, _key)) {
             total -= get(_key);
             struct_remove(map, _key);
         }
-    }
-    
+    };
 }
 
 //TODO add support for different equipment qualities

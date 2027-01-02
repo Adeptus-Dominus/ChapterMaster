@@ -215,7 +215,6 @@ function create_recruit_system(star) {
     }
 }
 
-
 function system_setup_main() {
     // Planet start population/fortification/station values live in datafiles/data/planet_data.json.
     for (var i = 1; i <= planets; i++) {

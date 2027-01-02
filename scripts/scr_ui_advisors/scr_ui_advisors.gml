@@ -502,20 +502,11 @@ function scr_ui_advisors() {
             init_manage_buttons();
         }
         var _title = management_objects.chapter_organization;
-        _title.update({
-            x1: xx + 800,
-            y1: yy + 74,
-            text: localize("{0} Chapter Organization", [global.chapter_name]),
-        });
+        _title.update({x1: xx + 800, y1: yy + 74, text: localize("{0} Chapter Organization", [global.chapter_name])});
         _title.draw();
 
         var _capture = management_objects.capture_company;
-        _capture.update({
-            x1: _title.x1 + _title.w / 2 + 10,
-            y1: yy + 74 + (_title.h - _capture.h) / 2,
-            bind_scope: obj_ini,
-            bind_method: chapter_splash_capture,
-        });
+        _capture.update({x1: _title.x1 + _title.w / 2 + 10, y1: yy + 74 + (_title.h - _capture.h) / 2, bind_scope: obj_ini, bind_method: chapter_splash_capture});
         _capture.draw();
     }
 }

@@ -24,7 +24,7 @@ function scr_void_click() {
     if (!_viewer.hidden() && _viewer.hit()) {
         return false;
     }
-    
+
     if (instance_exists(obj_fleet_select)) {
         if (obj_fleet_select.currently_entered) {
             return false;
@@ -38,11 +38,11 @@ function scr_void_click() {
                 }
             }
         }
-    } 
+    }
 
     var _sec_handler = obj_ini.sector_handler;
-    if (_sec_handler.helpful_places_drawable()){
-        if (_sec_handler.helpful_places.hit()){
+    if (_sec_handler.helpful_places_drawable()) {
+        if (_sec_handler.helpful_places.hit()) {
             return false;
         }
     }
