@@ -74,15 +74,11 @@ function scr_scrollbar(argument0, argument1, argument2, argument3, argument4, ar
                 obj_controller.scrollbar_engaged = 1;
             }
 
-            if ((obj_controller.managing > 0 || obj_controller.managing == -1) && (obj_controller.menu != 30) && (obj_controller.man_max - MANAGE_MAN_SEE > -1)) {
+            if ((obj_controller.managing > 0 || obj_controller.managing == -1) && (obj_controller.man_max - MANAGE_MAN_SEE > 0)) {
                 checka = 1;
             }
-            if (instance_exists(obj_popup)) {
-                if ((obj_popup.type == 8) && (obj_popup.target_comp >= 0)) {
-                    if (obj_controller.man_max - MANAGE_MAN_SEE > -1) {
-                        checka = 1;
-                    }
-                }
+            if (instance_exists(obj_popup) && obj_controller.man_max - MANAGE_MAN_SEE > 0) {
+                checka = 1;
             }
 
             if ((obj_controller.scrollbar_engaged == 1) && (checka > 0)) {
@@ -109,12 +105,19 @@ function scr_scrollbar(argument0, argument1, argument2, argument3, argument4, ar
                 // draw_set_color(CM_GREEN_COLOR);
 
                 if (checka == 1) {
+                    // Update ship scroll position (used by fleet advisor and load ship menus)
+                    obj_controller.ship_current = floor(obj_controller.ship_max * ratio);
+                    if (obj_controller.ship_current > (obj_controller.ship_max - MANAGE_MAN_SEE)) {
+                        obj_controller.ship_current = obj_controller.ship_max - MANAGE_MAN_SEE;
+                    }
+                    if (obj_controller.ship_current < 0) {
+                        obj_controller.ship_current = 0;
+                    }
+                    // Update marine scroll position (used by company management menu)
                     obj_controller.man_current = floor(obj_controller.man_max * ratio);
-
                     if (obj_controller.man_current > (obj_controller.man_max - MANAGE_MAN_SEE)) {
                         obj_controller.man_current = obj_controller.man_max - MANAGE_MAN_SEE;
                     }
-
                     if (obj_controller.man_current < 0) {
                         obj_controller.man_current = 0;
                     }
