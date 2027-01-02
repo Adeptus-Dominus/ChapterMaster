@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"OrkPlanetTurnHandler",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"OrkPlanetTurnHandler",
+  "parent":{
+    "name":"Ork",
+    "path":"folders/Scripts/faction/Ork.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}
