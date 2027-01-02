@@ -73,7 +73,7 @@ if ((menu == eMENU.MANAGE) && (managing > 0)) {
                     codi += 1;
                 } else if (unit.role() == "Lexicanum") {
                     lexi += 1;
-                } else if (unit.role() == obj_ini.player_role_data[eROLE.ANCIENT].role) {
+                } else if (unit.role() == obj_ini.player_role_data[eROLE.CHAMPION].role) {
                     champ += 1;
                 }
             }
@@ -117,8 +117,8 @@ if ((menu == eMENU.MANAGE) && (managing > 0)) {
         selecting_dudes += ", ";
     }
     if (champ > 0) {
-        selecting_dudes += $"{champ} {obj_ini.player_role_data[eROLE.ANCIENT].role}";
-        if (chap > 1) {
+        selecting_dudes += $"{champ} {obj_ini.player_role_data[eROLE.CHAMPION].role}";
+        if (champ > 1) {
             selecting_dudes += "s";
         }
         selecting_dudes += ", ";
@@ -202,7 +202,7 @@ if ((menu == eMENU.MANAGE) && (managing > 0)) {
     }
     if (assa > 0) {
         selecting_dudes += string(assa) + " " + string(obj_ini.player_role_data[eROLE.ASSAULT].role);
-        if (sgt > 1) {
+        if (assa > 1) {
             selecting_dudes += "s";
         }
         selecting_dudes += ", ";
@@ -217,6 +217,13 @@ if ((menu == eMENU.MANAGE) && (managing > 0)) {
     if (drea > 0) {
         selecting_dudes += string(drea) + " " + string(obj_ini.player_role_data[eROLE.DREADNOUGHT].role);
         if (drea > 1) {
+            selecting_dudes += "s";
+        }
+        selecting_dudes += ", ";
+    }
+    if (vdrea > 0) {
+        selecting_dudes += string(vdrea) + " Venerable Dreadnought";
+        if (vdrea > 1) {
             selecting_dudes += "s";
         }
         selecting_dudes += ", ";
