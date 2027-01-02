@@ -16,6 +16,13 @@ enum eFACTION {
     _COUNT,
 }
 
+// Non-faction targets used by the end-turn ground combat resolver.
+enum eCOMBAT_TARGET {
+    NONE = 0,
+    GUARD = -1,
+    PDF = -2,
+}
+
 enum eGENDER {
     FEMALE,
     MALE,

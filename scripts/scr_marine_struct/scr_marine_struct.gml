@@ -855,21 +855,19 @@ function TTRPG_stats(faction, comp, mar, class = "marine", other_spawn_data = {}
         loyalty = clamp(loyalty + change_value, 0, 100);
     };
 
-    static calculate_death = function(death_threshold = 25, death_random = 50, apothecary = true, death_type = "normal") {
-        dies = false;
-        death_random += luck;
-        death_threshold += luck;
-        if (death_type == "normal") {
-            death_threshold += constitution / 10;
+    static calculate_death = function(_death_threshold = 25, _death_random = 50, _apothecary = true, _death_type = "normal") {
+        var _dies = false;
+        if (_death_type == "normal") {
+            _death_threshold += constitution / 10;
             if (has_trait("very_hard_to_kill")) {
-                death_threshold += 3;
+                _death_threshold += 10;
             }
         }
-        var chance = irandom(death_random);
-        if (death_random > death_threshold) {
-            dies = true;
+        var _chance = roll_dice_unit(self, 1, _death_random, "high");
+        if (_chance > _death_threshold) {
+            _dies = true;
         }
-        return false;
+        return _dies;
     };
 
     /// @param {string} _area
