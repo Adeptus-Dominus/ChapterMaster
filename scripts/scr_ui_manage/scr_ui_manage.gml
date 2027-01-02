@@ -1123,7 +1123,7 @@ function scr_ui_manage() {
 /// @returns {Real} The Y of the first free row beneath the group
 function draw_selection_filter_group(_button, _all_label, _all_value, _entries, _left, _top, _right) {
     draw_set_font(_button.font);
-    _button.label = _all_label;
+    _button.label = localize(_all_label);
     _button.alpha = 1;
     _button.tooltip = "";
     _button.x1 = _left;
@@ -1140,7 +1140,7 @@ function draw_selection_filter_group(_button, _all_label, _all_value, _entries, 
             continue;
         }
 
-        _button.label = string_truncate(_entries[i], 126);
+        _button.label = string_truncate(localize(_entries[i]), 126);
         _button.alpha = 1;
         _button.x1 = _row_x;
         _button.y1 = _row_y;

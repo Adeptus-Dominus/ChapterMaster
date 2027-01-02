@@ -42,7 +42,7 @@ function scr_draw_management_unit(selected, yy = 0, xx = 0, draw = true, click_l
             _loc_name = localize("=Penitorium=");
         } else {
             var unit_location = _unit.marine_location();
-            string_role = _unit.name_role();
+            string_role = _unit.name_role(true, true, true);
             unit_specialism_option = false;
             //TODO make static to handle
             _loc_name = string(ma_loc[selected]);
@@ -103,7 +103,7 @@ function scr_draw_management_unit(selected, yy = 0, xx = 0, draw = true, click_l
             }
         }
     } else if (man[selected] == "vehicle" && is_array(display_unit[selected]) && draw) {
-        string_role = string(ma_role[selected]);
+        string_role = localize(ma_role[selected]);
         _loc_name = string(ma_loc[selected]);
 
         if (ma_wid[selected] != 0) {
