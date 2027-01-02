@@ -199,28 +199,28 @@ function init_manage_buttons() {
         squad_toggle: new UnitButtonObject({
             style: "pixel",
             label: "Squad View",
-            tooltip: "Click here or press S to toggle Squad View.",
+            tooltip: "SQUAD_VIEW_TOOLTIP",
         }),
         profile_toggle: new UnitButtonObject({
             style: "pixel",
             label: "Show Profile",
-            tooltip: "Click here or press P to show unit profile.",
+            tooltip: "SHOW_PROFILE_TOOLTIP",
         }),
         bio_toggle: new UnitButtonObject({
             style: "pixel",
             label: "Show Bio",
-            tooltip: "Click here or press B to Toggle Unit Biography.",
+            tooltip: "SHOW_BIO_TOOLTIP",
         }),
         capture_image: new UnitButtonObject({
             style: "pixel",
             label: "Capture Image",
-            tooltip: "Click to create a local png of the given marine in the game folder.",
+            tooltip: "CAPTURE_IMAGE_TOOLTIP",
             bind_scope : obj_controller
         }),
         capture_company: new UnitButtonObject({
             style: "pixel",
             label: "Capture Chapter",
-            tooltip: "Click to render the whole chapter to a png in the game folder. The game may pause while it renders.",
+            tooltip: "CAPTURE_CHAPTER_TOOLTIP",
         }),
         chapter_organization: new ReactiveString("", 800, 74, {
             font: fnt_40k_30b,
