@@ -3,7 +3,7 @@ if (title_splash_lang != global.language) {
     image_registry.title_splash.sheet_path = lang_asset_path("title_splash.png");
     if (title_splash_good) {
         scr_image("title_splash", -666, 0, 0, 0, 0); // Uninstall old image
-        scr_image("title_splash", -50, 0, 0, 0, 0);  // Reload immediately using the new path
+        scr_image("title_splash", -50, 0, 0, 0, 0); // Reload immediately using the new path
     }
 }
 if ((!instance_exists(obj_fleet)) && (!instance_exists(obj_ncombat))) {

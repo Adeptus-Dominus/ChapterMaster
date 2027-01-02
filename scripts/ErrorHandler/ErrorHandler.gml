@@ -156,7 +156,7 @@ function ErrorHandler() constructor {
         // GameMaker omits the code snippet from stacktrace[0].
         if (array_length(_stacktrace) > 0) {
             __stack_trace_map.add(_stacktrace[0]);
-            if (__stack_trace_map.get(_stacktrace[0]) >= 3){
+            if (__stack_trace_map.get(_stacktrace[0]) >= 3) {
                 return;
             }
             var _snippet_pos = string_pos(") - ", _exception.longMessage);

@@ -214,8 +214,8 @@ for (var pass = 0; pass < planets; pass++) {
         }
     }
 }
-for (var i = 1; i <= planets; i++){
+for (var i = 1; i <= planets; i++) {
     p_owner[i] = eFACTION.IMPERIUM;
     p_first[i] = eFACTION.IMPERIUM;
-    p_heresy[i] = irandom(10)
+    p_heresy[i] = irandom(10);
 }
